@@ -83,16 +83,12 @@ final class Journey {
 
     /// Who's out on a trip, or was. Nobody chooses; see `Travelers`.
     func traveler(for record: TripRecord) -> Traveler {
-        if let earned = earned.first(where: { $0.occurrenceID == record.occurrenceID }),
-           let traveler = visit(for: earned.day)?.traveler {
-            return traveler
-        }
-        return tripTraveler(record)
+        Travelers.forTrip(record.occurrenceID, seed: profile.seed)
     }
 
-    /// Who brought back a day's visit, and stamps it if the user doesn't.
+    /// Who brought back a day's visit, and stamps it if the user doesn't: the traveler of the trip that earned it.
     func traveler(forDay day: DayKey) -> Traveler {
-        visit(for: day)?.traveler ?? .penny
+        earnedDay(for: day).map { Travelers.forTrip($0.occurrenceID, seed: profile.seed) } ?? .penny
     }
 
     /// One of the user's goals, the same every time for this key. Nil if there are none.
@@ -100,14 +96,6 @@ final class Journey {
         Seeded.element(of: profile.goals, key: "goal:\(key)", seed: profile.seed)
     }
 
-    private func tripTraveler(_ record: TripRecord) -> Traveler {
-        let day = Days.day(headingFor: record, calendar: .current)
-        return Travelers.forTrip(record, earner: earnedDay(for: day), writers: writers(of: destination(for: day)), seed: profile.seed)
-    }
-
-    private func writers(of visit: PlaceVisit) -> Set<Traveler> {
-        Travelers.writers(of: visit, place: place(visit.placeID))
-    }
 
     /// True once every ready place has been visited.
     var placesUsedUp: Bool {
@@ -154,9 +142,8 @@ final class Journey {
         }
         self.stamps = stamps
         self.visits = visits.sorted { $0.number < $1.number }
-        // The traveler picks below use the seed and the place order.
+        // The return below asks who went out, which uses the seed.
         self.profile = profile
-        if profile.setupDone { giveVisitsTheirTravelers(records: records, files: files) }
 
         if profile.setupDone {
             // Only the latest trip gets a return screen. Older ones are passed over.
@@ -183,22 +170,6 @@ final class Journey {
         self.profile = profile
         streak = Streak.current(earned: earnedDays, today: today, restDays: profile.restDays, firstWeekday: calendar.firstWeekday)
         scheduleTodaysNotice(files: files, now: now, calendar: calendar)
-    }
-
-    /// Each earned day's visit gets the traveler of the trip that earned it, once, and keeps it.
-    private func giveVisitsTheirTravelers(records: [TripRecord], files: SharedFiles) {
-        let byOccurrence = Dictionary(records.map { ($0.occurrenceID, $0) }, uniquingKeysWith: { first, _ in first })
-        for index in visits.indices where visits[index].traveler == nil {
-            var visit = visits[index]
-            guard let earner = earnedDay(for: visit.day), let record = byOccurrence[earner.occurrenceID] else { continue }
-            visit.traveler = Travelers.forVisit(visit, tripTraveler: tripTraveler(record), writers: writers(of: visit), seed: profile.seed)
-            do {
-                try files.visits.save(visit, for: visit.day)
-            } catch {
-                Log.files.error("Couldn't save a visit: \(error.localizedDescription, privacy: .public)")
-            }
-            visits[index] = visit
-        }
     }
 
     private func makeReturn(_ record: TripRecord, calendar: Calendar) -> Return? {

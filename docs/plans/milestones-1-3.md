@@ -27,8 +27,8 @@ Milestone 4 (generated letters) needs an Apple Intelligence phone to check by ha
   `visits/2026-12-23.json`). The monitor needs to know whether a day is stamped before it schedules the
   8:00 AM notice, without reading a whole log.
 - The place order and the stamp seed are saved once in the App Group.
-- The goals and the settings switches are small preferences in the App Group. Who went out isn't saved
-  for a trip: it's worked out again from the trip and the seed. A day's visit keeps who brought it back.
+- The goals and the settings switches are small preferences in the App Group. Who went out isn't saved:
+  it's worked out again from the trip and the seed.
 - This means SwiftData isn't used yet. Everything so far is a small log or a single value, and the
   extensions must read some of it. **Decision for the supervisor to confirm.**
 
@@ -41,16 +41,15 @@ These replace SPEC "Setup" steps 1 and 4.
 - **Up to three goals.** Setup and settings take one to three "I want to" lines. The "you're out" screen
   and the "Did you get to…?" question each use one of them, picked at random per trip or per day.
 
-How the random pick works (my choices, please confirm):
+How the random pick works:
 
-- The pick is seeded by the trip, so every screen agrees and nothing is saved per trip.
-- A trip that might bring a new place only sends someone who wrote that place a letter, so a place letter
-  is never missing. Today that's nearly always Penny: Walt and Dot have only Cape Hatteras. A trip that
-  starts after its day is already earned can't bring a place, so any of the three can go.
-- The traveler is decided by the trip's start, so it doesn't change if the trip ends early or another
-  trip earns the day first. A trip crossing midnight is heading for the day it ends.
-- The monitor's 8:00 AM notice names nobody ("Yesterday's stamp is in"), because only the app knows who
-  brought a day back. The app's own notice still names them. The monitor's line is a DRAFT.
+- Any of the three can go on any trip (supervisor, 2026-12-23). Where Walt or Dot hasn't written a
+  place's letter yet, they send a short line that names the place and adds no fact. Those lines are DRAFT.
+- The pick is seeded by the trip, so every screen agrees, nothing is saved, and it doesn't change if the
+  trip ends early. A day's stamp belongs to the traveler of the trip that earned it.
+- The monitor's 8:00 AM notice names nobody ("Yesterday's stamp is in"), because it can't tell which trip
+  earned the day without reading the whole log. The app's own notice still names them. The monitor's line
+  is a DRAFT.
 
 ## Decisions made while building (please confirm)
 
@@ -79,8 +78,8 @@ How the random pick works (my choices, please confirm):
 
 1. The return visit's letter, and the everyday stamps' letters, aren't written. Placeholder lines are
    marked `DRAFT` in the code until you write or approve them.
-2. Walt and Dot have letters for Cape Hatteras only. Until more are written, they only go out on trips
-   that can't bring a new place (and to Cape Hatteras).
+2. Walt and Dot have letters for Cape Hatteras only. Until more are written, their other place days use
+   the DRAFT line described above.
 3. Lines for later trips of the day and for trips ended early aren't in the designs. Drafts are marked.
 4. Photos: only Cape Hatteras's is in the handoff. The other 17 ready places show their drawing on the
    postcard side until the photos are added. Should I fetch them from the Commons pages in `places.json`?

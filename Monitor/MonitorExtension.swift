@@ -43,9 +43,10 @@ final class MonitorExtension: DeviceActivityMonitor {
     }
 }
 
-/// The monitor's words for the morning notice. They name nobody: which traveler stamps a day depends on
-/// its place, and only the app knows the places. If the app opens again that day, it replaces this notice
-/// with one from the right traveler, with the streak in it.
+/// The monitor's words for the morning notice. They name nobody: the traveler who stamps a day is the one
+/// from the trip that earned it, and the monitor can't tell which trip that was without reading the whole
+/// log. If the app opens again that day, it replaces this notice with one from the right traveler, with
+/// the streak in it.
 enum MorningNoticeText {
     // DRAFT: not in the designs, which only have Penny's version.
     static var title: String { String(localized: "Yesterday's stamp is in") }
