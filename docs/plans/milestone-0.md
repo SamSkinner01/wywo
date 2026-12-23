@@ -49,15 +49,16 @@ Apple limits handled: one activity per trip (never per weekday); regular trips c
 5. **A running regular trip can't be deleted** (or it would be a way back in). Editing comes in M2.
 6. **Tag format.** One NFC Forum external record, type `wywo:unlock`, payload a 32-byte random token. Anyone who copies the tag can use it, like a house key.
 7. **Ways back in for M0:** Just tap, NFC tag, and the emergency exit (3 per calendar month). Waiting 5 minutes and QR codes are M2.
-8. **Notification permission.** M0 asks with a button in the app. See open question 1.
+8. **Notification permission is asked at setup** (supervisor, 2026-12-23), not after the first finished trip as the spec says, because the blocked screen's button can depend on notifications. M0 has no setup flow yet, so it asks right after Screen Time access is granted. The button in the app stays as a fallback. Milestone 2 moves it into setup.
 9. **Screen Time access is re-asked at every launch** once it has been granted, as Apple's docs say. While it's granted this shows nothing. If it was turned off, the system prompt appears, and our explanation shows if it's declined.
-10. **The blocked screen's button opens the app directly on iOS 26.5+**, with a testing switch to force the notification path.
+10. **The blocked screen's button opens the app directly on iOS 26.5+**, with a testing switch to force the notification path. Low priority (supervisor, 2026-12-23): the notification route is enough.
 
 ## Open questions
 
-1. The spec asks for notification permission after the first finished trip, but on iOS 18 to 26.4 the blocked screen's "Get back in early" button only works through a notification. Until permission is given, that button does nothing there. Ask earlier, for example at the end of setup?
-2. Minimum iOS. On iOS 26.5+ the blocked screen can open the app directly, which the handoff calls impossible. Do we stay at iOS 18 with the notification fallback, or raise the minimum to 26.5 and drop it? (Check 5 tells us whether the direct route works for an app like ours.)
-3. Confirm decisions 2 to 5 above.
+1. Confirm decisions 2 to 5 above.
+2. Later, not urgent: minimum iOS. Staying at iOS 18 for now, with the notification route on older phones.
+
+Answered: notification permission is asked at setup (decision 8).
 
 ## Apple's current documentation vs. the handoff
 
@@ -98,9 +99,9 @@ Checked on 2026-12-23 against Apple's developer documentation, WWDC sessions and
 
 ### Set up once
 
-1. In `Config/Local.xcconfig` (create it; git ignores it), set `DEVELOPMENT_TEAM` to your team ID and `BUNDLE_ID_PREFIX` to the app ID you registered, such as `com.yourname.wywo`. The extensions use `<prefix>.monitor`, `<prefix>.shieldconfig` and `<prefix>.shieldaction`; the App Group is `group.<prefix>`.
-2. Open `WYWO.xcodeproj`, pick the **WYWO** scheme and your iPhone, and press Run. Development signing works without the distribution entitlement.
-3. In the app: **Turn on Screen Time access**, approve. **Allow notifications**, approve.
+1. You need a **paid Apple Developer Program** account signed in under Xcode → Settings → Accounts. A free Personal Team can't sign Family Controls or NFC tag reading; Xcode refuses with "Personal development teams … do not support the Family Controls (Development) capability". Development signing works without the separate distribution entitlement request.
+2. Connect and unlock the iPhone (Developer Mode on), then run `scripts/run-on-phone.sh`. It writes `Config/Local.xcconfig` (ignored by git) with your team and bundle IDs under `dev.wywo.<team id>`, lets Xcode register the App IDs and App Group, then builds, installs and opens the app. Run it again after any change, and at least every 7 days if your profiles are short-lived.
+3. In the app: **Turn on Screen Time access**, approve. Expect the notification prompt right after; allow it.
 4. Take two tags, A and B. **Pair a new tag**, hold tag A. Expect "Tag paired." and "1 tag paired". Don't pair B.
 5. Keep the app's **Event log** (bottom of the screen) open in mind: every check below should leave matching `started`, `finished` or `endedEarly` entries there, with who wrote them (`app` or `monitor`).
 
@@ -144,7 +145,7 @@ On iOS 26.5 or later (Settings → General → About):
 
 1. Start a trip by hand. Open the blocked app. Tap **Get back in early** on the blocked screen.
 2. Expect our app to open straight onto the "Want to get back in early?" sheet for that trip. **If it doesn't, tell me what happened**: Apple doesn't say whether this works for apps like ours.
-3. In our app, under **For testing**, turn off **Blocked screen button opens the app**, and repeat from step 1 for the notification route below.
+3. Optional (low priority): in our app, under **For testing**, turn off **Blocked screen button opens the app**, and repeat from step 1 for the notification route below.
 
 The notification route (iOS 26.4 and earlier, or with the switch off):
 

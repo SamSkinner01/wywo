@@ -192,7 +192,13 @@ final class AppModel {
             message = Message(text: String(localized: "Screen Time access wasn't turned on. Trips need it to close apps."))
         }
         updateScreenTimeAccess()
-        if hasScreenTimeAccess { refresh(catchUp: true) }
+        if hasScreenTimeAccess {
+            refresh(catchUp: true)
+            // Decided 2026-12-23: ask for notifications at setup, not after the first finished trip,
+            // because the blocked screen's button can depend on them. M0 has no setup flow yet,
+            // so ask right after Screen Time access is granted.
+            await requestNotifications()
+        }
         return hasScreenTimeAccess
     }
 
@@ -400,6 +406,8 @@ final class AppModel {
     // MARK: Notifications
 
     func requestNotifications() async {
+        await refreshNotificationStatus()
+        guard notificationStatus == .notDetermined else { return }
         do {
             _ = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
         } catch {
