@@ -28,12 +28,14 @@ print(found[0]["teamID"], int(bool(found[0].get("isFreeProvisioningTeam"))) if f
         exit 1
     fi
     if [ "${free:-0}" = 1 ]; then
-        echo "Only a free Personal Team is signed in to Xcode. Apple doesn't let free teams use Family Controls" >&2
-        echo "or NFC tag reading, which this app needs. Join the Apple Developer Program, sign in with that" >&2
-        echo "account under Xcode → Settings → Accounts, and run this again." >&2
-        exit 1
+        # Xcode's saved list can still say "Personal Team" after the account joins the Developer Program,
+        # so try anyway: Apple's answer below is the one that counts.
+        echo "Note: Xcode lists team $team as a free Personal Team. If you've joined the Apple Developer" >&2
+        echo "Program, that list is often out of date. Trying anyway." >&2
     fi
-    prefix="dev.wywo.$(echo "$team" | tr '[:upper:]' '[:lower:]')"
+    # App IDs are registered under this prefix on first build. Bundle IDs made while a team was still free
+    # can't take Family Controls later, hence app. rather than the dev. prefix used before.
+    prefix="app.wywo.$(echo "$team" | tr '[:upper:]' '[:lower:]')"
     new_config=$(printf '%s. Ignored by git.\nDEVELOPMENT_TEAM = %s\nBUNDLE_ID_PREFIX = %s\n' "$marker" "$team" "$prefix")
     if [ "$new_config" != "$(cat "$local_config" 2>/dev/null)" ]; then
         printf '%s\n' "$new_config" > "$local_config"
@@ -68,6 +70,10 @@ if ! xcodebuild -project WYWO.xcodeproj -scheme WYWO -configuration Debug \
     -destination "id=$device" -derivedDataPath "$derived" \
     -allowProvisioningUpdates build > "$log" 2>&1; then
     grep -E "error:" "$log" | sort -u >&2 || true
+    if grep -qE "program membership|Personal development teams" "$log"; then
+        echo "Apple says this team can't use Family Controls or NFC yet. That needs an active Apple Developer" >&2
+        echo "Program membership: check developer.apple.com/account, then run this again." >&2
+    fi
     echo "Build failed. Full log: $log" >&2
     exit 1
 fi
