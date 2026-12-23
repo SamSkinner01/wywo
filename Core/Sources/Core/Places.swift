@@ -68,7 +68,17 @@ public struct PlaceCatalog: Sendable {
 
     private struct File: Decodable {
         let version: Int
-        let places: [Place]
+        let places: [Entry]
+    }
+
+    /// One place that doesn't decode (an unfinished entry with a missing fact, say) is skipped,
+    /// not the whole file.
+    private struct Entry: Decodable {
+        let place: Place?
+
+        init(from decoder: any Decoder) throws {
+            place = try? Place(from: decoder)
+        }
     }
 
     public init(places: [Place]) {
@@ -79,7 +89,7 @@ public struct PlaceCatalog: Sendable {
     public init(json: Data) throws {
         let file = try JSONDecoder().decode(File.self, from: json)
         var seen: Set<String> = []
-        places = file.places.filter { seen.insert($0.id).inserted }
+        places = file.places.compactMap(\.place).filter { seen.insert($0.id).inserted }
     }
 
     public var ready: [Place] { places.filter(\.isReady) }

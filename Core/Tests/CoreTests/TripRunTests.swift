@@ -101,4 +101,17 @@ struct UnlockSecretTests {
         #expect(!UnlockSecret.matches(other, storedHashes: stored))
         #expect(!UnlockSecret.matches(paired.prefix(16), storedHashes: [UnlockSecret.hash(paired.prefix(16))]))
     }
+
+    @Test func qrCodesCarryTheTokenAndNothingElse() throws {
+        var generator = SeededGenerator(state: 5)
+        let token = UnlockSecret.makeToken(using: &generator)
+        let payload = UnlockSecret.qrPayload(token)
+        #expect(payload.hasPrefix("wywo-unlock:"))
+        #expect(!payload.contains("="))
+        #expect(UnlockSecret.token(fromQRPayload: payload) == token)
+        #expect(UnlockSecret.token(fromQRPayload: "https://example.org") == nil)
+        #expect(UnlockSecret.token(fromQRPayload: "wywo-unlock:abc") == nil)
+        #expect(UnlockSecret.token(fromQRPayload: "wywo-unlock:" + String(repeating: "A", count: 200)) == nil)
+        #expect(UnlockSecret.token(fromQRPayload: payload + "!") == nil)
+    }
 }

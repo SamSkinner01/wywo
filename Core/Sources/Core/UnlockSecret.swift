@@ -22,6 +22,29 @@ public enum UnlockSecret {
         SHA256.hash(data: token).map { String(format: "%02x", $0) }.joined()
     }
 
+    /// What a paired QR code says: our prefix and the token in URL-safe base64, without padding.
+    public static let qrPrefix = "wywo-unlock:"
+
+    public static func qrPayload(_ token: Data) -> String {
+        let base64 = token.base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        return qrPrefix + base64
+    }
+
+    /// The token in a scanned QR code, or nil if it isn't one of ours.
+    public static func token(fromQRPayload payload: String) -> Data? {
+        guard payload.hasPrefix(qrPrefix), payload.count <= qrPrefix.count + 64 else { return nil }
+        var base64 = String(payload.dropFirst(qrPrefix.count))
+            .replacingOccurrences(of: "-", with: "+")
+            .replacingOccurrences(of: "_", with: "/")
+        guard base64.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "+" || $0 == "/" }) else { return nil }
+        base64 += String(repeating: "=", count: (4 - base64.count % 4) % 4)
+        guard let token = Data(base64Encoded: base64), token.count == tokenLength else { return nil }
+        return token
+    }
+
     /// True if the token is the right length and its hash is one of `storedHashes`.
     public static func matches(_ token: Data, storedHashes: Set<String>) -> Bool {
         guard token.count == tokenLength else { return false }

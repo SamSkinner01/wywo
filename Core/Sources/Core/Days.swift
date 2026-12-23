@@ -117,6 +117,11 @@ public struct Streak: Hashable, Sendable {
     /// Missed days inside the streak that a rest day covered, oldest first.
     public let restDays: [DayKey]
 
+    public init(count: Int, restDays: [DayKey]) {
+        self.count = count
+        self.restDays = restDays
+    }
+
     /// The streak as of `today`.
     ///
     /// Today doesn't break it before it's over. With `restDays` on, one missed day per calendar week is

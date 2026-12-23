@@ -152,6 +152,29 @@ struct ItineraryTests {
         #expect(hatteras.letter(from: .walt) == nil)
         #expect(hatteras.letter(from: .dot) == nil)
     }
+
+    @Test func anEntryWithAMissingFieldIsSkippedNotTheFile() throws {
+        let json = """
+        {"version": 1, "places": [
+          {"id": "zermatt", "name": "Zermatt", "country": "Switzerland", "status": "incomplete", "drawing": "peak",
+           "fact": null, "factSource": null, "photo": null, "letters": {"penny": null, "walt": null, "dot": null}},
+          {"id": "kyoto", "name": "Kyoto", "country": "Japan", "status": "ready", "drawing": "gate",
+           "fact": "A fact.", "factSource": null, "photo": null, "letters": {"penny": "Hi.", "walt": null, "dot": null}}
+        ]}
+        """
+        let catalog = try PlaceCatalog(json: Data(json.utf8))
+        #expect(catalog.places.map(\.id) == ["kyoto"])
+    }
+
+    /// The copy the app ships. Counts change when places are added: update them with the data.
+    @Test func theShippedPlacesFileReads() throws {
+        let url = URL(filePath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "App/Places/places.json")
+        let catalog = try PlaceCatalog(json: Data(contentsOf: url))
+        #expect(catalog.ready.count == 18)
+        #expect(catalog.ready.allSatisfy { $0.letter(from: .penny) != nil })
+    }
 }
 
 @Suite("Morning notice")

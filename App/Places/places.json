@@ -1,0 +1,655 @@
+{
+  "version": 1,
+  "places": [
+    {
+      "id": "cape-hatteras",
+      "name": "Cape Hatteras",
+      "country": "USA",
+      "status": "ready",
+      "drawing": "light",
+      "fact": "The park runs full moon climbs of the lighthouse.",
+      "factSource": {
+        "label": "Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Cape_Hatteras_Lighthouse_at_Night_%283c56b1cd-1dd8-b71c-0715-de082273b77a%29.jpg"
+      },
+      "photo": {
+        "title": "Lighthouse at night",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Cape_Hatteras_Lighthouse_at_Night_%283c56b1cd-1dd8-b71c-0715-de082273b77a%29.jpg",
+        "photographer": "National Park Service",
+        "license": "Public domain"
+      },
+      "letters": {
+        "penny": "I climbed the lighthouse under a full moon. I waved. The moon was busy.",
+        "walt": "Took a shortcut to the lighthouse. It goes past the bakery. All my shortcuts go past the bakery.",
+        "dot": "I can see the lighthouse from here. I should arrive by spring. The grass is very good on the way."
+      }
+    },
+    {
+      "id": "jimbocho",
+      "name": "Jimbocho",
+      "country": "Japan",
+      "status": "ready",
+      "drawing": "book",
+      "fact": "It's known as Tokyo's center of used bookstores.",
+      "factSource": {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Jinb%C5%8Dch%C5%8D,_Tokyo"
+      },
+      "photo": {
+        "title": "Yaguchi Shoten bookstore",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Yaguchi_Shoten,_at_Kanda-Jinbocho.jpg",
+        "photographer": "Lombroso",
+        "license": "Public domain"
+      },
+      "letters": {
+        "penny": "I went in for one book. I now need a bigger suitcase.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "merzouga",
+      "name": "Merzouga",
+      "country": "Morocco",
+      "status": "ready",
+      "drawing": "desert",
+      "fact": "The town sits beside the Erg Chebbi dunes, near the Algerian border.",
+      "factSource": {
+        "label": "Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Merzouga_Dunes_2011.jpg"
+      },
+      "photo": {
+        "title": "Erg Chebbi at sunset",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Erg_Chebbi_%284804565176%29.jpg",
+        "photographer": "Mike Prince",
+        "license": "CC BY 2.0"
+      },
+      "letters": {
+        "penny": "There is sand in my envelope. There will always be sand in my envelope.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "aitutaki",
+      "name": "Aitutaki",
+      "country": "Cook Islands",
+      "status": "ready",
+      "drawing": "palm",
+      "fact": "Its lagoon has a tiny island called One Foot Island.",
+      "factSource": {
+        "label": "Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Aitutaki-Motu_Tapuaetai.jpg"
+      },
+      "photo": {
+        "title": "Beach on Aitutaki",
+        "pageUrl": "https://en.wikipedia.org/wiki/File:Aitutaki-Beach-1.JPG",
+        "photographer": "Ian Sewell",
+        "license": "CC BY 2.5"
+      },
+      "letters": {
+        "penny": "I went to One Foot Island. I have two. Nobody checked.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "yakushima",
+      "name": "Yakushima",
+      "country": "Japan",
+      "status": "ready",
+      "drawing": "forest",
+      "fact": "Its cedar Jomon Sugi is estimated at 4,900 years old, give or take 2,300.",
+      "factSource": {
+        "label": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q589967"
+      },
+      "photo": {
+        "title": "Jomon Sugi",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Jomon_Sugi.jpg",
+        "photographer": "JoshBerglund19",
+        "license": "CC BY 2.0"
+      },
+      "letters": {
+        "penny": "I met a tree that may be 4,900 years old. It did not ask about my phone.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "ushuaia",
+      "name": "Ushuaia",
+      "country": "Argentina",
+      "status": "ready",
+      "drawing": "polar",
+      "fact": "It's commonly regarded as the southernmost city in the world.",
+      "factSource": {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Southernmost_settlements"
+      },
+      "photo": {
+        "title": "Ushuaia",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Ushuaia,_Tierra_del_Fuego.jpg",
+        "photographer": "cgreb",
+        "license": "CC BY 2.0"
+      },
+      "letters": {
+        "penny": "I asked what was further south. They pointed at the sea and shrugged.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "giants-causeway",
+      "name": "Giant's Causeway",
+      "country": "Northern Ireland",
+      "status": "ready",
+      "drawing": "stones",
+      "fact": "It's made of about 40,000 interlocking basalt columns.",
+      "factSource": {
+        "label": "Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Giant's_Causeway_%2840308157990%29.jpg"
+      },
+      "photo": {
+        "title": "Basalt columns",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Giant's_Causeway_Basalt_Columns.jpg",
+        "photographer": "DeveshT",
+        "license": "CC0"
+      },
+      "letters": {
+        "penny": "About 40,000 stones. I started counting. I have regrets.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "bled",
+      "name": "Bled",
+      "country": "Slovenia",
+      "status": "ready",
+      "drawing": "boat",
+      "fact": "There's a church on a little island in the middle of the lake.",
+      "factSource": {
+        "label": "Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Church_of_the_Assumption,_Slovenia.jpg"
+      },
+      "photo": {
+        "title": "Lake Bled",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Lake_Bled_-_Slovenia_%285748121379%29.jpg",
+        "photographer": "James Southorn",
+        "license": "CC BY 2.0"
+      },
+      "letters": {
+        "penny": "The church is on an island. I am paper. We discussed options.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "el-chalten",
+      "name": "El Chaltén",
+      "country": "Argentina",
+      "status": "ready",
+      "drawing": "peak",
+      "fact": "The town was only founded in 1985.",
+      "factSource": {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/El_Chalt%C3%A9n"
+      },
+      "photo": {
+        "title": "El Chaltén and Fitz Roy",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:El_Chalt%C3%A9n_and_Fritz_Roy.jpg",
+        "photographer": "David (longhorndave)",
+        "license": "CC BY 2.0"
+      },
+      "letters": {
+        "penny": "This town was founded in 1985. The mountains said they were here first.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "peggys-cove",
+      "name": "Peggys Cove",
+      "country": "Canada",
+      "status": "ready",
+      "drawing": "light",
+      "fact": "The lighthouse has eight sides and was first lit in 1915.",
+      "factSource": {
+        "label": "Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Lighthouse_DSC01066_-_Peggy's_Cove_Lighthouse_%287612052968%29.jpg"
+      },
+      "photo": {
+        "title": "Peggys Cove Lighthouse",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Peggys_Cove_Lighthouse_%2839030979315%29.jpg",
+        "photographer": "Michel Rathwell",
+        "license": "CC BY 2.0"
+      },
+      "letters": {
+        "penny": "The lighthouse has eight sides. I checked twice, so sixteen.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "matera",
+      "name": "Matera",
+      "country": "Italy",
+      "status": "ready",
+      "drawing": "steps",
+      "fact": "People lived in some of the cave houses until the 1950s.",
+      "factSource": {
+        "label": "Commons",
+        "url": "https://commons.wikimedia.org/wiki/Category:Casa_Grotta"
+      },
+      "photo": {
+        "title": "The Sassi at night",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:I_sassi_di_matera_di_notte.jpg",
+        "photographer": "il CAMA",
+        "license": "CC BY 2.0"
+      },
+      "letters": {
+        "penny": "I stayed in a cave. No signal. Lovely.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "ronda",
+      "name": "Ronda",
+      "country": "Spain",
+      "status": "ready",
+      "drawing": "bridge",
+      "fact": "The Puente Nuevo bridge stands 98 meters high.",
+      "factSource": {
+        "label": "Commons",
+        "url": "https://commons.wikimedia.org/wiki/Category:Puente_Nuevo,_Ronda"
+      },
+      "photo": {
+        "title": "Puente Nuevo",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Puente_Nuevo,_Ronda.jpg",
+        "photographer": "pani.minister",
+        "license": "CC BY 2.0"
+      },
+      "letters": {
+        "penny": "The bridge is 98 meters high. I looked down once. That was enough.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "longyearbyen",
+      "name": "Longyearbyen",
+      "country": "Svalbard",
+      "status": "ready",
+      "drawing": "polar",
+      "fact": "It sits at 78 degrees north.",
+      "factSource": {
+        "label": "Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Svalbard_DSCF1400_%2823849118591%29.jpg"
+      },
+      "photo": {
+        "title": "Longyearbyen",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Svalbard,_Longyearbyen_-_panoramio.jpg",
+        "photographer": "Banja-Frans Mulder",
+        "license": "CC BY 3.0"
+      },
+      "letters": {
+        "penny": "78 degrees north. Even my stamp was shivering.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "puno",
+      "name": "Puno",
+      "country": "Peru",
+      "status": "ready",
+      "drawing": "boat",
+      "fact": "Nearby, the Uros live on about 120 floating islands they built from reeds.",
+      "factSource": {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Uru_people"
+      },
+      "photo": {
+        "title": "Reed islands",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Reed_Islands_of_Lake_Titicaca.jpg",
+        "photographer": "quinet",
+        "license": "CC BY 2.0"
+      },
+      "letters": {
+        "penny": "I visited an island made of reeds. It moved. I pretended not to notice.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "tekapo",
+      "name": "Tekapo",
+      "country": "New Zealand",
+      "status": "ready",
+      "drawing": "night",
+      "fact": "The Church of the Good Shepherd stands right on the lake shore.",
+      "factSource": {
+        "label": "Commons (same page as photo)",
+        "url": "https://commons.wikimedia.org/wiki/File:Church_of_the_Good_Shepherd_on_the_shore_of_Lake_Tekapo.jpg"
+      },
+      "photo": {
+        "title": "Church on the lake shore",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Church_of_the_Good_Shepherd_on_the_shore_of_Lake_Tekapo.jpg",
+        "photographer": "Steve Collis",
+        "license": "CC BY 2.0"
+      },
+      "letters": {
+        "penny": "A small church, a big lake. I sat down for a minute. It was an hour.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "namche",
+      "name": "Namche",
+      "country": "Nepal",
+      "status": "ready",
+      "drawing": "peak",
+      "fact": "The village is 3,440 meters above sea level.",
+      "factSource": {
+        "label": "Commons (same page as photo)",
+        "url": "https://commons.wikimedia.org/wiki/File:Namche_Bazaar_Nepal.jpg"
+      },
+      "photo": {
+        "title": "Namche Bazaar",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Namche_Bazaar_Nepal.jpg",
+        "photographer": "stevehicks",
+        "license": "CC BY 2.0"
+      },
+      "letters": {
+        "penny": "3,440 meters up. I took it slowly. I have very short legs.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "uyuni",
+      "name": "Uyuni",
+      "country": "Bolivia",
+      "status": "ready",
+      "drawing": "train",
+      "fact": "It has a train cemetery full of old locomotives.",
+      "factSource": {
+        "label": "Commons (same page as photo)",
+        "url": "https://commons.wikimedia.org/wiki/File:Train_cemetery_%28Uyuni,_Bolivia%29_%2836821758142%29.jpg"
+      },
+      "photo": {
+        "title": "Train cemetery",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Train_cemetery_%28Uyuni,_Bolivia%29_%2836821758142%29.jpg",
+        "photographer": "Sasha India",
+        "license": "CC BY 2.0"
+      },
+      "letters": {
+        "penny": "I found where trains go to retire. Very peaceful. Nobody was late.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "flam",
+      "name": "Flåm",
+      "country": "Norway",
+      "status": "ready",
+      "drawing": "train",
+      "fact": "Its railway is about 20 km long, with 20 tunnels and one bridge.",
+      "factSource": {
+        "label": "Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Fl%C3%A5msbana_-_Crowned_the_most_beautiful_train_journey_in_the_world_%2831720075501%29.jpg"
+      },
+      "photo": {
+        "title": "Flåm church",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Fl%C3%A5m_kyrkje_i_Fl%C3%A5msdalen.jpg",
+        "photographer": "Christopher Macsurak",
+        "license": "CC BY 2.0"
+      },
+      "letters": {
+        "penny": "Twenty tunnels. I waved in all of them. Nobody could see.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "whitby",
+      "name": "Whitby",
+      "country": "England",
+      "status": "check_photo",
+      "drawing": "steps",
+      "fact": "199 steps lead from the town up toward the abbey.",
+      "factSource": {
+        "label": "Commons (same page as photo)",
+        "url": "https://commons.wikimedia.org/wiki/File:Whitby_-_199_steps_%282978729265%29.jpg"
+      },
+      "photo": {
+        "title": "199 steps",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Whitby_-_199_steps_%282978729265%29.jpg",
+        "photographer": "Paul Stephenson",
+        "license": "Not confirmed"
+      },
+      "letters": {
+        "penny": "I climbed all 199 steps. The view was great. I missed it, I was counting.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "hallstatt",
+      "name": "Hallstatt",
+      "country": "Austria",
+      "status": "check_photo",
+      "drawing": "boat",
+      "fact": "Only 741 people live here (2026).",
+      "factSource": {
+        "label": "Commons",
+        "url": "https://commons.wikimedia.org/wiki/Category:Hallstatt"
+      },
+      "photo": {
+        "title": "Hallstatt from the lake",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Hallstatt_-_8856135370.jpg",
+        "photographer": "Not confirmed",
+        "license": "CC BY 2.0"
+      },
+      "letters": {
+        "penny": "741 people live here. I said hello to nine.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "mostar",
+      "name": "Mostar",
+      "country": "Bosnia",
+      "status": "check_photo",
+      "drawing": "bridge",
+      "fact": "The Old Bridge is 24 meters high and only 4 meters wide.",
+      "factSource": {
+        "label": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q188528"
+      },
+      "photo": {
+        "title": "The Old Bridge",
+        "pageUrl": "https://en.wikipedia.org/wiki/File:Mostar_Bridge_from_upstream_%284060852098%29.jpg",
+        "photographer": "Not confirmed",
+        "license": "CC BY 2.0"
+      },
+      "letters": {
+        "penny": "People dive off this bridge. I am an envelope. I watched.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "hay-on-wye",
+      "name": "Hay-on-Wye",
+      "country": "Wales",
+      "status": "check_photo",
+      "drawing": "book",
+      "fact": "It has an honesty bookshop where you leave your money in a box.",
+      "factSource": {
+        "label": "Commons (same page as photo)",
+        "url": "https://commons.wikimedia.org/wiki/File:Hay_on_Wye_bookshop1.JPG"
+      },
+      "photo": {
+        "title": "The Honest Bookshop",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Hay_on_Wye_bookshop1.JPG",
+        "photographer": "Nexxo",
+        "license": "Not confirmed"
+      },
+      "letters": {
+        "penny": "You take a book and leave money in a box. No one watches. I still felt watched.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "ella",
+      "name": "Ella",
+      "country": "Sri Lanka",
+      "status": "check_photo",
+      "drawing": "train",
+      "fact": "Trains cross a bridge here with nine arches.",
+      "factSource": {
+        "label": "Commons (same page as photo)",
+        "url": "https://commons.wikimedia.org/wiki/File:Nine_Arch_Bridge_in_Ella.jpg"
+      },
+      "photo": {
+        "title": "Nine Arch Bridge",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Nine_Arch_Bridge_in_Ella.jpg",
+        "photographer": "Dilshan255",
+        "license": "CC BY-SA 4.0 (find another)"
+      },
+      "letters": {
+        "penny": "Nine arches. I walked under every one. The train did not wait.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "tromso",
+      "name": "Tromsø",
+      "country": "Norway",
+      "status": "check_photo",
+      "drawing": "night",
+      "fact": "You can see the northern lights from here.",
+      "factSource": {
+        "label": "Commons (same page as photo)",
+        "url": "https://commons.wikimedia.org/wiki/File:Northern_lights_in_Tromsoe.jpg"
+      },
+      "photo": {
+        "title": "Northern lights",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Northern_lights_in_Tromsoe.jpg",
+        "photographer": "Gunnar Hildonen",
+        "license": "CC BY-SA 2.0 (find another)"
+      },
+      "letters": {
+        "penny": "The sky turned green. I assumed I had done something wrong.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "sossusvlei",
+      "name": "Sossusvlei",
+      "country": "Namibia",
+      "status": "check_photo",
+      "drawing": "desert",
+      "fact": "Some of the dunes here are over 300 meters tall.",
+      "factSource": {
+        "label": "Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:350m_D%C3%BCne_Deadvlei_Sossusvlei.JPG"
+      },
+      "photo": {
+        "title": "Dunes and shadows",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Sossusvlei,_Namibia,_2018-08-06,_DD_040.jpg",
+        "photographer": "Diego Delso",
+        "license": "CC BY-SA 4.0 (find another)"
+      },
+      "letters": {
+        "penny": "I climbed a very tall dune. I slid down faster. Zero steps counted.",
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "zermatt",
+      "name": "Zermatt",
+      "country": "Switzerland",
+      "status": "incomplete",
+      "drawing": "peak",
+      "fact": null,
+      "factSource": null,
+      "photo": null,
+      "letters": {
+        "penny": null,
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "trieste",
+      "name": "Trieste",
+      "country": "Italy",
+      "status": "incomplete",
+      "drawing": "cup",
+      "fact": null,
+      "factSource": null,
+      "photo": null,
+      "letters": {
+        "penny": null,
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "monteverde",
+      "name": "Monteverde",
+      "country": "Costa Rica",
+      "status": "incomplete",
+      "drawing": "forest",
+      "fact": null,
+      "factSource": null,
+      "photo": null,
+      "letters": {
+        "penny": null,
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "kuranda",
+      "name": "Kuranda",
+      "country": "Australia",
+      "status": "incomplete",
+      "drawing": "train",
+      "fact": null,
+      "factSource": null,
+      "photo": null,
+      "letters": {
+        "penny": null,
+        "walt": null,
+        "dot": null
+      }
+    },
+    {
+      "id": "jambiani",
+      "name": "Jambiani",
+      "country": "Tanzania",
+      "status": "incomplete",
+      "drawing": "palm",
+      "fact": null,
+      "factSource": null,
+      "photo": null,
+      "letters": {
+        "penny": null,
+        "walt": null,
+        "dot": null
+      }
+    }
+  ]
+}
