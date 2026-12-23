@@ -4,9 +4,10 @@ import Foundation
 
 /// Reads or writes our unlock token on an NFC tag, using the system's scanning sheet.
 ///
+/// Uses `NFCTagReaderSession`, the session Apple documents for the `TAG` entitlement value.
 /// The tag carries one NFC Forum external record of type `UnlockSecret.nfcRecordType`,
 /// whose payload is the token. The app keeps only the token's hash.
-final class NFCTagSession: NSObject, NFCNDEFReaderSessionDelegate, @unchecked Sendable {
+final class NFCTagSession: NSObject, NFCTagReaderSessionDelegate, @unchecked Sendable {
     enum Failure: Error {
         case unavailable
         case cancelled
@@ -21,7 +22,7 @@ final class NFCTagSession: NSObject, NFCNDEFReaderSessionDelegate, @unchecked Se
         case write(Data)
     }
 
-    static var isAvailable: Bool { NFCNDEFReaderSession.readingAvailable }
+    static var isAvailable: Bool { NFCTagReaderSession.readingAvailable }
 
     /// Scans one tag and passes its token to `check`. Succeeds only if `check` accepts it.
     static func scan(check: @escaping @Sendable (Data) -> Bool) async throws {
@@ -38,7 +39,7 @@ final class NFCTagSession: NSObject, NFCNDEFReaderSessionDelegate, @unchecked Se
     private let lock = NSLock()
     // Guarded by `lock`. The session holds its delegate weakly, so `run()` keeps `self` alive until it finishes.
     private var continuation: CheckedContinuation<Void, any Error>?
-    private var session: NFCNDEFReaderSession?
+    private var session: NFCTagReaderSession?
 
     private init(mode: Mode, prompt: String) {
         self.mode = mode
@@ -48,7 +49,11 @@ final class NFCTagSession: NSObject, NFCNDEFReaderSessionDelegate, @unchecked Se
     private func run() async throws {
         guard Self.isAvailable else { throw Failure.unavailable }
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
-            let session = NFCNDEFReaderSession(delegate: self, queue: nil, invalidateAfterFirstRead: false)
+            // NTAG and other NFC Forum tags poll as ISO 14443; ISO 15693 covers ICODE tags.
+            guard let session = NFCTagReaderSession(pollingOption: [.iso14443, .iso15693], delegate: self, queue: nil) else {
+                continuation.resume(throwing: Failure.unavailable)
+                return
+            }
             session.alertMessage = prompt
             lock.withLock {
                 self.continuation = continuation
@@ -68,20 +73,22 @@ final class NFCTagSession: NSObject, NFCNDEFReaderSessionDelegate, @unchecked Se
         continuation?.resume(with: result)
     }
 
-    private func fail(_ session: NFCNDEFReaderSession, _ failure: Failure, message: String) {
+    private func fail(_ session: NFCTagReaderSession, _ failure: Failure, message: String) {
         session.invalidate(errorMessage: message)
         finish(.failure(failure))
     }
 
-    private func succeed(_ session: NFCNDEFReaderSession, message: String) {
+    private func succeed(_ session: NFCTagReaderSession, message: String) {
         session.alertMessage = message
         session.invalidate()
         finish(.success(()))
     }
 
-    // MARK: NFCNDEFReaderSessionDelegate
+    // MARK: NFCTagReaderSessionDelegate
 
-    func readerSession(_ session: NFCNDEFReaderSession, didInvalidateWithError error: any Error) {
+    func tagReaderSessionDidBecomeActive(_ session: NFCTagReaderSession) {}
+
+    func tagReaderSession(_ session: NFCTagReaderSession, didInvalidateWithError error: any Error) {
         // Also called after we invalidate on success; `finish` ignores calls after the first.
         if let error = error as? NFCReaderError, error.code == .readerSessionInvalidationErrorUserCanceled {
             finish(.failure(Failure.cancelled))
@@ -90,52 +97,56 @@ final class NFCTagSession: NSObject, NFCNDEFReaderSessionDelegate, @unchecked Se
         }
     }
 
-    func readerSession(_ session: NFCNDEFReaderSession, didDetectNDEFs messages: [NFCNDEFMessage]) {
-        // Not called: implementing didDetectTags makes this a read-write session.
-    }
-
-    func readerSession(_ session: NFCNDEFReaderSession, didDetect tags: [any NFCNDEFTag]) {
+    func tagReaderSession(_ session: NFCTagReaderSession, didDetect tags: [NFCTag]) {
         guard tags.count == 1, let tag = tags.first else {
             session.alertMessage = String(localized: "More than one tag found. Hold just one near your phone.")
             session.restartPolling()
             return
         }
-        let found = FoundTag(session: session, tag: tag)
+        guard let ndefTag = Self.ndef(tag) else {
+            fail(session, .wrongTag, message: String(localized: "This tag can't be used."))
+            return
+        }
+        let found = FoundTag(session: session, tag: ndefTag)
         session.connect(to: tag) { error in
             guard error == nil else {
                 self.fail(found.session, .failed, message: String(localized: "Couldn't read the tag. Try again."))
                 return
             }
-            found.tag.queryNDEFStatus { status, capacity, error in
-                guard error == nil, status != .notSupported else {
-                    self.fail(found.session, .wrongTag, message: String(localized: "This tag can't be used."))
+            self.handle(found)
+        }
+    }
+
+    private func handle(_ found: FoundTag) {
+        found.tag.queryNDEFStatus { status, capacity, error in
+            guard error == nil, status != .notSupported else {
+                self.fail(found.session, .wrongTag, message: String(localized: "This tag can't be used."))
+                return
+            }
+            switch self.mode {
+            case .check(let check):
+                found.tag.readNDEF { message, _ in
+                    if let token = message.flatMap(Self.token(in:)), check(token) {
+                        self.succeed(found.session, message: String(localized: "Welcome back."))
+                    } else {
+                        self.fail(found.session, .wrongTag, message: String(localized: "That's not your paired tag."))
+                    }
+                }
+            case .write(let token):
+                let message = Self.message(carrying: token)
+                guard status == .readWrite else {
+                    self.fail(found.session, .readOnly, message: String(localized: "This tag is locked and can't be written."))
                     return
                 }
-                switch self.mode {
-                case .check(let check):
-                    found.tag.readNDEF { message, _ in
-                        if let token = message.flatMap(Self.token(in:)), check(token) {
-                            self.succeed(found.session, message: String(localized: "Welcome back."))
-                        } else {
-                            self.fail(found.session, .wrongTag, message: String(localized: "That's not your paired tag."))
-                        }
-                    }
-                case .write(let token):
-                    let message = Self.message(carrying: token)
-                    guard status == .readWrite else {
-                        self.fail(found.session, .readOnly, message: String(localized: "This tag is locked and can't be written."))
-                        return
-                    }
-                    guard capacity >= message.length else {
-                        self.fail(found.session, .tooSmall, message: String(localized: "This tag is too small."))
-                        return
-                    }
-                    found.tag.writeNDEF(message) { error in
-                        if error == nil {
-                            self.succeed(found.session, message: String(localized: "Tag paired."))
-                        } else {
-                            self.fail(found.session, .failed, message: String(localized: "Couldn't write the tag. Try again."))
-                        }
+                guard capacity >= message.length else {
+                    self.fail(found.session, .tooSmall, message: String(localized: "This tag is too small."))
+                    return
+                }
+                found.tag.writeNDEF(message) { error in
+                    if error == nil {
+                        self.succeed(found.session, message: String(localized: "Tag paired."))
+                    } else {
+                        self.fail(found.session, .failed, message: String(localized: "Couldn't write the tag. Try again."))
                     }
                 }
             }
@@ -145,8 +156,18 @@ final class NFCTagSession: NSObject, NFCNDEFReaderSessionDelegate, @unchecked Se
     /// Core NFC calls every delegate method and tag completion handler on the session's one serial queue,
     /// so the session and tag are never used from two threads at once.
     private struct FoundTag: @unchecked Sendable {
-        let session: NFCNDEFReaderSession
+        let session: NFCTagReaderSession
         let tag: any NFCNDEFTag
+    }
+
+    private static func ndef(_ tag: NFCTag) -> (any NFCNDEFTag)? {
+        switch tag {
+        case .miFare(let tag): tag
+        case .iso7816(let tag): tag
+        case .iso15693(let tag): tag
+        case .feliCa(let tag): tag
+        @unknown default: nil
+        }
     }
 
     // MARK: Record format

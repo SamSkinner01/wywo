@@ -60,16 +60,34 @@ public enum TripRunMachine {
     }
 }
 
-/// Names shared by DeviceActivity activities and ManagedSettings stores: one of each per trip.
+/// Names for DeviceActivity activities and ManagedSettings stores.
+///
+/// Each trip has its own activity, named so the monitor can tell a regular trip from one started by hand.
+/// Stores are limited (50 per process), so only regular trips get their own store. Trips started by hand
+/// run one at a time and share a single store, instead of leaving a new store behind every time.
 public enum TripKey {
-    private static let prefix = "trip."
-
-    public static func name(for tripID: UUID) -> String {
-        prefix + tripID.uuidString
+    public enum Kind: String, Hashable, Sendable {
+        case regular
+        case manual
     }
 
-    public static func tripID(from name: String) -> UUID? {
-        guard name.hasPrefix(prefix) else { return nil }
-        return UUID(uuidString: String(name.dropFirst(prefix.count)))
+    private static let regularPrefix = "trip."
+    private static let manualPrefix = "manual."
+
+    public static let manualStoreName = "manual"
+
+    public static func activityName(for tripID: UUID, kind: Kind) -> String {
+        (kind == .regular ? regularPrefix : manualPrefix) + tripID.uuidString
+    }
+
+    public static func parse(activityName name: String) -> (tripID: UUID, kind: Kind)? {
+        for (prefix, kind) in [(regularPrefix, Kind.regular), (manualPrefix, Kind.manual)] where name.hasPrefix(prefix) {
+            return UUID(uuidString: String(name.dropFirst(prefix.count))).map { ($0, kind) }
+        }
+        return nil
+    }
+
+    public static func storeName(for tripID: UUID, kind: Kind) -> String {
+        kind == .regular ? regularPrefix + tripID.uuidString : manualStoreName
     }
 }

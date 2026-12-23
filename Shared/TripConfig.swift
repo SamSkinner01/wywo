@@ -22,6 +22,8 @@ struct TripConfig: Codable, Identifiable, Equatable {
         if case .manual = timing { true } else { false }
     }
 
+    var kind: TripKey.Kind { isManual ? .manual : .regular }
+
     var regularSchedule: RegularSchedule? {
         if case .regular(let schedule) = timing { schedule } else { nil }
     }

@@ -3,8 +3,8 @@ import Foundation
 import ManagedSettings
 import UserNotifications
 
-/// Buttons on the blocked screen. A shield button can't open our app directly on iOS 18,
-/// so "Get back in early" sends a local notification that opens it.
+/// Buttons on the blocked screen. "Get back in early" opens our app directly on iOS 26.5 and later.
+/// Before that there's no supported way, so it sends a local notification that opens the app.
 final class ShieldActionExtension: ShieldActionDelegate {
     override func handle(action: ShieldAction, for application: ApplicationToken, completionHandler: @escaping (ShieldActionResponse) -> Void) {
         respond(to: action, tripID: tripID { $0.blocks(application: application) }, completionHandler: completionHandler)
@@ -22,7 +22,16 @@ final class ShieldActionExtension: ShieldActionDelegate {
         let reply = Reply(completionHandler)
         switch action {
         case .secondaryButtonPressed:
-            ReturnNotification.post(tripID: tripID) { reply.send(.close) }
+            let files = SharedFiles.current()
+            if let files {
+                try? files.write(ReturnRequest(tripID: tripID, at: Date()), to: files.returnRequestFile)
+            }
+            let opensApp = files.map { SharedSettings.load($0).shieldButtonOpensApp } ?? true
+            if #available(iOS 26.5, *), opensApp {
+                reply.send(.openParentalControlsApp)
+            } else {
+                ReturnNotification.post(tripID: tripID) { reply.send(.close) }
+            }
         default:
             // "Stay out", and anything newer we don't handle.
             reply.send(.close)

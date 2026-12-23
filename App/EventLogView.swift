@@ -7,6 +7,20 @@ struct EventLogView: View {
 
     var body: some View {
         List {
+            Section("Registered with the system") {
+                if model.registered.isEmpty {
+                    Text("Nothing registered.").foregroundStyle(.secondary)
+                }
+                ForEach(model.registered) { schedule in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: model.trip(schedule.tripID)?.name ?? schedule.id).font(.headline)
+                        Text(verbatim: Self.describe(schedule))
+                            .font(.caption.monospaced())
+                            .foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
             if model.skippedEventFiles > 0 {
                 Text("Skipped ^[\(model.skippedEventFiles) file](inflect: true) that couldn't be read.")
                     .foregroundStyle(.secondary)
@@ -27,6 +41,12 @@ struct EventLogView: View {
     }
 
     // Raw diagnostics for the supervisor, so they're not translated.
+    private static func describe(_ schedule: RegisteredSchedule) -> String {
+        let style = Date.ISO8601FormatStyle(timeZone: .current).year().month().day().time(includingFractionalSeconds: false)
+        let next = schedule.next.map { "next \($0.start.formatted(style)) to \($0.end.formatted(style))" } ?? "no next interval"
+        return "\(schedule.kind.rawValue)\n\(next)"
+    }
+
     private static func title(_ event: TripEvent) -> String {
         let method = event.method.map { " (\($0.rawValue))" } ?? ""
         return "\(event.kind.rawValue)\(method) by \(event.writer.rawValue)"

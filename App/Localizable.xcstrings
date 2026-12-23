@@ -30,6 +30,16 @@
     "20 minutes" : {
 
     },
+    "A trip can close up to %lld apps and %lld websites. Choose fewer, or choose a whole category." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A trip can close up to %1$lld apps and %2$lld websites. Choose fewer, or choose a whole category."
+          }
+        }
+      }
+    },
     "A trip can't be deleted while it's running." : {
 
     },
@@ -55,6 +65,9 @@
 
     },
     "Back in with a tap" : {
+
+    },
+    "Blocked screen button opens the app" : {
 
     },
     "Cancel" : {
@@ -132,6 +145,9 @@
     "Nothing is closed right now." : {
 
     },
+    "Nothing registered." : {
+
+    },
     "Notifications" : {
 
     },
@@ -142,6 +158,9 @@
 
     },
     "OK" : {
+
+    },
+    "Off: the button sends a notification instead, as on iOS 26.4 and earlier." : {
 
     },
     "Out at" : {
@@ -157,6 +176,9 @@
 
     },
     "Pairing writes a random code made by this app onto the tag. Your phone keeps only a fingerprint of it." : {
+
+    },
+    "Registered with the system" : {
 
     },
     "Regular trip" : {

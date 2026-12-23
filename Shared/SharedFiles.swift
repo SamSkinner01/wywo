@@ -42,6 +42,8 @@ struct SharedFiles: Sendable {
 
     var tripsFile: URL { root.appending(path: "trips.json") }
     var unlockFile: URL { root.appending(path: "unlock.json") }
+    var settingsFile: URL { root.appending(path: "settings.json") }
+    var returnRequestFile: URL { root.appending(path: "return-request.json") }
     var stateDirectory: URL { root.appending(path: "state", directoryHint: .isDirectory) }
     var eventLog: EventLog {
         EventLog(directory: root.appending(path: "events", directoryHint: .isDirectory), writingOptions: Self.writingOptions)

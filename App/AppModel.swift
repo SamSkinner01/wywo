@@ -18,10 +18,21 @@ struct Message: Identifiable, Equatable {
 @MainActor
 @Observable
 final class AppModel {
-    private(set) var hasScreenTimeAccess = false
-    /// Access was granted once and is gone now, for example turned off in Settings.
-    private(set) var lostScreenTimeAccess = false
+    enum ScreenTimeAccess: Equatable {
+        /// Access was granted before; confirming it after launch.
+        case checking
+        case granted
+        /// Never granted.
+        case notYet
+        /// Granted once and gone now, for example turned off in Settings.
+        case lost
+    }
+
+    private(set) var access: ScreenTimeAccess
+    var hasScreenTimeAccess: Bool { access == .granted }
     private(set) var trips: [TripConfig] = []
+    /// Our activities as the system has them registered, with their next interval. For testing.
+    private(set) var registered: [RegisteredSchedule] = []
     private(set) var records: [TripRecord] = []
     /// Newest first.
     private(set) var events: [TripEvent] = []
@@ -38,6 +49,16 @@ final class AppModel {
     var manualUnlockRule: UnlockRule {
         didSet { UserDefaults.standard.set(manualUnlockRule.rawValue, forKey: Self.manualUnlockRuleKey) }
     }
+    /// Testing switch: on iOS 26.5 and later, whether the blocked screen's button opens the app directly
+    /// (true) or sends a notification (false).
+    var shieldButtonOpensApp: Bool {
+        didSet {
+            guard let files else { return }
+            var settings = SharedSettings.load(files)
+            settings.shieldButtonOpensApp = shieldButtonOpensApp
+            try? settings.save(files)
+        }
+    }
 
     private let files: SharedFiles?
     private let engine: TripEngine?
@@ -46,10 +67,21 @@ final class AppModel {
         let files = SharedFiles.current()
         self.files = files
         engine = files.map { TripEngine(files: $0, writer: .app) }
+        access = UserDefaults.standard.bool(forKey: Self.hadAccessKey) ? .checking : .notYet
         manualSelection = Self.loadManualSelection()
         manualUnlockRule = UserDefaults.standard.string(forKey: Self.manualUnlockRuleKey).flatMap(UnlockRule.init) ?? .justTap
+        shieldButtonOpensApp = files.map { SharedSettings.load($0).shieldButtonOpensApp } ?? true
         observeExtensions()
         refresh()
+    }
+
+    /// Called whenever the app comes to the front.
+    func becameActive() {
+        Task {
+            await confirmScreenTimeAccess()
+            refresh(catchUp: true)
+            takeReturnRequest()
+        }
     }
 
     // MARK: Derived
@@ -67,7 +99,6 @@ final class AppModel {
 
     /// Reloads everything from the shared files. With `catchUp`, first repairs anything the monitor missed.
     func refresh(catchUp: Bool = false) {
-        updateScreenTimeAccess()
         guard let files, let engine else {
             message = Message(text: String(localized: "This build can't reach its shared storage. Check the App Group setup."))
             return
@@ -79,17 +110,24 @@ final class AppModel {
         skippedEventFiles = read.skipped
         records = TripLog.records(from: read.events)
         pairedTagCount = UnlockKeys(files: files).tagHashes.count
+        let center = DeviceActivityCenter()
+        registered = center.activities.compactMap { name in
+            TripKey.parse(activityName: name.rawValue).map {
+                RegisteredSchedule(id: name.rawValue, tripID: $0.tripID, kind: $0.kind, next: center.schedule(for: name)?.nextInterval)
+            }
+        }
         Task { await refreshNotificationStatus() }
     }
 
     private func catchUp(engine: TripEngine, now: Date) {
         let calendar = Calendar.current
+        var trips = engine.configs.load()
         // Runs whose end the monitor missed: finish them at their planned end.
         for (tripID, state) in engine.runs.all() where TripRunMachine.isOverdue(state, now: now) {
             Log.trips.notice("Catching up a missed end for \(tripID, privacy: .public)")
-            engine.intervalEnded(tripID: tripID, now: now, timeZone: .current)
+            let kind = trips.first { $0.id == tripID }?.kind ?? .regular
+            engine.intervalEnded(tripID: tripID, kind: kind, now: now, timeZone: .current)
         }
-        var trips = engine.configs.load()
         if hasScreenTimeAccess {
             // Regular trips that should be running now. Ended or already-running runs are left alone.
             for trip in trips where trip.regularSchedule != nil {
@@ -102,11 +140,15 @@ final class AppModel {
         let over = trips.filter { $0.isManual && engine.runs.state(for: $0.id)?.phase != .open }
         if !over.isEmpty {
             for trip in over {
-                Schedules.unregister(trip.id)
+                Schedules.unregister(trip)
                 engine.runs.remove(for: trip.id)
             }
             trips.removeAll { trip in over.contains { $0.id == trip.id } }
             try? engine.configs.save(trips)
+        }
+        // Trips started by hand share one store. With none running, it must be empty.
+        if !trips.contains(where: { $0.isManual && engine.runs.state(for: $0.id)?.phase == .open }) {
+            Shielding.clearHandStartedTrips()
         }
         if hasScreenTimeAccess {
             // Registrations can vanish, for example after Screen Time access was turned off and on again.
@@ -142,7 +184,6 @@ final class AppModel {
 
     /// Asks for Screen Time access if needed. Called when the app picker is about to open.
     func ensureScreenTimeAccess() async -> Bool {
-        updateScreenTimeAccess()
         if hasScreenTimeAccess { return true }
         do {
             try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
@@ -155,19 +196,36 @@ final class AppModel {
         return hasScreenTimeAccess
     }
 
+    /// Apple: the status reads "not determined" after every launch until `requestAuthorization` succeeds,
+    /// and asking again doesn't prompt while access is still granted. So if access was ever granted,
+    /// ask again at launch: that confirms it silently, or notices that it was turned off.
+    private func confirmScreenTimeAccess() async {
+        if !Self.isApproved(AuthorizationCenter.shared.authorizationStatus), UserDefaults.standard.bool(forKey: Self.hadAccessKey) {
+            do {
+                try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
+            } catch {
+                Log.trips.notice("Screen Time access not confirmed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        updateScreenTimeAccess()
+    }
+
     private func updateScreenTimeAccess() {
-        let status = AuthorizationCenter.shared.authorizationStatus
-        var approved = status == .approved
-        if #available(iOS 26.4, *), status == .approvedWithDataAccess { approved = true }
-        hasScreenTimeAccess = approved
-        let key = "hadScreenTimeAccess"
-        if approved {
-            UserDefaults.standard.set(true, forKey: key)
-            lostScreenTimeAccess = false
+        if Self.isApproved(AuthorizationCenter.shared.authorizationStatus) {
+            UserDefaults.standard.set(true, forKey: Self.hadAccessKey)
+            access = .granted
         } else {
-            lostScreenTimeAccess = UserDefaults.standard.bool(forKey: key)
+            access = UserDefaults.standard.bool(forKey: Self.hadAccessKey) ? .lost : .notYet
         }
     }
+
+    private static func isApproved(_ status: AuthorizationStatus) -> Bool {
+        if status == .approved { return true }
+        if #available(iOS 26.4, *), status == .approvedWithDataAccess { return true }
+        return false
+    }
+
+    private static let hadAccessKey = "hadScreenTimeAccess"
 
     // MARK: Trips
 
@@ -183,6 +241,10 @@ final class AppModel {
         }
         guard !Self.isEmpty(manualSelection) else {
             message = Message(text: String(localized: "Choose at least one app or website."))
+            return
+        }
+        guard !Self.isOverLimit(manualSelection) else {
+            message = Message(text: Self.overLimitText)
             return
         }
         guard minutes >= RegularSchedule.minimumMinutes else { return }
@@ -214,6 +276,10 @@ final class AppModel {
             message = Message(text: String(localized: "Choose at least one app or website."))
             return false
         }
+        guard !Self.isOverLimit(selection) else {
+            message = Message(text: Self.overLimitText)
+            return false
+        }
         // Keep one activity free for a trip started by hand.
         guard regularTrips.count < Schedules.maximumActivities - 1 else {
             message = Message(text: String(localized: "You have as many regular trips as the phone allows."))
@@ -234,9 +300,9 @@ final class AppModel {
 
     /// Deleting is refused while the trip is running, so it can't be used to get back in.
     func deleteRegularTrip(_ tripID: UUID) {
-        guard let engine, !isRunning(tripID) else { return }
-        Schedules.unregister(tripID)
-        Shielding.clear(tripID: tripID)
+        guard let engine, let trip = trip(tripID), !isRunning(tripID) else { return }
+        Schedules.unregister(trip)
+        Shielding.clear(tripID: tripID, kind: trip.kind)
         engine.runs.remove(for: tripID)
         try? engine.configs.save(engine.configs.load().filter { $0.id != tripID })
         refresh()
@@ -259,6 +325,7 @@ final class AppModel {
     // MARK: Getting back in early
 
     func openEndEarly(tripID: UUID?) {
+        if let files { try? FileManager.default.removeItem(at: files.returnRequestFile) }
         refresh(catchUp: true)
         if let tripID, isRunning(tripID) {
             endEarlyRequest = EndEarlyRequest(id: tripID)
@@ -267,12 +334,21 @@ final class AppModel {
         }
     }
 
+    /// The blocked screen's button leaves a request. If it's fresh, open that trip's sheet.
+    private func takeReturnRequest() {
+        guard let files, let request = files.read(ReturnRequest.self, from: files.returnRequestFile) else { return }
+        try? FileManager.default.removeItem(at: files.returnRequestFile)
+        let age = Date.now.timeIntervalSince(request.at)
+        guard age >= -60, age < ReturnRequest.freshFor else { return }
+        openEndEarly(tripID: request.tripID)
+    }
+
     func endEarly(_ tripID: UUID, method: EndMethod) {
         guard let engine, let trip = trip(tripID), trip.unlockRule.allows(method) else { return }
         if method == .emergency, emergencyExitsLeft(now: .now) == 0 { return }
-        engine.endEarly(tripID: tripID, method: method, now: .now, timeZone: .current)
+        engine.endEarly(tripID: tripID, kind: trip.kind, method: method, now: .now, timeZone: .current)
         if trip.isManual {
-            Schedules.unregister(tripID)
+            Schedules.unregister(trip)
         }
         endEarlyRequest = nil
         refresh(catchUp: true)
@@ -342,6 +418,14 @@ final class AppModel {
         selection.applicationTokens.isEmpty && selection.categoryTokens.isEmpty && selection.webDomainTokens.isEmpty
     }
 
+    static func isOverLimit(_ selection: FamilyActivitySelection) -> Bool {
+        selection.applicationTokens.count > Shielding.maximumTokens || selection.webDomainTokens.count > Shielding.maximumTokens
+    }
+
+    static var overLimitText: String {
+        String(localized: "A trip can close up to \(Shielding.maximumTokens) apps and \(Shielding.maximumTokens) websites. Choose fewer, or choose a whole category.")
+    }
+
     static func describe(_ problem: RegularSchedule.Problem) -> String {
         switch problem {
         case .noDays: String(localized: "Choose at least one day.")
@@ -383,4 +467,12 @@ final class AppModel {
             UserDefaults.standard.set(data, forKey: Self.manualSelectionKey)
         }
     }
+}
+
+/// An activity as the system has it registered. For checking schedules by hand.
+struct RegisteredSchedule: Identifiable {
+    let id: String
+    let tripID: UUID
+    let kind: TripKey.Kind
+    let next: DateInterval?
 }

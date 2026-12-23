@@ -54,11 +54,26 @@ struct TripRunTests {
         #expect(!TripRunMachine.isOverdue(state("a", .closed, plannedEnd: now.addingTimeInterval(-9999)), now: now))
     }
 
-    @Test func tripKeysRoundTrip() {
+    @Test func activityNamesRoundTrip() {
         let id = UUID()
-        #expect(TripKey.tripID(from: TripKey.name(for: id)) == id)
-        #expect(TripKey.tripID(from: "trip.not-a-uuid") == nil)
-        #expect(TripKey.tripID(from: id.uuidString) == nil)
+        for kind in [TripKey.Kind.regular, .manual] {
+            let parsed = TripKey.parse(activityName: TripKey.activityName(for: id, kind: kind))
+            #expect(parsed?.tripID == id)
+            #expect(parsed?.kind == kind)
+        }
+        #expect(TripKey.activityName(for: id, kind: .regular) != TripKey.activityName(for: id, kind: .manual))
+        #expect(TripKey.parse(activityName: "trip.not-a-uuid") == nil)
+        #expect(TripKey.parse(activityName: id.uuidString) == nil)
+        #expect(TripKey.parse(activityName: "other.\(id.uuidString)") == nil)
+    }
+
+    @Test func handStartedTripsShareOneStore() {
+        // Apple allows 50 stores per process. Hand-started trips must not create one each.
+        let manualStores = Set((0..<100).map { _ in TripKey.storeName(for: UUID(), kind: .manual) })
+        #expect(manualStores == [TripKey.manualStoreName])
+        let a = UUID(), b = UUID()
+        #expect(TripKey.storeName(for: a, kind: .regular) != TripKey.storeName(for: b, kind: .regular))
+        #expect(TripKey.storeName(for: a, kind: .regular) != TripKey.manualStoreName)
     }
 }
 

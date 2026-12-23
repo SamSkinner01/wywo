@@ -3,15 +3,18 @@ import FamilyControls
 import Foundation
 import ManagedSettings
 
-/// Applies and removes a trip's block. Each trip has its own named store, so when trips overlap,
-/// everything either one blocks stays blocked until its own trip ends.
+/// Applies and removes a trip's block. Each regular trip has its own named store, and trips started
+/// by hand share one, so when trips overlap, everything either one blocks stays blocked until its own trip ends.
 enum Shielding {
-    static func store(for tripID: UUID) -> ManagedSettingsStore {
-        ManagedSettingsStore(named: ManagedSettingsStore.Name(TripKey.name(for: tripID)))
+    /// Apple lets a store shield at most 50 apps, and at most 50 websites.
+    static let maximumTokens = 50
+
+    static func store(for tripID: UUID, kind: TripKey.Kind) -> ManagedSettingsStore {
+        ManagedSettingsStore(named: ManagedSettingsStore.Name(TripKey.storeName(for: tripID, kind: kind)))
     }
 
-    static func apply(_ selection: FamilyActivitySelection, tripID: UUID) {
-        let store = store(for: tripID)
+    static func apply(_ selection: FamilyActivitySelection, tripID: UUID, kind: TripKey.Kind) {
+        let store = store(for: tripID, kind: kind)
         let categories = selection.categoryTokens
         store.shield.applications = selection.applicationTokens.isEmpty ? nil : selection.applicationTokens
         store.shield.applicationCategories = categories.isEmpty ? nil : .specific(categories)
@@ -19,8 +22,13 @@ enum Shielding {
         store.shield.webDomainCategories = categories.isEmpty ? nil : .specific(categories)
     }
 
-    static func clear(tripID: UUID) {
-        store(for: tripID).clearAllSettings()
+    static func clear(tripID: UUID, kind: TripKey.Kind) {
+        store(for: tripID, kind: kind).clearAllSettings()
+    }
+
+    /// Empties the store that trips started by hand share.
+    static func clearHandStartedTrips() {
+        ManagedSettingsStore(named: ManagedSettingsStore.Name(TripKey.manualStoreName)).clearAllSettings()
     }
 }
 
@@ -61,13 +69,13 @@ struct TripEngine {
         case .ignore:
             return false
         case .reapply:
-            Shielding.apply(config.selection, tripID: tripID)
+            Shielding.apply(config.selection, tripID: tripID, kind: config.kind)
             return false
         case .begin(let previous):
             if let previous {
                 append(.finished, tripID: tripID, occurrenceID: previous.occurrenceID, at: previous.plannedEnd, timeZone: calendar.timeZone)
             }
-            Shielding.apply(config.selection, tripID: tripID)
+            Shielding.apply(config.selection, tripID: tripID, kind: config.kind)
             let state = TripRunState(occurrenceID: occurrenceID, phase: .open, startedAt: now, plannedEnd: plannedEnd)
             save(state, tripID: tripID)
             append(.started, tripID: tripID, occurrenceID: occurrenceID, at: now, timeZone: calendar.timeZone, plannedEnd: plannedEnd)
@@ -77,8 +85,8 @@ struct TripEngine {
     }
 
     /// A trip's interval has ended. Always lifts the block; logs the end if the trip was still open.
-    func intervalEnded(tripID: UUID, now: Date, timeZone: TimeZone) {
-        Shielding.clear(tripID: tripID)
+    func intervalEnded(tripID: UUID, kind: TripKey.Kind, now: Date, timeZone: TimeZone) {
+        Shielding.clear(tripID: tripID, kind: kind)
         let current = runs.state(for: tripID)
         guard case .finish(let occurrenceID, let at) = TripRunMachine.onEnd(current: current, now: now),
               var state = current else { return }
@@ -90,9 +98,9 @@ struct TripEngine {
 
     /// The user got back in before the end. Returns false if the trip wasn't running.
     @discardableResult
-    func endEarly(tripID: UUID, method: EndMethod, now: Date, timeZone: TimeZone) -> Bool {
+    func endEarly(tripID: UUID, kind: TripKey.Kind, method: EndMethod, now: Date, timeZone: TimeZone) -> Bool {
         guard var state = runs.state(for: tripID), state.phase == .open else { return false }
-        Shielding.clear(tripID: tripID)
+        Shielding.clear(tripID: tripID, kind: kind)
         append(.endedEarly, tripID: tripID, occurrenceID: state.occurrenceID, at: now, timeZone: timeZone, method: method)
         state.phase = .closed
         save(state, tripID: tripID)

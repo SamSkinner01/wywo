@@ -12,7 +12,7 @@ struct WYWOApp: App {
             HomeView()
                 .environment(appDelegate.model)
                 .onChange(of: scenePhase, initial: true) { _, phase in
-                    if phase == .active { appDelegate.model.refresh(catchUp: true) }
+                    if phase == .active { appDelegate.model.becameActive() }
                 }
         }
     }

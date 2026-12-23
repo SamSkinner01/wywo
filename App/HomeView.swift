@@ -10,17 +10,13 @@ struct HomeView: View {
         @Bindable var model = model
         NavigationStack {
             List {
-                if !model.hasScreenTimeAccess { AccessSection() }
+                if model.access == .notYet || model.access == .lost { AccessSection() }
                 OutNowSection()
                 GoOutSection()
                 RegularTripsSection()
                 TagsSection()
                 NotificationsSection()
-                Section {
-                    NavigationLink("Event log") { EventLogView() }
-                } header: {
-                    Text("For testing")
-                }
+                TestingSection()
             }
             .navigationTitle(Text(verbatim: AppInfo.displayName))
             .sheet(item: $model.endEarlyRequest) { request in
@@ -36,12 +32,32 @@ struct HomeView: View {
     }
 }
 
+private struct TestingSection: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        Section {
+            NavigationLink("Event log") { EventLogView() }
+            if #available(iOS 26.5, *) {
+                Toggle("Blocked screen button opens the app", isOn: $model.shieldButtonOpensApp)
+            }
+        } header: {
+            Text("For testing")
+        } footer: {
+            if #available(iOS 26.5, *) {
+                Text("Off: the button sends a notification instead, as on iOS 26.4 and earlier.")
+            }
+        }
+    }
+}
+
 private struct AccessSection: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         Section {
-            if model.lostScreenTimeAccess {
+            if model.access == .lost {
                 Text("Screen Time access was turned off, so trips can't close apps. Turn it back on to keep going.")
             } else {
                 Text("Trips need Screen Time access to close apps.")

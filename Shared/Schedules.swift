@@ -8,8 +8,8 @@ enum Schedules {
     /// Apple allows at most 20 monitored activities, app and extensions together.
     static let maximumActivities = 20
 
-    static func activityName(for tripID: UUID) -> DeviceActivityName {
-        DeviceActivityName(TripKey.name(for: tripID))
+    static func activityName(for trip: TripConfig) -> DeviceActivityName {
+        DeviceActivityName(TripKey.activityName(for: trip.id, kind: trip.kind))
     }
 
     static func schedule(for trip: TripConfig, calendar: Calendar) -> DeviceActivitySchedule {
@@ -34,22 +34,22 @@ enum Schedules {
     /// Registering again during an interval can make the system call the monitor's start again.
     static func register(_ trip: TripConfig, calendar: Calendar) throws {
         let center = DeviceActivityCenter()
-        let name = activityName(for: trip.id)
+        let name = activityName(for: trip)
         let schedule = schedule(for: trip, calendar: calendar)
         if center.schedule(for: name) == schedule { return }
         try center.startMonitoring(name, during: schedule)
         Log.trips.info("Registered \(name.rawValue, privacy: .public)")
     }
 
-    static func unregister(_ tripID: UUID) {
-        DeviceActivityCenter().stopMonitoring([activityName(for: tripID)])
+    static func unregister(_ trip: TripConfig) {
+        DeviceActivityCenter().stopMonitoring([activityName(for: trip)])
     }
 
     /// Our activities that are registered but have no trip.
     static func orphans(keeping trips: [TripConfig]) -> [DeviceActivityName] {
-        let wanted = Set(trips.map { TripKey.name(for: $0.id) })
+        let wanted = Set(trips.map { activityName(for: $0) })
         return DeviceActivityCenter().activities.filter { name in
-            TripKey.tripID(from: name.rawValue) != nil && !wanted.contains(name.rawValue)
+            TripKey.parse(activityName: name.rawValue) != nil && !wanted.contains(name)
         }
     }
 }
