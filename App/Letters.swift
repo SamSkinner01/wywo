@@ -107,9 +107,10 @@ enum Letters {
         }
     }
 
-    /// "Did you get to…?" Asked on every third earned day, if there's a goal. Never asked after an early return.
-    static func question(goal: String, dayNumber: Int) -> String? {
-        guard !goal.isEmpty, dayNumber % 3 == 1 else { return nil }
+    /// "Did you get to…?" Asked on every third earned day, about one of the goals, if there are any.
+    /// Never asked after an early return.
+    static func question(goal: String?, dayNumber: Int) -> String? {
+        guard let goal, !goal.isEmpty, dayNumber % 3 == 1 else { return nil }
         return String(localized: "Did you get to \(goal)?")
     }
 

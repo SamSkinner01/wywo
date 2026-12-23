@@ -23,6 +23,8 @@ final class Journey {
         let kind: Kind
         /// The local day the trip belongs to.
         let day: DayKey
+        /// Who went out.
+        let traveler: Traveler
     }
 
     private(set) var profile = Profile()
@@ -68,10 +70,43 @@ final class Journey {
         Stamping.canStamp(day, earned: earnedDays, stamps: stamps, today: today)
     }
 
-    /// Where the traveler is heading on a trip under way: today's place if today is already earned,
-    /// otherwise the next in the user's order. Showing it doesn't use it up.
-    var destination: PlaceVisit {
-        visit(for: today) ?? Itinerary.nextVisit(for: today, order: profile.placeOrder, ready: readyIDs, visits: visits)
+    /// What a day brings: its visit if it's earned, otherwise the next in the user's order.
+    /// Showing it doesn't use it up.
+    func destination(for day: DayKey) -> PlaceVisit {
+        visit(for: day) ?? Itinerary.nextVisit(for: day, order: profile.placeOrder, ready: readyIDs, visits: visits)
+    }
+
+    /// Where a trip is heading: what the day it ends on brings.
+    func destination(for record: TripRecord) -> PlaceVisit {
+        destination(for: Days.day(headingFor: record, calendar: .current))
+    }
+
+    /// Who's out on a trip, or was. Nobody chooses; see `Travelers`.
+    func traveler(for record: TripRecord) -> Traveler {
+        if let earned = earned.first(where: { $0.occurrenceID == record.occurrenceID }),
+           let traveler = visit(for: earned.day)?.traveler {
+            return traveler
+        }
+        return tripTraveler(record)
+    }
+
+    /// Who brought back a day's visit, and stamps it if the user doesn't.
+    func traveler(forDay day: DayKey) -> Traveler {
+        visit(for: day)?.traveler ?? .penny
+    }
+
+    /// One of the user's goals, the same every time for this key. Nil if there are none.
+    func goal(for key: String) -> String? {
+        Seeded.element(of: profile.goals, key: "goal:\(key)", seed: profile.seed)
+    }
+
+    private func tripTraveler(_ record: TripRecord) -> Traveler {
+        let day = Days.day(headingFor: record, calendar: .current)
+        return Travelers.forTrip(record, earner: earnedDay(for: day), writers: writers(of: destination(for: day)), seed: profile.seed)
+    }
+
+    private func writers(of visit: PlaceVisit) -> Set<Traveler> {
+        Travelers.writers(of: visit, place: place(visit.placeID))
     }
 
     /// True once every ready place has been visited.
@@ -119,6 +154,9 @@ final class Journey {
         }
         self.stamps = stamps
         self.visits = visits.sorted { $0.number < $1.number }
+        // The traveler picks below use the seed and the place order.
+        self.profile = profile
+        if profile.setupDone { giveVisitsTheirTravelers(records: records, files: files) }
 
         if profile.setupDone {
             // Only the latest trip gets a return screen. Older ones are passed over.
@@ -147,18 +185,35 @@ final class Journey {
         scheduleTodaysNotice(files: files, now: now, calendar: calendar)
     }
 
+    /// Each earned day's visit gets the traveler of the trip that earned it, once, and keeps it.
+    private func giveVisitsTheirTravelers(records: [TripRecord], files: SharedFiles) {
+        let byOccurrence = Dictionary(records.map { ($0.occurrenceID, $0) }, uniquingKeysWith: { first, _ in first })
+        for index in visits.indices where visits[index].traveler == nil {
+            var visit = visits[index]
+            guard let earner = earnedDay(for: visit.day), let record = byOccurrence[earner.occurrenceID] else { continue }
+            visit.traveler = Travelers.forVisit(visit, tripTraveler: tripTraveler(record), writers: writers(of: visit), seed: profile.seed)
+            do {
+                try files.visits.save(visit, for: visit.day)
+            } catch {
+                Log.files.error("Couldn't save a visit: \(error.localizedDescription, privacy: .public)")
+            }
+            visits[index] = visit
+        }
+    }
+
     private func makeReturn(_ record: TripRecord, calendar: Calendar) -> Return? {
         guard let day = Days.day(of: record, calendar: calendar) else { return nil }
+        let traveler = traveler(for: record)
         switch record.outcome {
         case .inProgress:
             return nil
         case .endedEarly:
-            return Return(record: record, kind: .endedEarly, day: day)
+            return Return(record: record, kind: .endedEarly, day: day, traveler: traveler)
         case .finished:
             if earnedDay(for: day)?.occurrenceID == record.occurrenceID, let visit = visit(for: day) {
-                return Return(record: record, kind: .firstOfDay(visit), day: day)
+                return Return(record: record, kind: .firstOfDay(visit), day: day, traveler: traveler)
             }
-            return Return(record: record, kind: .later, day: day)
+            return Return(record: record, kind: .later, day: day, traveler: traveler)
         }
     }
 
@@ -170,8 +225,8 @@ final class Journey {
             files: files,
             now: now,
             calendar: calendar,
-            title: Letters.noticeTitle(profile.traveler),
-            body: Letters.noticeBody(profile.traveler, streak: streak.count)
+            title: Letters.noticeTitle(traveler(forDay: today)),
+            body: Letters.noticeBody(traveler(forDay: today), streak: streak.count)
         )
     }
 
@@ -198,20 +253,20 @@ final class Journey {
         guard let day = pendingTravelerStamp else { return }
         edit { $0.travelerStampShownThrough = day }
         pendingTravelerStamp = nil
+        // Seen in the app, so the 8:00 AM notice about it would be news already told.
+        MorningNotices.cancel(for: day)
     }
 
     /// Ends setup. Trips that ended before it get no return screen.
-    func finishSetup(goal: String, traveler: Traveler, endedTrips: [String]) {
+    func finishSetup(goals: [String], endedTrips: [String]) {
         edit {
             $0.setupDone = true
-            $0.goal = Self.cleanGoal(goal)
-            $0.traveler = traveler
+            $0.goals = Profile.cleanGoals(goals)
             $0.seenReturns = Self.trimmed($0.seenReturns + endedTrips)
         }
     }
 
-    func setGoal(_ goal: String) { edit { $0.goal = Self.cleanGoal(goal) } }
-    func setTraveler(_ traveler: Traveler) { edit { $0.traveler = traveler } }
+    func setGoals(_ goals: [String]) { edit { $0.goals = Profile.cleanGoals(goals) } }
     func setStampThunk(_ on: Bool) { edit { $0.stampThunk = on } }
 
     func setRestDays(_ on: Bool) {
@@ -246,10 +301,6 @@ final class Journey {
         } catch {
             Log.files.error("Couldn't save a stamp: \(error.localizedDescription, privacy: .public)")
         }
-    }
-
-    static func cleanGoal(_ goal: String) -> String {
-        String(goal.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Profile.goalLimit))
     }
 
     private static func trimmed(_ ids: [String]) -> [String] {

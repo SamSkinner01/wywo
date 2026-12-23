@@ -40,9 +40,6 @@
         }
       }
     },
-    "%@ has been everywhere we have so far. More places are coming." : {
-
-    },
     "%@ is out until %@" : {
       "localizations" : {
         "en" : {
@@ -179,6 +176,12 @@
 
     },
     "Add a trip" : {
+
+    },
+    "Add another goal" : {
+
+    },
+    "And another" : {
 
     },
     "Another trip, another bakery." : {
@@ -382,9 +385,6 @@
     "I've kept it, pair it" : {
 
     },
-    "It's optional. Your traveler asks about it now and then." : {
-
-    },
     "Just tap" : {
 
     },
@@ -475,6 +475,9 @@
     "On a schedule" : {
 
     },
+    "One of these three, each time. You'll find out who when you go." : {
+
+    },
     "One tap and you're back." : {
 
     },
@@ -497,6 +500,12 @@
 
     },
     "Penny the envelope" : {
+
+    },
+    "Penny, Walt and Dot have been everywhere we have so far. More places are coming." : {
+
+    },
+    "Penny, Walt or Dot, at random" : {
 
     },
     "Photo page" : {
@@ -551,6 +560,9 @@
     "Regular trips" : {
 
     },
+    "Remove this goal" : {
+
+    },
     "Rest days" : {
 
     },
@@ -590,9 +602,6 @@
     "See my passport" : {
 
     },
-    "Send %@ out" : {
-
-    },
     "Settings" : {
 
     },
@@ -615,6 +624,9 @@
 
     },
     "Stamp today" : {
+
+    },
+    "Start" : {
 
     },
     "Start the 5 minute wait" : {
@@ -687,6 +699,9 @@
 
     },
     "Turn on Screen Time access first." : {
+
+    },
+    "Up to three, all optional. Whoever's out asks about one now and then." : {
 
     },
     "Use an emergency exit" : {
@@ -785,7 +800,7 @@
     "Your QR code" : {
 
     },
-    "Your goal" : {
+    "Your goals" : {
 
     },
     "Your stamp\ngoes here" : {

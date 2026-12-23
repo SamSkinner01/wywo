@@ -5,8 +5,8 @@ import Foundation
 
 /// Debug builds only: fills the shared files with made-up trips so each screen can be seen in the
 /// simulator, where trips can't really run. Launch with `-sample <screen>`, where screen is one of
-/// `passport`, `return`, `later`, `early`, `traveler`, `out` or `back`. Optional: `-sampleTraveler walt`,
-/// `-sampleRule nfcTag`. This erases the app's shared files first.
+/// `passport`, `return`, `later`, `early`, `traveler`, `out` or `back`. Optional: `-sampleRule nfcTag`.
+/// Who goes out is picked at random from the seed: `-sampleSeed 7` tries another. This erases the app's shared files first.
 enum SampleData {
     static var screen: String? { UserDefaults.standard.string(forKey: "sample") }
 
@@ -73,9 +73,8 @@ enum SampleData {
 
         var profile = Profile()
         profile.setupDone = screen != "setup"
-        profile.goal = "learn guitar"
-        profile.traveler = UserDefaults.standard.string(forKey: "sampleTraveler").flatMap(Traveler.init) ?? .penny
-        profile.seed = 42
+        profile.goals = ["learn guitar", "sleep better"]
+        profile.seed = UInt64(max(1, UserDefaults.standard.integer(forKey: "sampleSeed")))
         profile.seenReturns = seen
         try? files.profile.save(profile)
     }

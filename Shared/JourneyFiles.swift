@@ -5,9 +5,8 @@ import UserNotifications
 /// The user's choices and the app's small saved values. Written by the app; the monitor reads it.
 struct Profile: Codable, Equatable {
     var setupDone = false
-    /// "I want to…", as typed. May be empty.
-    var goal = ""
-    var traveler: Traveler = .penny
+    /// "I want to…", as typed: up to `goalsKept`, maybe none. Nobody chooses a traveler: see `Travelers`.
+    var goals: [String] = []
     /// One missed day per calendar week keeps the streak.
     var restDays = true
     /// The traveler stamps an earned day at 12:01 AM if the user didn't.
@@ -25,15 +24,34 @@ struct Profile: Codable, Equatable {
 
     static let seenReturnsKept = 200
     static let goalLimit = 80
+    static let goalsKept = 3
+
+    /// Older builds kept one goal and a chosen traveler.
+    private enum OlderKeys: String, CodingKey {
+        case goal
+    }
 
     init() {}
+
+    /// Trimmed, without blanks or repeats, each cut to `goalLimit`, at most `goalsKept`.
+    static func cleanGoals(_ goals: [String]) -> [String] {
+        var seen: Set<String> = []
+        let cleaned = goals
+            .map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(goalLimit)) }
+            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+        return Array(cleaned.prefix(goalsKept))
+    }
 
     init(from decoder: any Decoder) throws {
         // Every field has a default, so a file from an older build still reads.
         let c = try decoder.container(keyedBy: CodingKeys.self)
         setupDone = try c.decodeIfPresent(Bool.self, forKey: .setupDone) ?? false
-        goal = String((try c.decodeIfPresent(String.self, forKey: .goal) ?? "").prefix(Self.goalLimit))
-        traveler = (try? c.decodeIfPresent(Traveler.self, forKey: .traveler)) ?? .penny
+        if let goals = try? c.decodeIfPresent([String].self, forKey: .goals) {
+            self.goals = Self.cleanGoals(goals)
+        } else {
+            let older = try decoder.container(keyedBy: OlderKeys.self)
+            goals = Self.cleanGoals([(try? older.decodeIfPresent(String.self, forKey: .goal)) ?? ""])
+        }
         restDays = try c.decodeIfPresent(Bool.self, forKey: .restDays) ?? true
         stampForMe = try c.decodeIfPresent(Bool.self, forKey: .stampForMe) ?? true
         stampThunk = try c.decodeIfPresent(Bool.self, forKey: .stampThunk) ?? true

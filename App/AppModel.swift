@@ -330,7 +330,7 @@ final class AppModel {
 
     /// Ends first-time setup. On a schedule, saves the regular trip first and stops if it can't.
     /// Decided 2026-12-23: notifications are asked for here, at setup, instead of after the first trip.
-    func finishSetup(goal: String, traveler: Traveler, mode: StartMode, selection: FamilyActivitySelection, draft: TripDraft) async -> Bool {
+    func finishSetup(goals: [String], mode: StartMode, selection: FamilyActivitySelection, draft: TripDraft) async -> Bool {
         if !hasScreenTimeAccess {
             guard await ensureScreenTimeAccess() else { return false }
         }
@@ -344,7 +344,7 @@ final class AppModel {
             draft.selection = selection
             guard saveRegularTrip(draft) else { return false }
         }
-        journey.finishSetup(goal: goal, traveler: traveler, endedTrips: records.filter { $0.endedAt != nil }.map(\.occurrenceID))
+        journey.finishSetup(goals: goals, endedTrips: records.filter { $0.endedAt != nil }.map(\.occurrenceID))
         await requestNotifications()
         refresh(catchUp: true)
         return true

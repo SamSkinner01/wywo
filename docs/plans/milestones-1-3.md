@@ -27,16 +27,38 @@ Milestone 4 (generated letters) needs an Apple Intelligence phone to check by ha
   `visits/2026-12-23.json`). The monitor needs to know whether a day is stamped before it schedules the
   8:00 AM notice, without reading a whole log.
 - The place order and the stamp seed are saved once in the App Group.
-- The goal, the traveler and the settings switches are small preferences in the App Group.
+- The goals and the settings switches are small preferences in the App Group. Who went out isn't saved
+  for a trip: it's worked out again from the trip and the seed. A day's visit keeps who brought it back.
 - This means SwiftData isn't used yet. Everything so far is a small log or a single value, and the
   extensions must read some of it. **Decision for the supervisor to confirm.**
+
+## Changed by the supervisor (2026-12-23)
+
+These replace SPEC "Setup" steps 1 and 4.
+
+- **Nobody chooses a traveler.** Each trip gets Penny, Walt or Dot at random. Setup's last step and the
+  settings row now introduce all three instead of offering a choice.
+- **Up to three goals.** Setup and settings take one to three "I want to" lines. The "you're out" screen
+  and the "Did you get to…?" question each use one of them, picked at random per trip or per day.
+
+How the random pick works (my choices, please confirm):
+
+- The pick is seeded by the trip, so every screen agrees and nothing is saved per trip.
+- A trip that might bring a new place only sends someone who wrote that place a letter, so a place letter
+  is never missing. Today that's nearly always Penny: Walt and Dot have only Cape Hatteras. A trip that
+  starts after its day is already earned can't bring a place, so any of the three can go.
+- The traveler is decided by the trip's start, so it doesn't change if the trip ends early or another
+  trip earns the day first. A trip crossing midnight is heading for the day it ends.
+- The monitor's 8:00 AM notice names nobody ("Yesterday's stamp is in"), because only the app knows who
+  brought a day back. The app's own notice still names them. The monitor's line is a DRAFT.
 
 ## Decisions made while building (please confirm)
 
 1. The passport is the home screen. The design has no "go out" button, so the passport gets one, which
    offers 20 minutes, 1 hour or 2 hours.
-2. While a trip runs, the app opens on "Penny's out". Its picture shows the place she's heading to: the
-   next one in the user's order, or today's place if today is already earned. Showing it doesn't use it up.
+2. While a trip runs, the app opens on "<traveler>'s out". Its picture shows the place the trip is heading
+   to, for the day it ends on: the next one in the user's order, or that day's place if it's already
+   earned. Showing it doesn't use it up.
 3. A regular trip can't be edited, switched off or deleted while it's running, so none of those becomes
    a way back in.
 4. A trip that ends at exactly 12:00 AM counts for the day that starts at that moment, following "a trip
@@ -46,7 +68,7 @@ Milestone 4 (generated letters) needs an Apple Intelligence phone to check by ha
 6. The return visit on day 100 goes back to the first place.
 7. When places run out: café, park bench and post office stamps, in turn, with a line saying more
    places are coming.
-8. "Did you get to…?" is asked on every third earned day, if there's a goal.
+8. "Did you get to…?" is asked on every third earned day, about one goal, if there are any.
 9. The 8:00 AM notice is scheduled by whoever sees the trip finish (the monitor, or the app catching up).
    Its text can't include the streak count when the monitor writes it, because the monitor must not read
    the whole log.
@@ -57,8 +79,8 @@ Milestone 4 (generated letters) needs an Apple Intelligence phone to check by ha
 
 1. The return visit's letter, and the everyday stamps' letters, aren't written. Placeholder lines are
    marked `DRAFT` in the code until you write or approve them.
-2. Walt and Dot have letters for Cape Hatteras only. Until they're written, they say a short line about
-   the trip instead of a place letter. Should Walt and Dot be hidden until then?
+2. Walt and Dot have letters for Cape Hatteras only. Until more are written, they only go out on trips
+   that can't bring a new place (and to Cape Hatteras).
 3. Lines for later trips of the day and for trips ended early aren't in the designs. Drafts are marked.
 4. Photos: only Cape Hatteras's is in the handoff. The other 17 ready places show their drawing on the
    postcard side until the photos are added. Should I fetch them from the Commons pages in `places.json`?

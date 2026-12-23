@@ -30,36 +30,24 @@ final class MonitorExtension: DeviceActivityMonitor {
     private func engine(_ files: SharedFiles) -> TripEngine {
         var engine = TripEngine(files: files, writer: .monitor)
         engine.finished = { day in
-            let traveler = files.profile.load().traveler
             MorningNotices.schedule(
                 for: day,
                 files: files,
                 now: Date(),
                 calendar: .current,
-                title: MorningNoticeText.title(traveler),
-                body: MorningNoticeText.body(traveler)
+                title: MorningNoticeText.title,
+                body: MorningNoticeText.body
             )
         }
         return engine
     }
 }
 
-/// The monitor's words for the morning notice. The app has its own copy, which adds the streak.
+/// The monitor's words for the morning notice. They name nobody: which traveler stamps a day depends on
+/// its place, and only the app knows the places. If the app opens again that day, it replaces this notice
+/// with one from the right traveler, with the streak in it.
 enum MorningNoticeText {
-    static func title(_ traveler: Traveler) -> String {
-        switch traveler {
-        case .penny: String(localized: "Penny stamped yesterday")
-        case .walt: String(localized: "Walt stamped yesterday")
-        case .dot: String(localized: "Dot stamped yesterday")
-        }
-    }
-
-    static func body(_ traveler: Traveler) -> String {
-        switch traveler {
-        case .penny: String(localized: "You fell asleep, so I did it. It's a bit crooked.")
-        // DRAFT: Walt's and Dot's lines aren't in the designs.
-        case .walt: String(localized: "You weren't around, so I did it. Bit crooked. Went to the bakery after.")
-        case .dot: String(localized: "I did it for you, slowly. It's a bit crooked.")
-        }
-    }
+    // DRAFT: not in the designs, which only have Penny's version.
+    static var title: String { String(localized: "Yesterday's stamp is in") }
+    static var body: String { String(localized: "You didn't get to it, so it was done for you at 12:01. It's a bit crooked.") }
 }

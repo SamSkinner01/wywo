@@ -103,7 +103,7 @@ private struct PassportScreen: View {
                     .font(.text(16))
             }
             if journey.placesUsedUp {
-                Text("\(Letters.name(journey.profile.traveler)) has been everywhere we have so far. More places are coming.")
+                Text("Penny, Walt and Dot have been everywhere we have so far. More places are coming.")
                     .font(.text(16))
             }
             if model.access == .lost {
@@ -115,7 +115,7 @@ private struct PassportScreen: View {
                 Button {
                     model.showOut()
                 } label: {
-                    Text("\(Letters.name(journey.profile.traveler)) is out until \(out.plannedEnd.formatted(date: .omitted, time: .shortened))")
+                    Text("\(Letters.name(journey.traveler(for: out))) is out until \(out.plannedEnd.formatted(date: .omitted, time: .shortened))")
                 }
                 .buttonStyle(PrimaryButtonStyle())
             }
@@ -238,7 +238,7 @@ struct StampCell: View {
         if let stamp = journey.stamps[day], stamp.by != .blank, let visit = journey.visit(for: day) {
             let name = StampArtwork.name(for: visit, journey: journey)
             if stamp.by == .traveler {
-                return Text("\(date), \(name) stamp, stamped by \(Letters.name(journey.profile.traveler))")
+                return Text("\(date), \(name) stamp, stamped by \(Letters.name(journey.traveler(forDay: day)))")
             }
             return Text("\(date), \(name) stamp")
         }

@@ -1,22 +1,10 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Dot stamped yesterday" : {
+    "Yesterday's stamp is in" : {
 
     },
-    "I did it for you, slowly. It's a bit crooked." : {
-
-    },
-    "Penny stamped yesterday" : {
-
-    },
-    "Walt stamped yesterday" : {
-
-    },
-    "You fell asleep, so I did it. It's a bit crooked." : {
-
-    },
-    "You weren't around, so I did it. Bit crooked. Went to the bakery after." : {
+    "You didn't get to it, so it was done for you at 12:01. It's a bit crooked." : {
 
     }
   },

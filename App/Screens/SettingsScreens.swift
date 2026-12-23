@@ -14,13 +14,13 @@ struct SettingsScreen: View {
         Poster {
             Heading("Settings")
             VStack(spacing: 0) {
-                row(.goal, title: Text("Your goal"), detail: profile.goal.isEmpty ? Text("None yet") : Text(verbatim: profile.goal.capitalizedFirst))
+                row(.goal, title: Text("Your goals"), detail: goalsDetail)
                 RowDivider()
                 row(.trips, title: Text("Regular trips"), detail: tripsDetail)
                 RowDivider()
                 row(.tags, title: Text("Tags and codes"), detail: tagsDetail)
                 RowDivider()
-                row(.who, title: Text("Who goes out"), detail: Text(verbatim: Letters.fullName(profile.traveler)))
+                row(.who, title: Text("Who goes out"), detail: Text("Penny, Walt or Dot, at random"))
                 RowDivider()
                 SettingSwitch(
                     title: Text("Rest days"),
@@ -78,6 +78,11 @@ struct SettingsScreen: View {
         .buttonStyle(.plain)
     }
 
+    private var goalsDetail: Text {
+        let goals = profile.goals
+        return goals.isEmpty ? Text("None yet") : Text(verbatim: goals.formatted(.list(type: .and, width: .narrow)).capitalizedFirst)
+    }
+
     private var tripsDetail: Text {
         let names = model.regularTrips.map(\.name)
         return names.isEmpty ? Text("None yet") : Text(verbatim: names.formatted(.list(type: .and, width: .narrow)))
@@ -110,46 +115,43 @@ private struct SettingSwitch: View {
     }
 }
 
-/// Change the goal.
+/// Change the goals.
 struct GoalScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @State private var goal = ""
+    @State private var goals = [""]
 
     var body: some View {
         Poster {
-            Heading("Your goal")
+            Heading("Your goals")
             VStack(alignment: .leading, spacing: 8) {
                 FieldLabel("I want to")
-                GoalField(goal: $goal)
-                Text("It's optional. Your traveler asks about it now and then.")
+                GoalsEditor(goals: $goals)
+                Text("Up to three, all optional. Whoever's out asks about one now and then.")
                     .font(.text(16))
             }
         } actions: {
             Button("Save") {
-                model.journey.setGoal(goal)
+                model.journey.setGoals(goals)
                 dismiss()
             }
             .buttonStyle(PrimaryButtonStyle())
         }
-        .onAppear { goal = model.journey.profile.goal }
+        .onAppear {
+            let saved = model.journey.profile.goals
+            goals = saved.isEmpty ? [""] : saved
+        }
     }
 }
 
 struct SettingsWhoScreen: View {
-    @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @State private var traveler: Traveler = .penny
 
     var body: some View {
-        WhoScreen(traveler: $traveler) {
-            Button("Done") {
-                model.journey.setTraveler(traveler)
-                dismiss()
-            }
-            .buttonStyle(PrimaryButtonStyle())
+        TravelersScreen {
+            Button("Done") { dismiss() }
+                .buttonStyle(PrimaryButtonStyle())
         }
-        .onAppear { traveler = model.journey.profile.traveler }
     }
 }
 

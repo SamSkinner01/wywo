@@ -24,7 +24,7 @@ struct ReturnFlow: View {
                 LetterPage(pending: pending) { page = $0 }
             case .postcard:
                 if case .firstOfDay(let visit) = pending.kind, let place = model.journey.place(visit.placeID) {
-                    PostcardPage(place: place) { page = .letter }
+                    PostcardPage(place: place, traveler: pending.traveler) { page = .letter }
                 }
             case .stamp:
                 StampPage(day: pending.day, length: model.journey.earnedDay(for: pending.day)?.length ?? pending.record.length ?? 0) {
@@ -74,7 +74,7 @@ private struct LetterPage: View {
     @State private var answer: Bool?
 
     private var journey: Journey { model.journey }
-    private var traveler: Traveler { journey.profile.traveler }
+    private var traveler: Traveler { pending.traveler }
 
     var body: some View {
         let colors = LetterColors(traveler)
@@ -172,7 +172,7 @@ private struct LetterPage: View {
 
     private var question: String? {
         guard case .firstOfDay(let visit) = pending.kind else { return nil }
-        return Letters.question(goal: journey.profile.goal, dayNumber: visit.number)
+        return Letters.question(goal: journey.goal(for: pending.day.description), dayNumber: visit.number)
     }
 
     private var dateText: String {
@@ -182,8 +182,8 @@ private struct LetterPage: View {
 
 /// The other side of the letter: the real place. See design/Postcard.dc.html.
 private struct PostcardPage: View {
-    @Environment(AppModel.self) private var model
     let place: Place
+    let traveler: Traveler
     let back: () -> Void
 
     var body: some View {
@@ -216,7 +216,7 @@ private struct PostcardPage: View {
             Button {
                 back()
             } label: {
-                Text("Back to \(Letters.name(model.journey.profile.traveler))'s letter")
+                Text("Back to \(Letters.name(traveler))'s letter")
             }
             .buttonStyle(PrimaryButtonStyle(background: .sun, foreground: .ink))
         }
@@ -325,7 +325,7 @@ struct StampPage: View {
 
     private var waitingLine: String {
         guard let visit = journey.visit(for: day) else { return "" }
-        return Letters.stampWaiting(journey.profile.traveler, from: StampArtwork.name(for: visit, journey: journey))
+        return Letters.stampWaiting(journey.traveler(forDay: day), from: StampArtwork.name(for: visit, journey: journey))
     }
 
     /// "23 DEC · 2 HOURS"
@@ -402,7 +402,7 @@ struct TravelerStampScreen: View {
     private var journey: Journey { model.journey }
 
     var body: some View {
-        let traveler = journey.profile.traveler
+        let traveler = journey.traveler(forDay: day)
         Poster {
             HStack(alignment: .lastTextBaseline, spacing: 14) {
                 Text(verbatim: "\(journey.streak.count)")

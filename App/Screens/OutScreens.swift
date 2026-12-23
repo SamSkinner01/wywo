@@ -7,10 +7,10 @@ struct OutScreen: View {
     @Environment(AppModel.self) private var model
     let record: TripRecord
 
-    private var traveler: Traveler { model.journey.profile.traveler }
+    private var traveler: Traveler { model.journey.traveler(for: record) }
 
     var body: some View {
-        let destination = model.journey.destination
+        let destination = model.journey.destination(for: record)
         let landmark = landmark(for: destination)
         ScrollView {
             VStack(spacing: 0) {
@@ -63,8 +63,8 @@ struct OutScreen: View {
         let selection = model.trip(record.tripID)?.selection
         let closed = selection.flatMap(SelectionText.summary).map { String(localized: "\($0) closed until \(time).") }
             ?? String(localized: "Closed until \(time).")
-        let goal = model.journey.profile.goal
-        return goal.isEmpty ? closed : closed + " " + String(localized: "You said you wanted to \(goal).")
+        guard let goal = model.journey.goal(for: record.occurrenceID) else { return closed }
+        return closed + " " + String(localized: "You said you wanted to \(goal).")
     }
 
     private func landmark(for visit: PlaceVisit) -> String {
@@ -85,7 +85,7 @@ struct GetBackInScreen: View {
     @State private var confirmEmergency = false
     @State private var waitEnds: Date?
 
-    private var traveler: Traveler { model.journey.profile.traveler }
+    private var traveler: Traveler { model.openRecord(for: tripID).map(model.journey.traveler(for:)) ?? .penny }
     private var trip: TripConfig? { model.trip(tripID) }
     private var rule: UnlockRule { trip?.unlockRule ?? .justTap }
     static let wait: TimeInterval = 5 * 60

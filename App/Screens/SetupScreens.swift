@@ -2,14 +2,13 @@ import Core
 import FamilyControls
 import SwiftUI
 
-/// First-time setup: why, what, when, then who. See design/Setup.dc.html and Who.dc.html.
+/// First-time setup: why, what, when, then who goes out. See design/Setup.dc.html and Who.dc.html.
 struct SetupFlow: View {
     @Environment(AppModel.self) private var model
-    @State private var goal = ""
+    @State private var goals = [""]
     @State private var selection = FamilyActivitySelection()
     @State private var mode: AppModel.StartMode = .onASchedule
     @State private var draft = TripDraft.standard()
-    @State private var traveler: Traveler = .penny
     @State private var path: [Step] = []
     @State private var finishing = false
 
@@ -20,7 +19,7 @@ struct SetupFlow: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            SetupScreen(goal: $goal, selection: $selection, mode: $mode, draft: draft) {
+            SetupScreen(goals: $goals, selection: $selection, mode: $mode, draft: draft) {
                 path.append(.schedule)
             } next: {
                 if AppModel.isEmpty(selection) {
@@ -39,11 +38,9 @@ struct SetupFlow: View {
                         return true
                     }
                 case .who:
-                    WhoScreen(traveler: $traveler) {
-                        Button {
+                    TravelersScreen {
+                        Button("Start") {
                             Task { await finish() }
-                        } label: {
-                            Text("Send \(Letters.name(traveler)) out")
                         }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(finishing)
@@ -60,13 +57,13 @@ struct SetupFlow: View {
     private func finish() async {
         finishing = true
         defer { finishing = false }
-        let done = await model.finishSetup(goal: goal, traveler: traveler, mode: mode, selection: selection, draft: draft)
+        let done = await model.finishSetup(goals: goals, mode: mode, selection: selection, draft: draft)
         if done, mode == .whenISaySo { model.goOutRequested = true }
     }
 }
 
 private struct SetupScreen: View {
-    @Binding var goal: String
+    @Binding var goals: [String]
     @Binding var selection: FamilyActivitySelection
     @Binding var mode: AppModel.StartMode
     let draft: TripDraft
@@ -81,14 +78,15 @@ private struct SetupScreen: View {
                 .padding(.top, 24)
             VStack(alignment: .leading, spacing: 8) {
                 FieldLabel("I want to")
-                GoalField(goal: $goal)
+                GoalsEditor(goals: $goals)
                 Text("Stuck? Start with one of these and change it.")
                     .font(.text(16))
                     .padding(.top, 6)
                 FlowLayout(spacing: 8) {
                     ForEach(ideas, id: \.key) { idea in
-                        Button(String(localized: idea)) { goal = String(localized: idea) }
+                        Button(String(localized: idea)) { GoalsEditor.add(String(localized: idea), to: &goals) }
                             .buttonStyle(ChipButtonStyle())
+                            .disabled(!GoalsEditor.canAdd(to: goals))
                     }
                 }
             }
@@ -120,18 +118,19 @@ private struct SetupScreen: View {
     }
 }
 
-/// The "I want to" box, in letter handwriting.
+/// One "I want to" box, in letter handwriting.
 struct GoalField: View {
     @Binding var goal: String
+    var placeholder: LocalizedStringKey = "Write anything you like"
 
     var body: some View {
-        TextField("Write anything you like", text: $goal, axis: .vertical)
+        TextField(placeholder, text: $goal, axis: .vertical)
             .font(.letter(21))
-            .lineLimit(2...4)
+            .lineLimit(1...3)
             .foregroundStyle(Color.ink)
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
-            .frame(minHeight: 84, alignment: .topLeading)
+            .frame(minHeight: 56, alignment: .topLeading)
             .background(Color.white, in: RoundedRectangle(cornerRadius: Metrics.corner))
             .overlay(RoundedRectangle(cornerRadius: Metrics.corner).strokeBorder(Color.ink, lineWidth: Metrics.thickLine))
             .onChange(of: goal) { _, new in
@@ -140,49 +139,101 @@ struct GoalField: View {
     }
 }
 
-/// "Who goes out when you do?" Used in setup and in settings.
-struct WhoScreen<Actions: View>: View {
-    @Binding var traveler: Traveler
+/// Up to three "I want to" boxes. Always shows at least one, which may be empty.
+struct GoalsEditor: View {
+    @Binding var goals: [String]
+    @FocusState private var focused: Int?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(goals.indices, id: \.self) { index in
+                GoalField(goal: goal(at: index), placeholder: index == 0 ? "Write anything you like" : "And another")
+                    .focused($focused, equals: index)
+                    .overlay(alignment: .topTrailing) {
+                        if goals.count > 1 {
+                            Button {
+                                remove(at: index)
+                            } label: {
+                                Image(systemName: "xmark")
+                                    .font(.system(size: 14, weight: .bold))
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .foregroundStyle(Color.ink)
+                            .accessibilityLabel(Text("Remove this goal"))
+                        }
+                    }
+            }
+            if Self.canAdd(to: goals), !(goals.last ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Button("Add another goal") {
+                    goals.append("")
+                    focused = goals.count - 1
+                }
+                .buttonStyle(LinkButtonStyle())
+            }
+        }
+        .onAppear {
+            if goals.isEmpty { goals = [""] }
+        }
+    }
+
+    /// Room for one more, or an empty box to fill.
+    static func canAdd(to goals: [String]) -> Bool {
+        goals.count < Profile.goalsKept || goals.contains { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
+    /// Puts a suggestion in the first empty box, or a new one.
+    static func add(_ goal: String, to goals: inout [String]) {
+        if let empty = goals.firstIndex(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
+            goals[empty] = goal
+        } else if goals.count < Profile.goalsKept {
+            goals.append(goal)
+        }
+    }
+
+    /// Safe while a box is being removed: SwiftUI may still ask for an index that's gone.
+    private func goal(at index: Int) -> Binding<String> {
+        Binding(
+            get: { index < goals.count ? goals[index] : "" },
+            set: { if index < goals.count { goals[index] = $0 } }
+        )
+    }
+
+    private func remove(at index: Int) {
+        guard index < goals.count else { return }
+        focused = nil
+        goals.remove(at: index)
+        if goals.isEmpty { goals = [""] }
+    }
+}
+
+/// "Who goes out when you do?" Nobody chooses: one of the three goes, each time. Used in setup and in settings.
+struct TravelersScreen<Actions: View>: View {
     @ViewBuilder var actions: Actions
 
     var body: some View {
         Poster(background: .sun) {
             Heading("Who goes out when you do?", size: 54)
-            VStack(spacing: 18) {
-                TravelerImage(traveler: traveler)
-                    .frame(maxWidth: 294, maxHeight: 219)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(verbatim: Letters.name(traveler))
-                        .font(.heading(32, relativeTo: .title))
-                        .textCase(.uppercase)
-                    Text(verbatim: Letters.blurb(traveler))
-                        .font(.letter(19))
-                }
-                .frame(maxWidth: .infinity, minHeight: 100, alignment: .topLeading)
-                .card(padding: EdgeInsets(top: 16, leading: 18, bottom: 16, trailing: 18))
-            }
-            .accessibilityElement(children: .combine)
-            HStack(spacing: 10) {
-                ForEach(Traveler.allCases, id: \.self) { option in
-                    Button {
-                        traveler = option
-                    } label: {
-                        VStack(spacing: 6) {
-                            TravelerImage(traveler: option)
-                                .frame(width: 78, height: 58)
-                                .accessibilityHidden(true)
-                            Text(verbatim: Letters.name(option))
-                                .font(.textStrong(16))
+            Text("One of these three, each time. You'll find out who when you go.")
+                .font(.text(18))
+            VStack(spacing: 12) {
+                ForEach(Traveler.allCases, id: \.self) { traveler in
+                    HStack(alignment: .center, spacing: 14) {
+                        TravelerImage(traveler: traveler)
+                            .frame(width: 96, height: 72)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(verbatim: Letters.name(traveler))
+                                .font(.heading(28, relativeTo: .title2))
+                                .textCase(.uppercase)
+                            Text(verbatim: Letters.blurb(traveler))
+                                .font(.letter(18))
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 104)
-                        .background(traveler == option ? Color.white : Color.clear, in: RoundedRectangle(cornerRadius: Metrics.corner))
-                        .overlay(RoundedRectangle(cornerRadius: Metrics.corner).strokeBorder(Color.ink, lineWidth: Metrics.thickLine))
-                        .contentShape(Rectangle())
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Color.ink)
-                    .accessibilityAddTraits(traveler == option ? .isSelected : [])
+                    .card(padding: EdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 16))
+                    .accessibilityElement(children: .combine)
                 }
             }
         } actions: {
