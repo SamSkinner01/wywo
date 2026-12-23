@@ -1,0 +1,27 @@
+# While You Were Out: repo guide
+
+@handoff/CLAUDE.md
+
+The product handoff (spec, build plan, designs, places) lives in `handoff/`, unpacked from `wywo-handoff.zip`. It isn't committed. Paths in the handoff's own CLAUDE.md, such as `docs/SPEC.md`, are relative to `handoff/`. Milestone plans for this repo are in `docs/plans/`.
+
+## Layout
+
+| Folder | What's in it |
+|---|---|
+| `Core/` | Swift package: pure logic and its Swift Testing tests |
+| `Shared/` | Code built into the app and all three extensions: App Group files, trip settings, the trip engine, shielding, schedules |
+| `App/` | The app target |
+| `Monitor/`, `ShieldConfig/`, `ShieldAction/` | The three extensions |
+| `Support/` | Info.plists and entitlements, one folder per target |
+| `Config/Base.xcconfig` | Display name, bundle ID prefix, App Group, team. Personal overrides go in `Config/Local.xcconfig` (ignored by git) |
+| `scripts/` | `sync-strings.sh` fills the String Catalogs from a build |
+
+`WYWO.xcodeproj` uses folder-synchronized groups: a file added under one of the folders above joins its target automatically. `Shared/` belongs to all four targets, so code there must be extension-safe and must not contain user-facing strings (each target has its own catalog).
+
+## Commands
+
+- Core tests on the Mac: `cd Core && swift test`
+- Core tests on an iOS simulator: `cd Core && xcodebuild test -scheme Core -destination 'platform=iOS Simulator,name=iPhone 18 Pro'`
+- Build everything: `xcodebuild -project WYWO.xcodeproj -scheme WYWO -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build`
+- After adding or changing user-facing text: build, then `scripts/sync-strings.sh build/dd`, and commit the catalogs.
+- To run in the simulator with the App Group working, build with `CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual` instead of `CODE_SIGNING_ALLOWED=NO`. Blocking, the monitor and NFC still only work on a real iPhone.
