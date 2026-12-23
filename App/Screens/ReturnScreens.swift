@@ -1,0 +1,442 @@
+import AudioToolbox
+import Core
+import SwiftUI
+import UIKit
+
+/// After a trip: the time back and a letter, then the real place and the stamp.
+/// See design/Letter.dc.html, Postcard.dc.html, Stamp.dc.html, WaltLetter.dc.html and DotLetter.dc.html.
+struct ReturnFlow: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let pending: Journey.Return
+    @State private var page: Page = .letter
+
+    enum Page {
+        case letter
+        case postcard
+        case stamp
+    }
+
+    var body: some View {
+        Group {
+            switch page {
+            case .letter:
+                LetterPage(pending: pending) { page = $0 }
+            case .postcard:
+                if case .firstOfDay(let visit) = pending.kind, let place = model.journey.place(visit.placeID) {
+                    PostcardPage(place: place) { page = .letter }
+                }
+            case .stamp:
+                StampPage(day: pending.day, length: model.journey.earnedDay(for: pending.day)?.length ?? pending.record.length ?? 0) {
+                    model.journey.finishReturn()
+                }
+            }
+        }
+        .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .trailing), removal: .opacity))
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: page)
+    }
+}
+
+/// The traveler's colors: Penny on ink, Walt on red, Dot on yellow.
+private struct LetterColors {
+    let background: Color
+    let text: Color
+    let heading: Color
+    let card: Color
+    let buttonBackground: Color
+    let buttonText: Color
+
+    init(_ traveler: Traveler) {
+        switch traveler {
+        case .penny:
+            self.init(background: .ink, text: .white, heading: .sun, card: .paper, buttonBackground: .sun, buttonText: .ink)
+        case .walt:
+            self.init(background: .stampRed, text: .white, heading: .white, card: .white, buttonBackground: .white, buttonText: .ink)
+        case .dot:
+            self.init(background: .sun, text: .ink, heading: .ink, card: .white, buttonBackground: .ink, buttonText: .white)
+        }
+    }
+
+    private init(background: Color, text: Color, heading: Color, card: Color, buttonBackground: Color, buttonText: Color) {
+        self.background = background
+        self.text = text
+        self.heading = heading
+        self.card = card
+        self.buttonBackground = buttonBackground
+        self.buttonText = buttonText
+    }
+}
+
+private struct LetterPage: View {
+    @Environment(AppModel.self) private var model
+    let pending: Journey.Return
+    let go: (ReturnFlow.Page) -> Void
+    @State private var answer: Bool?
+
+    private var journey: Journey { model.journey }
+    private var traveler: Traveler { journey.profile.traveler }
+
+    var body: some View {
+        let colors = LetterColors(traveler)
+        let length = pending.record.length ?? 0
+        Poster(background: colors.background) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("While you were out, you got")
+                    .font(.text(18))
+                    .foregroundStyle(colors.text)
+                Heading(Text("\(DurationText.back(length)) back"), size: traveler == .penny ? 84 : 62, color: colors.heading)
+            }
+            .accessibilityElement(children: .combine)
+            card(colors: colors)
+                .rotationEffect(.degrees(-1.5))
+                .padding(.vertical, 6)
+        } actions: {
+            Text("\(DurationText.total(model.timeBack)) back since you started.")
+                .font(.text(17))
+                .foregroundStyle(colors.text)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if journey.canStamp(pending.day), journey.visit(for: pending.day) != nil, pending.kind != .endedEarly {
+                Button("Stamp today") { go(.stamp) }
+                    .buttonStyle(PrimaryButtonStyle(background: colors.buttonBackground, foreground: colors.buttonText))
+            } else {
+                Button("See my passport") { journey.finishReturn() }
+                    .buttonStyle(PrimaryButtonStyle(background: colors.buttonBackground, foreground: colors.buttonText))
+            }
+        }
+    }
+
+    private func card(colors: LetterColors) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
+                    traveler == .penny ? Text("From \(Letters.name(traveler))") : Text("From \(Letters.fullName(traveler))")
+                    if let place {
+                        Text(verbatim: "\(place.name), \(place.country)")
+                    }
+                    Text(verbatim: dateText)
+                }
+                .font(.text(15))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                corner
+            }
+            Text(verbatim: letter)
+                .font(.letter(21))
+            if let question {
+                Text(verbatim: question)
+                    .font(.letter(21))
+                HStack(spacing: 10) {
+                    Button("I did") { answer = true }
+                        .buttonStyle(OptionButtonStyle(isOn: answer == true, offColor: colors.card))
+                        .accessibilityAddTraits(answer == true ? .isSelected : [])
+                    Button("Not today") { answer = false }
+                        .buttonStyle(OptionButtonStyle(isOn: answer == false, offColor: colors.card))
+                        .accessibilityAddTraits(answer == false ? .isSelected : [])
+                }
+            }
+            if place != nil {
+                Button("Turn it over to see the real place") { go(.postcard) }
+                    .buttonStyle(LinkButtonStyle())
+                    .font(.textStrong(16))
+            }
+        }
+        .foregroundStyle(Color.ink)
+        .padding(EdgeInsets(top: 20, leading: 22, bottom: 20, trailing: 22))
+        .background(colors.card, in: RoundedRectangle(cornerRadius: 4))
+    }
+
+    @ViewBuilder
+    private var corner: some View {
+        if traveler == .penny, case .firstOfDay(let visit) = pending.kind {
+            StampView(art: StampArtwork.art(for: visit, journey: journey, line: nil))
+                .frame(width: 74, height: 74)
+                .accessibilityHidden(true)
+        } else {
+            TravelerImage(traveler: traveler)
+                .frame(width: 126, height: 94)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var place: Place? {
+        guard case .firstOfDay(let visit) = pending.kind, visit.kind != .everyday else { return nil }
+        return journey.place(visit.placeID)
+    }
+
+    private var letter: String {
+        switch pending.kind {
+        case .firstOfDay(let visit): Letters.letter(for: visit, place: journey.place(visit.placeID), traveler: traveler)
+        case .later: Letters.laterLine(traveler)
+        case .endedEarly: Letters.earlyLine(traveler)
+        }
+    }
+
+    private var question: String? {
+        guard case .firstOfDay(let visit) = pending.kind else { return nil }
+        return Letters.question(goal: journey.profile.goal, dayNumber: visit.number)
+    }
+
+    private var dateText: String {
+        pending.day.start(in: .current)?.formatted(.dateTime.month(.abbreviated).day()) ?? ""
+    }
+}
+
+/// The other side of the letter: the real place. See design/Postcard.dc.html.
+private struct PostcardPage: View {
+    @Environment(AppModel.self) private var model
+    let place: Place
+    let back: () -> Void
+
+    var body: some View {
+        Poster(background: .ink) {
+            Heading(Text(verbatim: place.name), color: .sun)
+            VStack(alignment: .leading, spacing: 14) {
+                PlacePhoto(place: place)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(verbatim: place.fact)
+                        .font(.textStrong(19))
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: place.country)
+                        if let photo = place.photo {
+                            Text("Photo: \(photo.photographer), \(photo.license)")
+                        }
+                    }
+                    .font(.text(14))
+                }
+                .padding(.horizontal, 8)
+            }
+            .foregroundStyle(Color.ink)
+            .padding(EdgeInsets(top: 12, leading: 12, bottom: 18, trailing: 12))
+            .background(Color.paper, in: RoundedRectangle(cornerRadius: 4))
+            .rotationEffect(.degrees(1.5))
+        } actions: {
+            Text("Facts and photos from Wikidata, Wikipedia and Wikimedia Commons.")
+                .font(.text(14))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                back()
+            } label: {
+                Text("Back to \(Letters.name(model.journey.profile.traveler))'s letter")
+            }
+            .buttonStyle(PrimaryButtonStyle(background: .sun, foreground: .ink))
+        }
+    }
+}
+
+/// The place's photo if it ships with the app, otherwise its stamp drawing.
+struct PlacePhoto: View {
+    let place: Place
+
+    var body: some View {
+        if let image = UIImage(named: "Photos/\(place.id)") {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(maxWidth: .infinity)
+                .aspectRatio(4 / 3, contentMode: .fit)
+                .clipped()
+                .accessibilityLabel(Text(verbatim: place.photo?.title ?? place.name))
+        } else {
+            VectorImage(drawing: VectorDrawing(width: 100, height: 75, shapes: [
+                .rect(0, 0, 100, 75, fill: .sun),
+                VectorShape.path(Drawings.icon(for: place.drawing), fill: .paper, stroke: .ink, width: 2.4).placed(at: 5, -3, scale: 0.9),
+            ]))
+            .frame(maxWidth: .infinity)
+            .accessibilityLabel(Text("A drawing of \(place.name). The photo is coming soon."))
+        }
+    }
+}
+
+/// Press and hold to stamp the day. See design/Stamp.dc.html.
+struct StampPage: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let day: DayKey
+    let length: TimeInterval
+    let done: () -> Void
+    @State private var stamped = false
+    @State private var landed = false
+
+    private var journey: Journey { model.journey }
+
+    var body: some View {
+        let count = journey.streak.count
+        Poster(spacing: 20) {
+            HStack(alignment: .lastTextBaseline, spacing: 14) {
+                Text(verbatim: "\(stamped ? count : max(0, count - 1))")
+                    .font(.heading(120, relativeTo: .largeTitle))
+                    .contentTransition(.numericText())
+                Text("days out\nin a row")
+                    .font(.heading(38, relativeTo: .title))
+                    .textCase(.uppercase)
+            }
+            .accessibilityElement(children: .combine)
+            ZStack(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: Metrics.corner).fill(Color.white)
+                RoundedRectangle(cornerRadius: Metrics.corner).strokeBorder(Color.ink, lineWidth: Metrics.thickLine)
+                Text(verbatim: longDate)
+                    .font(.textStrong(16))
+                    .padding(EdgeInsets(top: 16, leading: 18, bottom: 0, trailing: 18))
+                Group {
+                    if stamped, let visit = journey.visit(for: day) {
+                        StampView(art: StampArtwork.art(for: visit, journey: journey, line: stampLine))
+                            .frame(width: 270, height: 270)
+                            .scaleEffect(landed || reduceMotion ? 1 : 1.5)
+                            .opacity(landed || reduceMotion ? 1 : 0.2)
+                            .accessibilityLabel(Text("\(StampArtwork.name(for: visit, journey: journey)) stamp, \(longDate)"))
+                    } else {
+                        Circle()
+                            .strokeBorder(Color.dashed, style: StrokeStyle(lineWidth: 3, dash: [8, 6]))
+                            .frame(width: 210, height: 210)
+                            .overlay(Text("Your stamp\ngoes here").font(.text(17)).multilineTextAlignment(.center))
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.top, 30)
+            }
+            .frame(height: 380)
+            .offset(y: stamped && !landed && !reduceMotion ? 9 : 0)
+            Text(verbatim: stamped ? Letters.stampDone(count: count) : waitingLine)
+                .font(.text(18))
+                .accessibilityAddTraits(.updatesFrequently)
+        } actions: {
+            if stamped {
+                Button("See my passport", action: done)
+                    .buttonStyle(PrimaryButtonStyle())
+            } else {
+                HoldToStampButton(action: stamp)
+                    .disabled(!journey.canStamp(day))
+            }
+        }
+    }
+
+    private func stamp() {
+        guard journey.stamp(day, now: .now) else { return }
+        if journey.profile.stampThunk { Thunk.play() }
+        if reduceMotion {
+            stamped = true
+            landed = true
+        } else {
+            withAnimation(.easeOut(duration: 0.12)) { stamped = true }
+            withAnimation(.spring(response: 0.24, dampingFraction: 0.55).delay(0.02)) { landed = true }
+        }
+        UIAccessibility.post(notification: .announcement, argument: Letters.stampDone(count: journey.streak.count))
+    }
+
+    private var waitingLine: String {
+        guard let visit = journey.visit(for: day) else { return "" }
+        return Letters.stampWaiting(journey.profile.traveler, from: StampArtwork.name(for: visit, journey: journey))
+    }
+
+    /// "23 DEC · 2 HOURS"
+    private var stampLine: String {
+        let date = day.start(in: .current)?.formatted(.dateTime.day().month(.abbreviated)) ?? ""
+        return "\(date) · \(DurationText.back(length))"
+    }
+
+    private var longDate: String {
+        day.start(in: .current)?.formatted(.dateTime.weekday(.wide).month(.wide).day()) ?? ""
+    }
+}
+
+/// Press and hold for 0.7 seconds. Letting go early does nothing. VoiceOver can stamp with one action.
+struct HoldToStampButton: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var isEnabled
+    let action: () -> Void
+    @State private var pressing = false
+
+    static let holdTime: TimeInterval = 0.7
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Color.stampRed
+                Color.stampRedDeep
+                    .frame(width: pressing ? proxy.size.width : 0)
+                    .animation(pressing && !reduceMotion ? .linear(duration: Self.holdTime) : nil, value: pressing)
+                Text("Press and hold to stamp")
+                    .font(.textStrong(20))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(minHeight: 84)
+        .clipShape(RoundedRectangle(cornerRadius: Metrics.corner))
+        .opacity(isEnabled ? 1 : 0.5)
+        .contentShape(Rectangle())
+        .onLongPressGesture(minimumDuration: Self.holdTime, maximumDistance: 40) {
+            pressing = false
+            action()
+        } onPressingChanged: { isPressing in
+            pressing = isPressing
+        }
+        .accessibilityElement()
+        .accessibilityLabel(Text("Stamp today"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { action() }
+    }
+}
+
+/// The stamp's sound and buzz.
+enum Thunk {
+    private static let sound: SystemSoundID? = {
+        guard let url = Bundle.main.url(forResource: "thunk", withExtension: "wav") else { return nil }
+        var id: SystemSoundID = 0
+        return AudioServicesCreateSystemSoundID(url as CFURL, &id) == noErr ? id : nil
+    }()
+
+    @MainActor
+    static func play() {
+        let haptic = UIImpactFeedbackGenerator(style: .heavy)
+        haptic.impactOccurred(intensity: 1)
+        if let sound { AudioServicesPlaySystemSound(sound) }
+    }
+}
+
+/// The traveler stamped a day the user didn't. See design/AutoStamp.dc.html.
+struct TravelerStampScreen: View {
+    @Environment(AppModel.self) private var model
+    let day: DayKey
+
+    private var journey: Journey { model.journey }
+
+    var body: some View {
+        let traveler = journey.profile.traveler
+        Poster {
+            HStack(alignment: .lastTextBaseline, spacing: 14) {
+                Text(verbatim: "\(journey.streak.count)")
+                    .font(.heading(120, relativeTo: .largeTitle))
+                Text("days out\nin a row")
+                    .font(.heading(38, relativeTo: .title))
+                    .textCase(.uppercase)
+            }
+            .accessibilityElement(children: .combine)
+            ZStack(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: Metrics.corner).fill(Color.white)
+                RoundedRectangle(cornerRadius: Metrics.corner).strokeBorder(Color.ink, lineWidth: Metrics.thickLine)
+                Text(verbatim: day.start(in: .current)?.formatted(.dateTime.weekday(.wide).month(.wide).day()) ?? "")
+                    .font(.textStrong(16))
+                    .padding(EdgeInsets(top: 16, leading: 18, bottom: 0, trailing: 18))
+                if let visit = journey.visit(for: day) {
+                    StampView(art: StampArtwork.art(for: visit, journey: journey, line: String(localized: "By \(Letters.name(traveler)) · 12:01")), extraTurn: 19)
+                        .frame(width: 256, height: 256)
+                        .offset(x: 14, y: 50)
+                        .accessibilityLabel(Text("\(StampArtwork.name(for: visit, journey: journey)) stamp, crooked and off center, stamped by \(Letters.name(traveler))"))
+                }
+                TravelerImage(traveler: traveler)
+                    .frame(width: 124, height: 92)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .padding(8)
+                    .accessibilityHidden(true)
+            }
+            .frame(height: 380)
+            .clipShape(RoundedRectangle(cornerRadius: Metrics.corner))
+            Text(verbatim: Letters.travelerStamped(traveler))
+                .font(.letter(20))
+        } actions: {
+            Button("See my passport") { journey.finishTravelerStamp() }
+                .buttonStyle(PrimaryButtonStyle())
+        }
+    }
+}

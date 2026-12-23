@@ -1,0 +1,275 @@
+import Core
+import SwiftUI
+import VisionKit
+
+/// What the app shows while a trip runs. See design/Main.dc.html.
+struct OutScreen: View {
+    @Environment(AppModel.self) private var model
+    let record: TripRecord
+
+    private var traveler: Traveler { model.journey.profile.traveler }
+
+    var body: some View {
+        let destination = model.journey.destination
+        let landmark = landmark(for: destination)
+        ScrollView {
+            VStack(spacing: 0) {
+                // Full width and under the status bar, as in the design: only sky sits up there.
+                VectorImage(drawing: Drawings.outScene(traveler: traveler, landmark: landmark))
+                    .frame(maxWidth: .infinity)
+                    .background(Color.sun)
+                    .accessibilityLabel(Text("\(Letters.name(traveler)) setting off along the coast"))
+                VStack(alignment: .leading, spacing: 14) {
+                    Heading(Text("\(Letters.name(traveler))'s out.\nSo are you."))
+                    Text(verbatim: line)
+                        .font(.text(18))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 28)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .ignoresSafeArea(edges: .top)
+        .background {
+            VStack(spacing: 0) {
+                Color.sun.frame(height: 200)
+                Color.paper
+            }
+            .ignoresSafeArea()
+        }
+        .foregroundStyle(Color.ink)
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 6) {
+                Button("Stay out") { model.coverClosed(.out(record.occurrenceID)) }
+                    .buttonStyle(PrimaryButtonStyle())
+                Button {
+                    model.endEarlyRequest = EndEarlyRequest(id: record.tripID)
+                } label: {
+                    Text("Call \(Letters.name(traveler)) home early")
+                }
+                .buttonStyle(LinkButtonStyle())
+            }
+            .padding(.horizontal, 28)
+            .padding(.bottom, 12)
+            .background(Color.paper)
+        }
+    }
+
+    private var line: String {
+        let time = record.plannedEnd.formatted(date: .omitted, time: .shortened)
+        let selection = model.trip(record.tripID)?.selection
+        let closed = selection.flatMap(SelectionText.summary).map { String(localized: "\($0) closed until \(time).") }
+            ?? String(localized: "Closed until \(time).")
+        let goal = model.journey.profile.goal
+        return goal.isEmpty ? closed : closed + " " + String(localized: "You said you wanted to \(goal).")
+    }
+
+    private func landmark(for visit: PlaceVisit) -> String {
+        switch visit.kind {
+        case .place, .returnVisit: model.journey.place(visit.placeID)?.drawing ?? "light"
+        case .everyday: Letters.everydayDrawing(visit.placeID)
+        }
+    }
+}
+
+/// "Want Penny back early?" Offers only the trip's own way back in, plus the emergency exit.
+/// See design/Scan.dc.html.
+struct GetBackInScreen: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
+    let tripID: UUID
+    @State private var scanning = false
+    @State private var confirmEmergency = false
+    @State private var waitEnds: Date?
+
+    private var traveler: Traveler { model.journey.profile.traveler }
+    private var trip: TripConfig? { model.trip(tripID) }
+    private var rule: UnlockRule { trip?.unlockRule ?? .justTap }
+    static let wait: TimeInterval = 5 * 60
+
+    var body: some View {
+        let exits = model.emergencyExitsLeft(now: .now)
+        Poster(background: .ink) {
+            Heading(Text("Want \(Letters.name(traveler)) back early?"), color: .white)
+            Text(verbatim: line)
+                .font(.text(18))
+                .foregroundStyle(.white)
+            switch rule {
+            case .nfcTag:
+                VectorImage(drawing: Drawings.tagScene(traveler: traveler))
+                    .frame(maxHeight: 300)
+                    .accessibilityHidden(true)
+                if model.pairedTagCount > 0 {
+                    Button("Scan my tag") { Task { await model.endEarlyWithTag(tripID) } }
+                        .buttonStyle(OptionButtonStyle(isOn: false, onColor: .white, offColor: .ink, lineColor: .white))
+                }
+            case .qrCode:
+                VectorImage(drawing: Drawings.codeScene)
+                    .frame(maxHeight: 300)
+                    .accessibilityHidden(true)
+                if model.pairedCodeCount > 0 {
+                    Button("Scan my code") { scanning = true }
+                        .buttonStyle(OptionButtonStyle(isOn: false, onColor: .white, offColor: .ink, lineColor: .white))
+                }
+            case .justTap:
+                Button("Get back in now") { model.endEarly(tripID, method: .justTap) }
+                    .buttonStyle(OptionButtonStyle(isOn: false, onColor: .white, offColor: .ink, lineColor: .white))
+            case .waitFiveMinutes:
+                WaitView(ends: $waitEnds) {
+                    model.endEarly(tripID, method: .waited)
+                }
+            }
+        } actions: {
+            Button("Never mind, stay out") { model.coverClosed(.getBackIn(tripID)) }
+                .buttonStyle(PrimaryButtonStyle(background: .sun, foreground: .ink))
+            Button {
+                confirmEmergency = true
+            } label: {
+                Text("Emergency exit, \(exits) left this month")
+            }
+            .buttonStyle(LinkButtonStyle(color: .white, underlined: false))
+            .disabled(exits == 0)
+        }
+        .confirmationDialog(Text("Use an emergency exit?"), isPresented: $confirmEmergency, titleVisibility: .visible) {
+            Button("Use an emergency exit", role: .destructive) { model.endEarly(tripID, method: .emergency) }
+        } message: {
+            Text("You have \(exits) left this month. This trip ends now, without a stamp.")
+        }
+        .sheet(isPresented: $scanning) {
+            ScanCodeSheet(tripID: tripID)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Leaving the app cancels the wait.
+            if phase != .active { waitEnds = nil }
+        }
+    }
+
+    private var line: String {
+        let end = model.openRecord(for: tripID)?.plannedEnd.formatted(date: .omitted, time: .shortened) ?? ""
+        let name = trip?.name ?? ""
+        let ends = trip?.isManual == false
+            ? String(localized: "\(name) ends at \(end).")
+            : String(localized: "This trip ends at \(end).")
+        let how: String = switch rule {
+        case .nfcTag: model.pairedTagCount > 0
+            ? String(localized: "Hold your phone to your tag.")
+            : String(localized: "No tag is paired yet, so only an emergency exit can end it.")
+        case .qrCode: model.pairedCodeCount > 0
+            ? String(localized: "Scan the QR code you put away.")
+            : String(localized: "No QR code is paired yet, so only an emergency exit can end it.")
+        case .justTap: String(localized: "One tap and you're back.")
+        case .waitFiveMinutes: String(localized: "Wait 5 minutes here first. Usually the urge passes. Leaving the app starts the wait again.")
+        }
+        return ends + " " + how
+    }
+}
+
+/// The 5-minute wait. Starts on a tap and counts down while the app stays open.
+private struct WaitView: View {
+    @Binding var ends: Date?
+    let done: () -> Void
+
+    var body: some View {
+        if let ends {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                let left = max(0, ends.timeIntervalSince(context.date))
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(Duration.seconds(left.rounded(.up)).formatted(.time(pattern: .minuteSecond)))
+                        .font(.heading(96, relativeTo: .largeTitle))
+                        .foregroundStyle(Color.sun)
+                        .monospacedDigit()
+                        .accessibilityLabel(Text("\(Int(left.rounded(.up) / 60)) minutes and \(Int(left.rounded(.up)) % 60) seconds left"))
+                    if left <= 0 {
+                        Button("Get back in now", action: done)
+                            .buttonStyle(OptionButtonStyle(isOn: false, onColor: .white, offColor: .ink, lineColor: .white))
+                    }
+                }
+            }
+        } else {
+            Button("Start the 5 minute wait") { ends = .now.addingTimeInterval(GetBackInScreen.wait) }
+                .buttonStyle(OptionButtonStyle(isOn: false, onColor: .white, offColor: .ink, lineColor: .white))
+        }
+    }
+}
+
+/// The camera, looking for the paired QR code.
+private struct ScanCodeSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let tripID: UUID
+    @State private var wrong = false
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Heading("Scan your code", size: 44)
+            if DataScannerViewController.isSupported, DataScannerViewController.isAvailable {
+                CodeScanner { payload in
+                    if model.endEarlyWithCode(tripID, payload: payload) {
+                        dismiss()
+                    } else {
+                        wrong = true
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: Metrics.corner))
+                .accessibilityLabel(Text("Camera"))
+                Text(wrong ? "That's not your paired code." : "Point the camera at the code you put away.")
+                    .font(.text(17))
+            } else {
+                Text("The camera isn't available. Check that the app may use it in Settings.")
+                    .font(.text(17))
+                Spacer()
+            }
+            Button("Cancel") { dismiss() }
+                .buttonStyle(LinkButtonStyle())
+        }
+        .padding(Metrics.sidePadding)
+        .foregroundStyle(Color.ink)
+        .background(Color.paper.ignoresSafeArea())
+    }
+}
+
+/// VisionKit's scanner, for QR codes only.
+private struct CodeScanner: UIViewControllerRepresentable {
+    let found: (String) -> Void
+
+    func makeUIViewController(context: Context) -> DataScannerViewController {
+        let scanner = DataScannerViewController(
+            recognizedDataTypes: [.barcode(symbologies: [.qr])],
+            qualityLevel: .balanced,
+            recognizesMultipleItems: false,
+            isHighFrameRateTrackingEnabled: false,
+            isPinchToZoomEnabled: true,
+            isGuidanceEnabled: true,
+            isHighlightingEnabled: true
+        )
+        scanner.delegate = context.coordinator
+        return scanner
+    }
+
+    func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {
+        if !scanner.isScanning { try? scanner.startScanning() }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(found: found) }
+
+    @MainActor
+    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
+        let found: (String) -> Void
+        private var last: String?
+
+        init(found: @escaping (String) -> Void) {
+            self.found = found
+        }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            for item in addedItems {
+                guard case .barcode(let code) = item, let payload = code.payloadStringValue, payload != last else { continue }
+                last = payload
+                found(payload)
+            }
+        }
+    }
+}

@@ -1,0 +1,108 @@
+#if DEBUG
+import Core
+import FamilyControls
+import Foundation
+
+/// Debug builds only: fills the shared files with made-up trips so each screen can be seen in the
+/// simulator, where trips can't really run. Launch with `-sample <screen>`, where screen is one of
+/// `passport`, `return`, `later`, `early`, `traveler`, `out` or `back`. Optional: `-sampleTraveler walt`,
+/// `-sampleRule nfcTag`. This erases the app's shared files first.
+enum SampleData {
+    static var screen: String? { UserDefaults.standard.string(forKey: "sample") }
+
+    static func seed(files: SharedFiles) {
+        guard let screen else { return }
+        let manager = FileManager.default
+        for name in ["events", "stamps", "visits", "state", "trips.json", "profile.json", "unlock.json", "return-request.json"] {
+            try? manager.removeItem(at: files.root.appending(path: name))
+        }
+        let calendar = Calendar.current
+        let now = Date.now
+        let zone = TimeZone.current.identifier
+        let today = DayKey(now, calendar: calendar)
+        var seen: [String] = []
+
+        func trip(endingOn day: DayKey, hours: Double, endHour: Int = 11, early: Bool = false, stamped: Bool = true) {
+            guard let start = day.start(in: calendar),
+                  let end = calendar.date(bySettingHour: endHour, minute: 0, second: 0, of: start) else { return }
+            add(start: end.addingTimeInterval(-hours * 3600), end: end, early: early)
+            if stamped, !early {
+                try? files.stamps.save(StampRecord(day: day, by: .user, at: end.addingTimeInterval(60)), for: day)
+            }
+        }
+
+        func add(start: Date, end: Date, early: Bool, markSeen: Bool = true) {
+            let id = UUID()
+            let occurrence = OccurrenceID.manual(tripID: id)
+            try? files.eventLog.append(TripEvent(kind: .started, tripID: id, occurrenceID: occurrence, at: start, timeZoneID: zone, plannedEnd: end, writer: .app))
+            try? files.eventLog.append(TripEvent(kind: early ? .endedEarly : .finished, tripID: id, occurrenceID: occurrence, at: end, timeZoneID: zone, method: early ? .justTap : nil, writer: .app))
+            if markSeen { seen.append(occurrence) }
+        }
+
+        // Twelve days out, with a rest day five days ago.
+        for offset in 1...13 where offset != 6 {
+            trip(endingOn: today.adding(days: -offset), hours: offset % 3 == 0 ? 3 : 2, stamped: !(screen == "traveler" && offset == 1))
+        }
+
+        switch screen {
+        case "return":
+            add(start: now.addingTimeInterval(-2 * 3600 - 600), end: now.addingTimeInterval(-600), early: false, markSeen: false)
+        case "later":
+            trip(endingOn: today, hours: 1, endHour: 9)
+            add(start: now.addingTimeInterval(-45 * 60 - 300), end: now.addingTimeInterval(-300), early: false, markSeen: false)
+        case "early":
+            add(start: now.addingTimeInterval(-40 * 60), end: now.addingTimeInterval(-60), early: true, markSeen: false)
+        case "out", "back":
+            let id = UUID()
+            let end = now.addingTimeInterval(50 * 60)
+            let rule = UserDefaults.standard.string(forKey: "sampleRule").flatMap(UnlockRule.init) ?? .nfcTag
+            let config = TripConfig(id: id, name: "Work hours", timing: .manual(start: now.addingTimeInterval(-600), end: end), selection: FamilyActivitySelection(), unlockRule: rule)
+            try? TripConfigStore(files: files).save([config])
+            let occurrence = OccurrenceID.manual(tripID: id)
+            try? RunStateStore(files: files).save(TripRunState(occurrenceID: occurrence, phase: .open, startedAt: now.addingTimeInterval(-600), plannedEnd: end), for: id)
+            try? files.eventLog.append(TripEvent(kind: .started, tripID: id, occurrenceID: occurrence, at: now.addingTimeInterval(-600), timeZoneID: zone, plannedEnd: end, writer: .app))
+        default:
+            trip(endingOn: today, hours: 2)
+            let selection = FamilyActivitySelection()
+            let regular = TripConfig(
+                id: UUID(), name: "Work hours",
+                timing: .regular(RegularSchedule(days: Set((2...6).compactMap(Weekday.init)), start: ClockTime(hour: 9, minute: 0)!, end: ClockTime(hour: 17, minute: 0)!)),
+                selection: selection, unlockRule: .qrCode)
+            try? TripConfigStore(files: files).save([regular])
+        }
+
+        var profile = Profile()
+        profile.setupDone = screen != "setup"
+        profile.goal = "learn guitar"
+        profile.traveler = UserDefaults.standard.string(forKey: "sampleTraveler").flatMap(Traveler.init) ?? .penny
+        profile.seed = 42
+        profile.seenReturns = seen
+        try? files.profile.save(profile)
+    }
+
+    /// `-sampleRoute settings`, `trips`, `trip`, `newTrip`, `tags`, `who`, `goal`, `credits` or `goOut`.
+    @MainActor
+    static var route: [SettingsRoute] {
+        guard screen != nil else { return [] }
+        return switch UserDefaults.standard.string(forKey: "sampleRoute") {
+        case "settings": [.settings]
+        case "trips": [.settings, .trips]
+        case "trip": SharedFiles.current().flatMap { TripConfigStore(files: $0).load().first }.map { [.settings, .trips, .trip($0.id)] } ?? []
+        case "newTrip": [.settings, .trips, .newTrip]
+        case "tags": [.settings, .tags]
+        case "who": [.settings, .who]
+        case "goal": [.settings, .goal]
+        case "credits": [.settings, .credits]
+        case "goOut": [.goOut]
+        default: []
+        }
+    }
+
+    @MainActor
+    static func afterLaunch(_ model: AppModel) {
+        if screen == "back", let out = model.currentOut {
+            model.endEarlyRequest = EndEarlyRequest(id: out.tripID)
+        }
+    }
+}
+#endif

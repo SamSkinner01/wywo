@@ -5,7 +5,7 @@ import Foundation
 import Observation
 import UserNotifications
 
-/// Asks the screen to show the "get back in early" sheet for one trip.
+/// Asks the screen to show "Want Penny back early?" for one trip.
 struct EndEarlyRequest: Identifiable, Equatable {
     let id: UUID
 }
@@ -13,6 +13,56 @@ struct EndEarlyRequest: Identifiable, Equatable {
 struct Message: Identifiable, Equatable {
     let id = UUID()
     let text: String
+}
+
+/// A regular trip being made or changed.
+struct TripDraft: Equatable {
+    var id: UUID?
+    var name: String
+    var schedule: RegularSchedule
+    var selection: FamilyActivitySelection
+    var unlockRule: UnlockRule
+
+    /// Weekdays, 9:00 to 5:00, as in the setup design.
+    static func standard(selection: FamilyActivitySelection = FamilyActivitySelection()) -> TripDraft {
+        TripDraft(
+            id: nil,
+            name: "",
+            schedule: RegularSchedule(days: Set((2...6).compactMap(Weekday.init)), start: ClockTime(hour: 9, minute: 0)!, end: ClockTime(hour: 17, minute: 0)!),
+            selection: selection,
+            unlockRule: .justTap
+        )
+    }
+
+    init(id: UUID?, name: String, schedule: RegularSchedule, selection: FamilyActivitySelection, unlockRule: UnlockRule) {
+        self.id = id
+        self.name = name
+        self.schedule = schedule
+        self.selection = selection
+        self.unlockRule = unlockRule
+    }
+
+    init?(trip: TripConfig) {
+        guard let schedule = trip.regularSchedule else { return nil }
+        self.init(id: trip.id, name: trip.name, schedule: schedule, selection: trip.selection, unlockRule: trip.unlockRule)
+    }
+}
+
+/// The full-screen view on top of the passport, if any. Only one at a time, in this order.
+enum Cover: Identifiable, Equatable {
+    case getBackIn(UUID)
+    case returnTrip(String)
+    case travelerStamp(DayKey)
+    case out(String)
+
+    var id: String {
+        switch self {
+        case .getBackIn(let id): "back.\(id)"
+        case .returnTrip(let id): "return.\(id)"
+        case .travelerStamp(let day): "stamp.\(day)"
+        case .out(let id): "out.\(id)"
+        }
+    }
 }
 
 @MainActor
@@ -38,10 +88,15 @@ final class AppModel {
     private(set) var events: [TripEvent] = []
     private(set) var skippedEventFiles = 0
     private(set) var pairedTagCount = 0
+    private(set) var pairedCodeCount = 0
     private(set) var notificationStatus: UNAuthorizationStatus = .notDetermined
     var message: Message?
     var endEarlyRequest: EndEarlyRequest?
-    /// What "Go out now" blocks. Remembered between launches.
+    /// Set when setup ends with "When I say so": the passport opens "Go out" once.
+    var goOutRequested = false
+    /// Trips whose "out" screen the user closed with "Stay out". Forgotten when the app restarts.
+    private var outDismissed: Set<String> = []
+    /// What "Go out" blocks. Remembered between launches.
     var manualSelection: FamilyActivitySelection {
         didSet { saveManualSelection() }
     }
@@ -60,19 +115,28 @@ final class AppModel {
         }
     }
 
+    let journey: Journey
     private let files: SharedFiles?
     private let engine: TripEngine?
+    var hasSharedFiles: Bool { files != nil }
 
     init() {
         let files = SharedFiles.current()
+        #if DEBUG
+        if let files { SampleData.seed(files: files) }
+        #endif
         self.files = files
         engine = files.map { TripEngine(files: $0, writer: .app) }
+        journey = Journey(files: files)
         access = UserDefaults.standard.bool(forKey: Self.hadAccessKey) ? .checking : .notYet
         manualSelection = Self.loadManualSelection()
         manualUnlockRule = UserDefaults.standard.string(forKey: Self.manualUnlockRuleKey).flatMap(UnlockRule.init) ?? .justTap
         shieldButtonOpensApp = files.map { SharedSettings.load($0).shieldButtonOpensApp } ?? true
         observeExtensions()
         refresh()
+        #if DEBUG
+        SampleData.afterLaunch(self)
+        #endif
     }
 
     /// Called whenever the app comes to the front.
@@ -94,28 +158,56 @@ final class AppModel {
     func trip(_ id: UUID) -> TripConfig? { trips.first { $0.id == id } }
     func isRunning(_ tripID: UUID) -> Bool { openRecords.contains { $0.tripID == tripID } }
     func emergencyExitsLeft(now: Date) -> Int { EmergencyExits.remaining(records, now: now, calendar: .current) }
+    func openRecord(for tripID: UUID) -> TripRecord? { openRecords.first { $0.tripID == tripID } }
+
+    /// The running trip that ends last, which is how long the user is out.
+    var currentOut: TripRecord? { openRecords.max { $0.plannedEnd < $1.plannedEnd } }
+
+    var cover: Cover? {
+        if let request = endEarlyRequest, isRunning(request.id) { return .getBackIn(request.id) }
+        if let pending = journey.pendingReturn { return .returnTrip(pending.id) }
+        if let day = journey.pendingTravelerStamp { return .travelerStamp(day) }
+        if let out = currentOut, !outDismissed.contains(out.occurrenceID) { return .out(out.occurrenceID) }
+        return nil
+    }
+
+    /// The cover was closed. Each kind remembers that differently.
+    func coverClosed(_ cover: Cover) {
+        switch cover {
+        case .getBackIn: endEarlyRequest = nil
+        case .returnTrip: journey.finishReturn()
+        case .travelerStamp: journey.finishTravelerStamp()
+        case .out(let id): outDismissed.insert(id)
+        }
+    }
+
+    /// Opens the "out" screen again after "Stay out".
+    func showOut() {
+        if let out = currentOut { outDismissed.remove(out.occurrenceID) }
+    }
 
     // MARK: Refresh
 
     /// Reloads everything from the shared files. With `catchUp`, first repairs anything the monitor missed.
     func refresh(catchUp: Bool = false) {
-        guard let files, let engine else {
-            message = Message(text: String(localized: "This build can't reach its shared storage. Check the App Group setup."))
-            return
-        }
+        guard let files, let engine else { return }
         if catchUp { self.catchUp(engine: engine, now: .now) }
         trips = engine.configs.load()
         let read = files.eventLog.readAll()
         events = read.events.sorted { $0.at > $1.at }
         skippedEventFiles = read.skipped
         records = TripLog.records(from: read.events)
-        pairedTagCount = UnlockKeys(files: files).tagHashes.count
+        let keys = UnlockKeys(files: files)
+        pairedTagCount = keys.tagHashes.count
+        pairedCodeCount = keys.codeHashes.count
         let center = DeviceActivityCenter()
         registered = center.activities.compactMap { name in
             TripKey.parse(activityName: name.rawValue).map {
                 RegisteredSchedule(id: name.rawValue, tripID: $0.tripID, kind: $0.kind, next: center.schedule(for: name)?.nextInterval)
             }
         }
+        journey.update(records: records, now: .now)
+        if let request = endEarlyRequest, !isRunning(request.id) { endEarlyRequest = nil }
         Task { await refreshNotificationStatus() }
     }
 
@@ -130,7 +222,7 @@ final class AppModel {
         }
         if hasScreenTimeAccess {
             // Regular trips that should be running now. Ended or already-running runs are left alone.
-            for trip in trips where trip.regularSchedule != nil {
+            for trip in trips where trip.regularSchedule != nil && trip.isOn {
                 if engine.intervalStarted(tripID: trip.id, now: now, calendar: calendar) {
                     Log.trips.notice("Catching up a missed start for \(trip.id, privacy: .public)")
                 }
@@ -152,14 +244,14 @@ final class AppModel {
         }
         if hasScreenTimeAccess {
             // Registrations can vanish, for example after Screen Time access was turned off and on again.
-            for trip in trips where trip.regularSchedule != nil {
+            for trip in trips where trip.regularSchedule != nil && trip.isOn {
                 do {
                     try Schedules.register(trip, calendar: calendar)
                 } catch {
                     Log.trips.error("Couldn't register \(trip.id, privacy: .public): \(error.localizedDescription, privacy: .public)")
                 }
             }
-            let orphans = Schedules.orphans(keeping: trips)
+            let orphans = Schedules.orphans(keeping: trips.filter(\.isActive))
             if !orphans.isEmpty { DeviceActivityCenter().stopMonitoring(orphans) }
         }
     }
@@ -194,10 +286,6 @@ final class AppModel {
         updateScreenTimeAccess()
         if hasScreenTimeAccess {
             refresh(catchUp: true)
-            // Decided 2026-12-23: ask for notifications at setup, not after the first finished trip,
-            // because the blocked screen's button can depend on them. M0 has no setup flow yet,
-            // so ask right after Screen Time access is granted.
-            await requestNotifications()
         }
         return hasScreenTimeAccess
     }
@@ -233,27 +321,57 @@ final class AppModel {
 
     private static let hadAccessKey = "hadScreenTimeAccess"
 
+    // MARK: Setup
+
+    enum StartMode: Hashable {
+        case whenISaySo
+        case onASchedule
+    }
+
+    /// Ends first-time setup. On a schedule, saves the regular trip first and stops if it can't.
+    /// Decided 2026-12-23: notifications are asked for here, at setup, instead of after the first trip.
+    func finishSetup(goal: String, traveler: Traveler, mode: StartMode, selection: FamilyActivitySelection, draft: TripDraft) async -> Bool {
+        if !hasScreenTimeAccess {
+            guard await ensureScreenTimeAccess() else { return false }
+        }
+        guard !Self.isEmpty(selection) else {
+            message = Message(text: String(localized: "Choose at least one app or website."))
+            return false
+        }
+        manualSelection = selection
+        if mode == .onASchedule {
+            var draft = draft
+            draft.selection = selection
+            guard saveRegularTrip(draft) else { return false }
+        }
+        journey.finishSetup(goal: goal, traveler: traveler, endedTrips: records.filter { $0.endedAt != nil }.map(\.occurrenceID))
+        await requestNotifications()
+        refresh(catchUp: true)
+        return true
+    }
+
     // MARK: Trips
 
-    func startManualTrip(minutes: Int) {
-        guard let engine else { return }
+    @discardableResult
+    func startManualTrip(minutes: Int) -> Bool {
+        guard let engine else { return false }
         guard hasScreenTimeAccess else {
             message = Message(text: String(localized: "Turn on Screen Time access first."))
-            return
+            return false
         }
         guard !isManualTripRunning else {
             message = Message(text: String(localized: "You're already out. Get back in before starting another trip."))
-            return
+            return false
         }
         guard !Self.isEmpty(manualSelection) else {
             message = Message(text: String(localized: "Choose at least one app or website."))
-            return
+            return false
         }
         guard !Self.isOverLimit(manualSelection) else {
             message = Message(text: Self.overLimitText)
-            return
+            return false
         }
-        guard minutes >= RegularSchedule.minimumMinutes else { return }
+        guard minutes >= RegularSchedule.minimumMinutes else { return false }
         let now = Date.now
         let trip = TripConfig(
             id: UUID(),
@@ -262,51 +380,109 @@ final class AppModel {
             selection: manualSelection,
             unlockRule: manualUnlockRule
         )
-        guard addAndRegister(trip, engine: engine) else { return }
+        guard addAndRegister(trip, engine: engine) else { return false }
         engine.intervalStarted(tripID: trip.id, now: now, calendar: .current)
         refresh()
+        showOut()
+        return true
     }
 
-    /// Saves a new regular trip and registers it. Returns false and sets `message` if it can't.
-    func addRegularTrip(name: String, schedule: RegularSchedule, selection: FamilyActivitySelection, unlockRule: UnlockRule) -> Bool {
+    /// Saves a new or changed regular trip and registers it. Returns false and sets `message` if it can't.
+    /// A running trip can't be changed, so changing it can't become a way back in.
+    func saveRegularTrip(_ draft: TripDraft) -> Bool {
         guard let engine else { return false }
         guard hasScreenTimeAccess else {
             message = Message(text: String(localized: "Turn on Screen Time access first."))
             return false
         }
-        if let problem = schedule.problems.first {
+        if let problem = draft.schedule.problems.first {
             message = Message(text: Self.describe(problem))
             return false
         }
-        guard !Self.isEmpty(selection) else {
+        guard !Self.isEmpty(draft.selection) else {
             message = Message(text: String(localized: "Choose at least one app or website."))
             return false
         }
-        guard !Self.isOverLimit(selection) else {
+        guard !Self.isOverLimit(draft.selection) else {
             message = Message(text: Self.overLimitText)
             return false
         }
-        // Keep one activity free for a trip started by hand.
-        guard regularTrips.count < Schedules.maximumActivities - 1 else {
-            message = Message(text: String(localized: "You have as many regular trips as the phone allows."))
-            return false
+        let trimmed = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = trimmed.isEmpty ? String(localized: "Regular trip") : String(trimmed.prefix(40))
+
+        if let id = draft.id, let existing = trip(id) {
+            guard !isRunning(id) else {
+                message = Message(text: String(localized: "You can change this trip after it ends."))
+                return false
+            }
+            var changed = existing
+            changed.name = name
+            changed.timing = .regular(draft.schedule)
+            changed.selection = draft.selection
+            changed.unlockRule = draft.unlockRule
+            let before = engine.configs.load()
+            do {
+                try engine.configs.save(before.map { $0.id == id ? changed : $0 })
+                if changed.isOn { try Schedules.register(changed, calendar: .current) }
+            } catch {
+                try? engine.configs.save(before)
+                message = Message(text: Self.describe(error))
+                return false
+            }
+        } else {
+            // Keep one activity free for a trip started by hand.
+            guard regularTrips.filter(\.isOn).count < Schedules.maximumActivities - 1 else {
+                message = Message(text: String(localized: "You have as many regular trips as the phone allows."))
+                return false
+            }
+            let trip = TripConfig(id: UUID(), name: name, timing: .regular(draft.schedule), selection: draft.selection, unlockRule: draft.unlockRule)
+            guard addAndRegister(trip, engine: engine) else { return false }
         }
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trip = TripConfig(
-            id: UUID(),
-            name: trimmed.isEmpty ? String(localized: "Regular trip") : String(trimmed.prefix(60)),
-            timing: .regular(schedule),
-            selection: selection,
-            unlockRule: unlockRule
-        )
-        guard addAndRegister(trip, engine: engine) else { return false }
         refresh(catchUp: true)
         return true
     }
 
+    /// Switches a regular trip on or off. Refused while it's running.
+    func setTrip(_ tripID: UUID, on: Bool) {
+        guard let engine, var trip = trip(tripID), trip.isOn != on else { return }
+        guard !isRunning(tripID) else {
+            message = Message(text: String(localized: "You can switch this trip off after it ends."))
+            return
+        }
+        if on {
+            guard hasScreenTimeAccess else {
+                message = Message(text: String(localized: "Turn on Screen Time access first."))
+                return
+            }
+            guard regularTrips.filter(\.isOn).count < Schedules.maximumActivities - 1 else {
+                message = Message(text: String(localized: "You have as many regular trips as the phone allows."))
+                return
+            }
+        }
+        trip.isOn = on
+        let before = engine.configs.load()
+        do {
+            try engine.configs.save(before.map { $0.id == tripID ? trip : $0 })
+            if on {
+                try Schedules.register(trip, calendar: .current)
+            } else {
+                Schedules.unregister(trip)
+                Shielding.clear(tripID: tripID, kind: trip.kind)
+            }
+        } catch {
+            try? engine.configs.save(before)
+            message = Message(text: Self.describe(error))
+        }
+        refresh(catchUp: true)
+    }
+
     /// Deleting is refused while the trip is running, so it can't be used to get back in.
     func deleteRegularTrip(_ tripID: UUID) {
-        guard let engine, let trip = trip(tripID), !isRunning(tripID) else { return }
+        guard let engine, let trip = trip(tripID) else { return }
+        guard !isRunning(tripID) else {
+            message = Message(text: String(localized: "You can delete this trip after it ends."))
+            return
+        }
         Schedules.unregister(trip)
         Shielding.clear(tripID: tripID, kind: trip.kind)
         engine.runs.remove(for: tripID)
@@ -335,12 +511,12 @@ final class AppModel {
         refresh(catchUp: true)
         if let tripID, isRunning(tripID) {
             endEarlyRequest = EndEarlyRequest(id: tripID)
-        } else if let first = openRecords.first {
-            endEarlyRequest = EndEarlyRequest(id: first.tripID)
+        } else if let out = currentOut {
+            endEarlyRequest = EndEarlyRequest(id: out.tripID)
         }
     }
 
-    /// The blocked screen's button leaves a request. If it's fresh, open that trip's sheet.
+    /// The blocked screen's button leaves a request. If it's fresh, open that trip's screen.
     private func takeReturnRequest() {
         guard let files, let request = files.read(ReturnRequest.self, from: files.returnRequestFile) else { return }
         try? FileManager.default.removeItem(at: files.returnRequestFile)
@@ -377,7 +553,17 @@ final class AppModel {
         }
     }
 
-    // MARK: Tags
+    var hasPairedCode: Bool { pairedCodeCount > 0 }
+
+    /// Checks a scanned QR code. Returns false if it isn't the paired one.
+    func endEarlyWithCode(_ tripID: UUID, payload: String) -> Bool {
+        guard let files, let token = UnlockSecret.token(fromQRPayload: payload),
+              UnlockSecret.matches(token, storedHashes: UnlockKeys(files: files).codeHashes) else { return false }
+        endEarly(tripID, method: .qrCode)
+        return true
+    }
+
+    // MARK: Tags and codes
 
     var canUseNFC: Bool { NFCTagSession.isAvailable }
 
@@ -397,9 +583,26 @@ final class AppModel {
         refresh()
     }
 
+    /// Pairs a QR code the user has kept (printed, saved or shared). Only the token's hash is stored.
+    func pairCode(token: Data) {
+        guard let files else { return }
+        do {
+            try UnlockKeys(files: files).add(codeHash: UnlockSecret.hash(token))
+        } catch {
+            message = Message(text: Self.describe(error))
+        }
+        refresh()
+    }
+
     func forgetAllTags() {
         guard let files else { return }
-        try? UnlockKeys(files: files).removeAll()
+        try? UnlockKeys(files: files).removeTags()
+        refresh()
+    }
+
+    func forgetAllCodes() {
+        guard let files else { return }
+        try? UnlockKeys(files: files).removeCodes()
         refresh()
     }
 
@@ -445,7 +648,7 @@ final class AppModel {
     static func describe(_ error: any Error) -> String {
         switch error {
         case DeviceActivityCenter.MonitoringError.excessiveActivities:
-            String(localized: "The phone can't watch any more trips. Delete one first.")
+            String(localized: "The phone can't watch any more trips. Switch one off first.")
         case DeviceActivityCenter.MonitoringError.intervalTooShort:
             String(localized: "A trip needs to be at least 20 minutes.")
         case DeviceActivityCenter.MonitoringError.intervalTooLong:

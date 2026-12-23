@@ -9,7 +9,7 @@ struct WYWOApp: App {
 
     var body: some Scene {
         WindowGroup {
-            HomeView()
+            RootView()
                 .environment(appDelegate.model)
                 .onChange(of: scenePhase, initial: true) { _, phase in
                     if phase == .active { appDelegate.model.becameActive() }

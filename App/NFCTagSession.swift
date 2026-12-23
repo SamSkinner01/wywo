@@ -185,24 +185,44 @@ final class NFCTagSession: NSObject, NFCTagReaderSessionDelegate, @unchecked Sen
     }
 }
 
-/// Hashes of paired tags' tokens. The tokens themselves are never stored.
+/// Hashes of paired tags' and QR codes' tokens. The tokens themselves are never stored.
 struct UnlockKeys {
     let files: SharedFiles
 
     private struct Stored: Codable {
         var tagHashes: [String]
+        /// Added after milestone 0.
+        var codeHashes: [String]?
     }
 
-    var tagHashes: Set<String> {
-        let stored = files.read(Stored.self, from: files.unlockFile)?.tagHashes ?? []
-        return Set(stored.filter { $0.count == 64 && $0.allSatisfy(\.isHexDigit) })
+    private var stored: Stored {
+        files.read(Stored.self, from: files.unlockFile) ?? Stored(tagHashes: [], codeHashes: [])
     }
+
+    var tagHashes: Set<String> { Self.valid(stored.tagHashes) }
+    var codeHashes: Set<String> { Self.valid(stored.codeHashes ?? []) }
 
     func add(tagHash: String) throws {
-        try files.write(Stored(tagHashes: (tagHashes.union([tagHash])).sorted()), to: files.unlockFile)
+        try save(tags: tagHashes.union([tagHash]), codes: codeHashes)
     }
 
-    func removeAll() throws {
-        try files.write(Stored(tagHashes: []), to: files.unlockFile)
+    func add(codeHash: String) throws {
+        try save(tags: tagHashes, codes: codeHashes.union([codeHash]))
+    }
+
+    func removeTags() throws {
+        try save(tags: [], codes: codeHashes)
+    }
+
+    func removeCodes() throws {
+        try save(tags: tagHashes, codes: [])
+    }
+
+    private func save(tags: Set<String>, codes: Set<String>) throws {
+        try files.write(Stored(tagHashes: tags.sorted(), codeHashes: codes.sorted()), to: files.unlockFile)
+    }
+
+    private static func valid(_ hashes: [String]) -> Set<String> {
+        Set(hashes.filter { $0.count == 64 && $0.allSatisfy(\.isHexDigit) })
     }
 }

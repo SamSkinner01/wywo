@@ -1,6 +1,84 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ back" : {
+
+    },
+    "%@ back since you started." : {
+
+    },
+    "%@ brought this one back from %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ brought this one back from %2$@."
+          }
+        }
+      }
+    },
+    "%@ closed" : {
+
+    },
+    "%@ closed until %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ closed until %2$@."
+          }
+        }
+      }
+    },
+    "%@ ends at %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ ends at %2$@."
+          }
+        }
+      }
+    },
+    "%@ has been everywhere we have so far. More places are coming." : {
+
+    },
+    "%@ is out until %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is out until %2$@"
+          }
+        }
+      }
+    },
+    "%@ setting off along the coast" : {
+
+    },
+    "%@ stamp, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ stamp, %2$@"
+          }
+        }
+      }
+    },
+    "%@ stamp, crooked and off center, stamped by %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ stamp, crooked and off center, stamped by %2$@"
+          }
+        }
+      }
+    },
+    "%@ stamped yesterday" : {
+
+    },
     "%@ to %@" : {
       "localizations" : {
         "en" : {
@@ -11,12 +89,54 @@
         }
       }
     },
-    "%@ to %@ the next day" : {
+    "%@'s out.\nSo are you." : {
+
+    },
+    "%@, %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ to %2$@ the next day"
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@ stamp" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@ stamp"
+          }
+        }
+      }
+    },
+    "%@, %@ stamp, stamped by %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@ stamp, stamped by %3$@"
+          }
+        }
+      }
+    },
+    "%@, earned, not stamped" : {
+
+    },
+    "%@, not stamped" : {
+
+    },
+    "%@, rest day" : {
+
+    },
+    "%lld minutes and %lld seconds left" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld minutes and %2$lld seconds left"
           }
         }
       }
@@ -30,6 +150,15 @@
     "20 minutes" : {
 
     },
+    "A drawing of %@. The photo is coming soon." : {
+
+    },
+    "A short trip is still a trip. I liked it." : {
+
+    },
+    "A tag or code holds a random code made by this app. Your phone keeps only a fingerprint of it." : {
+
+    },
     "A trip can close up to %lld apps and %lld websites. Choose fewer, or choose a whole category." : {
       "localizations" : {
         "en" : {
@@ -40,40 +169,73 @@
         }
       }
     },
-    "A trip can't be deleted while it's running." : {
-
-    },
     "A trip can't be longer than a week." : {
 
     },
     "A trip needs to be at least 20 minutes." : {
 
     },
+    "A trip that uses these is running. You can change them after it ends." : {
+
+    },
     "Add a trip" : {
 
     },
-    "Allow notifications" : {
+    "Another trip, another bakery." : {
+
+    },
+    "Apps and websites" : {
+
+    },
+    "At 12:01 AM, if I forget" : {
 
     },
     "Back at" : {
 
     },
-    "Back at %@" : {
+    "Back at %@, where we started. Same bakery. Still good." : {
 
     },
-    "Back in with a tag" : {
+    "Back early. The bakery will be there next time." : {
+
+    },
+    "Back in after a 5 minute wait" : {
 
     },
     "Back in with a tap" : {
 
     },
-    "Blocked screen button opens the app" : {
+    "Back in with your NFC tag" : {
+
+    },
+    "Back in with your QR code" : {
+
+    },
+    "Back to %@'s letter" : {
+
+    },
+    "Big Shoulders Display, Instrument Sans and Shantell Sans, under the SIL Open Font License 1.1." : {
+
+    },
+    "By %@ · 12:01" : {
+
+    },
+    "Call %@ home early" : {
+
+    },
+    "Camera" : {
 
     },
     "Cancel" : {
 
     },
-    "Choose apps and websites" : {
+    "Change" : {
+
+    },
+    "Change this trip" : {
+
+    },
+    "Choose" : {
 
     },
     "Choose at least one app or website." : {
@@ -82,10 +244,16 @@
     "Choose at least one day." : {
 
     },
+    "Closed until %@." : {
+
+    },
     "Couldn't read the tag. Try again." : {
 
     },
     "Couldn't write the tag. Try again." : {
+
+    },
+    "Credits" : {
 
     },
     "Days" : {
@@ -94,31 +262,76 @@
     "Delete" : {
 
     },
+    "Delete this trip" : {
+
+    },
+    "Delete this trip?" : {
+
+    },
+    "Did you get to %@?" : {
+
+    },
+    "Done" : {
+
+    },
+    "Dot" : {
+
+    },
+    "Dot the snail" : {
+
+    },
+    "Earlier" : {
+
+    },
     "Emergency exit, %lld left this month" : {
 
     },
-    "Emergency exits always work, even without your tag. You get three a month." : {
-
-    },
-    "Ends the next day." : {
+    "Ends the next morning." : {
 
     },
     "Event log" : {
 
     },
+    "Event log and schedules" : {
+
+    },
+    "Every day" : {
+
+    },
+    "Fact: %@" : {
+
+    },
+    "Facts and photos from Wikidata, Wikipedia and Wikimedia Commons." : {
+
+    },
+    "Fonts" : {
+
+    },
     "For testing" : {
+
+    },
+    "Forget all codes" : {
+
+    },
+    "Forget all codes?" : {
 
     },
     "Forget all tags" : {
 
     },
-    "Get back in early" : {
+    "Forget all tags?" : {
+
+    },
+    "From %@" : {
 
     },
     "Get back in now" : {
 
     },
-    "Go out now" : {
+    "Go out" : {
+
+    },
+    "Goes far. Counts every step. Will tell you the number." : {
 
     },
     "Hold your phone to a blank tag to pair it." : {
@@ -127,22 +340,121 @@
     "Hold your phone to your tag." : {
 
     },
+    "Home early. Every minute out still counts." : {
+
+    },
+    "I did" : {
+
+    },
+    "I did it for you, slowly. It's a bit crooked. That's ^[%lld day](inflect: true)." : {
+
+    },
+    "I found a nice %@. I might stay a while. More places are coming soon." : {
+
+    },
+    "I made it to %@. I'll write more next time." : {
+
+    },
+    "I sat in a %@ and counted the people. More places are coming soon." : {
+
+    },
+    "I started at 12:01 and finished a bit later. Today's stamp is yours." : {
+
+    },
+    "I waited until 12:01, then sat on it. Today's stamp is yours." : {
+
+    },
+    "I waited until 12:01. Then I used my whole body. Today's stamp is yours." : {
+
+    },
+    "I want to" : {
+
+    },
+    "I went back to %@, where we started. That was 100 trips ago. I counted." : {
+
+    },
+    "I'm back at %@. It was our first place. I took the long way. All my ways are long." : {
+
+    },
+    "I'm on my way to %@. Slowly. It's going well." : {
+
+    },
+    "I've kept it, pair it" : {
+
+    },
+    "It's optional. Your traveler asks about it now and then." : {
+
+    },
     "Just tap" : {
+
+    },
+    "Knows a shortcut. It always goes past the bakery." : {
+
+    },
+    "Later" : {
+
+    },
+    "Left yesterday. Nearly at the gate. Having a lovely time." : {
+
+    },
+    "Made it to %@. Found the bakery first. Priorities." : {
+
+    },
+    "Make a QR code" : {
+
+    },
+    "Miss one day a week, keep your streak" : {
 
     },
     "More than one tag found. Hold just one near your phone." : {
 
     },
-    "Name, like Work hours" : {
+    "NFC tags" : {
+
+    },
+    "Name" : {
 
     },
     "Never mind, stay out" : {
 
     },
+    "New trip" : {
+
+    },
+    "Next" : {
+
+    },
+    "No QR code is paired yet, so only an emergency exit can end it." : {
+
+    },
+    "No QR code is paired yet. Make one in Settings, under Tags and codes." : {
+
+    },
+    "No questions asked" : {
+
+    },
+    "No regular trips yet. Add one to go out on a schedule." : {
+
+    },
+    "No tag is paired yet, so only an emergency exit can end it." : {
+
+    },
+    "No tag is paired yet. Pair one in Settings, under Tags and codes." : {
+
+    },
     "No tag is paired yet. Use an emergency exit, or pair a tag after this trip." : {
 
     },
-    "Nothing is closed right now." : {
+    "None paired" : {
+
+    },
+    "None yet" : {
+
+    },
+    "Not today" : {
+
+    },
+    "Nothing closed" : {
 
     },
     "Nothing registered." : {
@@ -151,16 +463,22 @@
     "Notifications" : {
 
     },
-    "Notifications are off. Turn them on in Settings." : {
-
-    },
-    "Notifications are on." : {
-
-    },
     "OK" : {
 
     },
-    "Off: the button sends a notification instead, as on iOS 26.4 and earlier." : {
+    "Off. The blocked screen's button and the morning note need them." : {
+
+    },
+    "Off. Trips need it to close apps. Tap to turn it on." : {
+
+    },
+    "On a schedule" : {
+
+    },
+    "One tap and you're back." : {
+
+    },
+    "Out again. I'm keeping count." : {
 
     },
     "Out at" : {
@@ -172,10 +490,56 @@
     "Out now" : {
 
     },
-    "Pair a new tag" : {
+    "Pair a tag" : {
 
     },
-    "Pairing writes a random code made by this app onto the tag. Your phone keeps only a fingerprint of it." : {
+    "Penny" : {
+
+    },
+    "Penny the envelope" : {
+
+    },
+    "Photo page" : {
+
+    },
+    "Photo: %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Photo: %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Photos, facts and fonts" : {
+
+    },
+    "Places" : {
+
+    },
+    "Point the camera at the code you put away." : {
+
+    },
+    "Press and hold to stamp" : {
+
+    },
+    "Print it or save it, then put it somewhere far, like the car or the garden shed. Scanning it ends a trip that uses a QR code." : {
+
+    },
+    "Print one and put it somewhere far" : {
+
+    },
+    "Print, save or share" : {
+
+    },
+    "QR code" : {
+
+    },
+    "QR codes" : {
+
+    },
+    "REST" : {
 
     },
     "Registered with the system" : {
@@ -187,16 +551,49 @@
     "Regular trips" : {
 
     },
+    "Rest days" : {
+
+    },
+    "Return visit" : {
+
+    },
+    "Save" : {
+
+    },
     "Save trip" : {
+
+    },
+    "Scan a QR code" : {
+
+    },
+    "Scan my code" : {
 
     },
     "Scan my tag" : {
 
     },
-    "Screen Time access was turned off, so trips can't close apps. Turn it back on to keep going." : {
+    "Scan the QR code you put away." : {
+
+    },
+    "Scan your code" : {
+
+    },
+    "Screen Time access" : {
+
+    },
+    "Screen Time access was turned off, so trips can't close apps. Turn it back on in Settings to keep going." : {
 
     },
     "Screen Time access wasn't turned on. Trips need it to close apps." : {
+
+    },
+    "See my passport" : {
+
+    },
+    "Send %@ out" : {
+
+    },
+    "Settings" : {
 
     },
     "Skipped ^[%lld file](inflect: true) that couldn't be read." : {
@@ -205,22 +602,61 @@
     "Something went wrong: %@" : {
 
     },
+    "Something's missing" : {
+
+    },
+    "Sound and buzz" : {
+
+    },
+    "Stamp for me" : {
+
+    },
+    "Stamp thunk" : {
+
+    },
+    "Stamp today" : {
+
+    },
+    "Start the 5 minute wait" : {
+
+    },
+    "Stay out" : {
+
+    },
+    "Stick it by the front door" : {
+
+    },
+    "Still out here. Still lovely." : {
+
+    },
+    "Stopped at a %@. It was near a bakery. More places are coming soon." : {
+
+    },
+    "Stuck? Start with one of these and change it." : {
+
+    },
     "Tag paired." : {
 
     },
-    "Tags" : {
+    "Tags and codes" : {
 
     },
     "Tap an NFC tag" : {
 
     },
+    "That makes %@." : {
+
+    },
+    "That's not your paired code." : {
+
+    },
     "That's not your paired tag." : {
 
     },
-    "The blocked screen's “Get back in early” button reaches the app through a notification." : {
+    "The camera isn't available. Check that the app may use it in Settings." : {
 
     },
-    "The phone can't watch any more trips. Delete one first." : {
+    "The phone can't watch any more trips. Switch one off first." : {
 
     },
     "This build can't reach its shared storage. Check the App Group setup." : {
@@ -238,19 +674,16 @@
     "This tag is too small." : {
 
     },
-    "This trip has already ended." : {
+    "This trip ends at %@." : {
 
     },
-    "Time back" : {
+    "This trip is running. You can change it after it ends." : {
 
     },
     "To get back in early" : {
 
     },
-    "Trips need Screen Time access to close apps." : {
-
-    },
-    "Turn on Screen Time access" : {
+    "Turn it over to see the real place" : {
 
     },
     "Turn on Screen Time access first." : {
@@ -262,7 +695,28 @@
     "Use an emergency exit?" : {
 
     },
-    "Want to get back in early?" : {
+    "Usually the urge passes" : {
+
+    },
+    "Wait 5 minutes" : {
+
+    },
+    "Wait 5 minutes here first. Usually the urge passes. Leaving the app starts the wait again." : {
+
+    },
+    "Walt" : {
+
+    },
+    "Walt the pigeon" : {
+
+    },
+    "Want %@ back early?" : {
+
+    },
+    "Weekdays" : {
+
+    },
+    "Weekends" : {
 
     },
     "Welcome back." : {
@@ -271,23 +725,131 @@
     "What closes" : {
 
     },
+    "What keeps pulling you back?" : {
+
+    },
+    "When I say so" : {
+
+    },
+    "When do you want to go out?" : {
+
+    },
+    "While you were out, you got" : {
+
+    },
+    "Who goes out" : {
+
+    },
+    "Who goes out when you do?" : {
+
+    },
+    "Why get off your phone?" : {
+
+    },
+    "Work hours" : {
+
+    },
+    "Write anything you like" : {
+
+    },
+    "You can change this trip after it ends." : {
+
+    },
+    "You can delete this trip after it ends." : {
+
+    },
+    "You can switch this trip off after it ends." : {
+
+    },
+    "You fell asleep, so I did it. It's a bit crooked. That's ^[%lld day](inflect: true)." : {
+
+    },
+    "You have %lld left this month. This trip ends now, without a stamp." : {
+
+    },
     "You have as many regular trips as the phone allows." : {
+
+    },
+    "You rested on the %@. Rest days don't break the streak." : {
+
+    },
+    "You said you wanted to %@." : {
+
+    },
+    "You weren't around, so I did it. Bit crooked. That's ^[%lld day](inflect: true)." : {
 
     },
     "You're already out. Get back in before starting another trip." : {
 
     },
-    "^[%lld app](inflect: true), ^[%lld category](inflect: true), ^[%lld website](inflect: true)" : {
+    "Your QR code" : {
+
+    },
+    "Your goal" : {
+
+    },
+    "Your stamp\ngoes here" : {
+
+    },
+    "Your trip" : {
+
+    },
+    "^[%lld app](inflect: true)" : {
+
+    },
+    "^[%lld category](inflect: true)" : {
+
+    },
+    "^[%lld code](inflect: true) paired. Print one and put it somewhere far." : {
+
+    },
+    "^[%lld day](inflect: true)" : {
+
+    },
+    "^[%lld tag](inflect: true) paired. Any paired tag ends a trip that uses one." : {
+
+    },
+    "^[%lld tag](inflect: true), ^[%lld QR code](inflect: true)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "^[%1$lld app](inflect: true), ^[%2$lld category](inflect: true), ^[%3$lld website](inflect: true)"
+            "value" : "^[%1$lld tag](inflect: true), ^[%2$lld QR code](inflect: true)"
           }
         }
       }
     },
-    "^[%lld tag](inflect: true) paired" : {
+    "^[%lld website](inflect: true)" : {
+
+    },
+    "back since you started" : {
+
+    },
+    "be there at dinner" : {
+
+    },
+    "café" : {
+
+    },
+    "days out\nin a row" : {
+
+    },
+    "finish my essay" : {
+
+    },
+    "learn guitar" : {
+
+    },
+    "out in a row" : {
+
+    },
+    "park bench" : {
+
+    },
+    "post office" : {
+
+    },
+    "sleep better" : {
 
     }
   },
