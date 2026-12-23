@@ -2,6 +2,17 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Point your camera at your code to get back in early.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>BigShouldersDisplay-Black.ttf</string>
+		<string>BigShouldersDisplay-Bold.ttf</string>
+		<string>InstrumentSans-Regular.ttf</string>
+		<string>InstrumentSans-SemiBold.ttf</string>
+		<string>ShantellSans-Regular.ttf</string>
+		<string>ShantellSans-SemiBold.ttf</string>
+	</array>
 	<key>NFCReaderUsageDescription</key>
 	<string>Hold your phone to your tag to get back in early.</string>
 	<key>WYWOAppGroupID</key>
