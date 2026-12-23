@@ -38,6 +38,9 @@ enum Shielding {
 struct TripEngine {
     let files: SharedFiles
     let writer: EventWriter
+    /// Called after a trip finishes on time, with the local day it belongs to.
+    /// The monitor schedules the morning notice here, because the app may not be running.
+    var finished: ((DayKey) -> Void)?
 
     var configs: TripConfigStore { TripConfigStore(files: files) }
     var runs: RunStateStore { RunStateStore(files: files) }
@@ -49,6 +52,7 @@ struct TripEngine {
             Log.trips.error("Start for unknown trip \(tripID, privacy: .public)")
             return false
         }
+        guard config.isActive else { return false }
         let occurrenceID: String
         let plannedEnd: Date
         switch config.timing {
@@ -74,6 +78,7 @@ struct TripEngine {
         case .begin(let previous):
             if let previous {
                 append(.finished, tripID: tripID, occurrenceID: previous.occurrenceID, at: previous.plannedEnd, timeZone: calendar.timeZone)
+                finished?(Days.day(endingAt: previous.plannedEnd, timeZoneID: calendar.timeZone.identifier, calendar: calendar))
             }
             Shielding.apply(config.selection, tripID: tripID, kind: config.kind)
             let state = TripRunState(occurrenceID: occurrenceID, phase: .open, startedAt: now, plannedEnd: plannedEnd)
@@ -93,6 +98,7 @@ struct TripEngine {
         append(.finished, tripID: tripID, occurrenceID: occurrenceID, at: at, timeZone: timeZone)
         state.phase = .closed
         save(state, tripID: tripID)
+        finished?(Days.day(endingAt: at, timeZoneID: timeZone.identifier, calendar: Calendar(identifier: .gregorian)))
         SharedFilesChanged.post()
     }
 

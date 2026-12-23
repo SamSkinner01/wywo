@@ -28,3 +28,4 @@ sync() {
 sync App App/Localizable.xcstrings
 sync ShieldConfigExtension ShieldConfig/Localizable.xcstrings
 sync ShieldActionExtension ShieldAction/Localizable.xcstrings
+sync MonitorExtension Monitor/Localizable.xcstrings

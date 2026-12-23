@@ -17,6 +17,31 @@ struct TripConfig: Codable, Identifiable, Equatable {
     var timing: Timing
     var selection: FamilyActivitySelection
     var unlockRule: UnlockRule
+    /// A regular trip that's switched off keeps its settings but isn't registered.
+    var isOn = true
+
+    init(id: UUID, name: String, timing: Timing, selection: FamilyActivitySelection, unlockRule: UnlockRule, isOn: Bool = true) {
+        self.id = id
+        self.name = name
+        self.timing = timing
+        self.selection = selection
+        self.unlockRule = unlockRule
+        self.isOn = isOn
+    }
+
+    init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        timing = try c.decode(Timing.self, forKey: .timing)
+        selection = try c.decode(FamilyActivitySelection.self, forKey: .selection)
+        unlockRule = try c.decode(UnlockRule.self, forKey: .unlockRule)
+        // Added after milestone 0.
+        isOn = try c.decodeIfPresent(Bool.self, forKey: .isOn) ?? true
+    }
+
+    /// Registered with the system: every trip started by hand, and regular trips that are on.
+    var isActive: Bool { isManual || isOn }
 
     var isManual: Bool {
         if case .manual = timing { true } else { false }
