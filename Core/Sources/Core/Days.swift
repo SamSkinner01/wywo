@@ -92,6 +92,15 @@ public enum Days {
         }
     }
 
+    /// The local day a trip is heading for: the day of its planned end, in the zone where it ended,
+    /// or the calendar's zone while it runs. A trip that crosses midnight is heading for the next day.
+    public static func day(headingFor record: TripRecord, calendar: Calendar) -> DayKey {
+        switch record.outcome {
+        case .inProgress: DayKey(record.plannedEnd, calendar: calendar)
+        case .finished(_, let zone), .endedEarly(_, let zone, _): day(endingAt: record.plannedEnd, timeZoneID: zone, calendar: calendar)
+        }
+    }
+
     /// One entry per earned day, oldest first. Trips ended early earn nothing.
     public static func earned(_ records: [TripRecord], calendar: Calendar) -> [EarnedDay] {
         var best: [DayKey: EarnedDay] = [:]

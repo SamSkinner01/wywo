@@ -116,12 +116,15 @@ public struct PlaceVisit: Hashable, Sendable, Codable {
     public let kind: Kind
     /// Which earned day this is, counting from 1.
     public let number: Int
+    /// Who brought it back. Set once when the visit is first given out; nil in files from older builds.
+    public var traveler: Traveler?
 
-    public init(day: DayKey, placeID: String, kind: Kind, number: Int) {
+    public init(day: DayKey, placeID: String, kind: Kind, number: Int, traveler: Traveler? = nil) {
         self.day = day
         self.placeID = placeID
         self.kind = kind
         self.number = number
+        self.traveler = traveler
     }
 }
 

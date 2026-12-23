@@ -38,6 +38,13 @@ public enum Seeded {
         return value
     }
 
+    /// One of `items`, the same every time for this key and seed. Nil if there are none.
+    public static func element<T>(of items: [T], key: String, seed: UInt64) -> T? {
+        guard !items.isEmpty else { return nil }
+        var generator = SplitMix64(seed: hash("\(key)#\(seed)"))
+        return items[generator.next(below: items.count)]
+    }
+
     /// Fisher-Yates with `SplitMix64`, so the same seed always gives the same order.
     public static func shuffled<T>(_ items: [T], seed: UInt64) -> [T] {
         var result = items
