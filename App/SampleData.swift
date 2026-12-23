@@ -1,3 +1,20 @@
+import Foundation
+
+extension SampleData {
+    /// `-samplePage postcard` opens the return screen on the real place. Always false in release builds.
+    static var startsOnPostcard: Bool {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "samplePage") == "postcard"
+        #else
+        false
+        #endif
+    }
+}
+
+#if !DEBUG
+enum SampleData {}
+#endif
+
 #if DEBUG
 import Core
 import FamilyControls

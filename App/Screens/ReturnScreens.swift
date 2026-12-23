@@ -9,7 +9,7 @@ struct ReturnFlow: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let pending: Journey.Return
-    @State private var page: Page = .letter
+    @State private var page: Page = SampleData.startsOnPostcard ? .postcard : .letter
 
     enum Page {
         case letter
