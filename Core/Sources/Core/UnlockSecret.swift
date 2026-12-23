@@ -1,0 +1,30 @@
+import CryptoKit
+import Foundation
+
+/// The random token written to a paired NFC tag (and later a QR code). Only its hash is stored.
+public enum UnlockSecret {
+    public static let tokenLength = 32
+
+    /// The NFC Forum external record type our tags carry.
+    public static let nfcRecordType = "wywo:unlock"
+
+    public static func makeToken<G: RandomNumberGenerator>(using generator: inout G) -> Data {
+        Data((0..<tokenLength).map { _ in UInt8.random(in: .min ... .max, using: &generator) })
+    }
+
+    public static func makeToken() -> Data {
+        var generator = SystemRandomNumberGenerator()
+        return makeToken(using: &generator)
+    }
+
+    /// Lowercase hex SHA-256 of the token.
+    public static func hash(_ token: Data) -> String {
+        SHA256.hash(data: token).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// True if the token is the right length and its hash is one of `storedHashes`.
+    public static func matches(_ token: Data, storedHashes: Set<String>) -> Bool {
+        guard token.count == tokenLength else { return false }
+        return storedHashes.contains(hash(token))
+    }
+}

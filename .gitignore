@@ -1,0 +1,16 @@
+*.zip
+handoff/
+
+# macOS
+.DS_Store
+
+# Xcode and SwiftPM
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.build/
+.swiftpm/
+build/
+
+# Your own signing settings (team ID, bundle ID prefix). See Config/Base.xcconfig.
+Config/Local.xcconfig

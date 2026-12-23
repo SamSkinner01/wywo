@@ -1,0 +1,89 @@
+import Foundation
+import Testing
+@testable import Core
+
+@Suite("Trip starts and ends")
+struct TripRunTests {
+    let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
+
+    func state(_ occurrence: String, _ phase: TripRunState.Phase, plannedEnd: Date? = nil) -> TripRunState {
+        TripRunState(occurrenceID: occurrence, phase: phase, startedAt: now.addingTimeInterval(-3600), plannedEnd: plannedEnd ?? now.addingTimeInterval(3600))
+    }
+
+    @Test func firstStartBegins() {
+        #expect(TripRunMachine.onStart(current: nil, occurrenceID: "a") == .begin(finishingPrevious: nil))
+    }
+
+    @Test func repeatedStartReappliesWithoutANewEvent() {
+        #expect(TripRunMachine.onStart(current: state("a", .open), occurrenceID: "a") == .reapply)
+    }
+
+    @Test func endedRunNeverRestarts() {
+        #expect(TripRunMachine.onStart(current: state("a", .closed), occurrenceID: "a") == .ignore)
+    }
+
+    @Test func newRunAfterAClosedOne() {
+        #expect(TripRunMachine.onStart(current: state("a", .closed), occurrenceID: "b") == .begin(finishingPrevious: nil))
+    }
+
+    @Test func newRunWhileAnOldOneIsStillOpenFinishesTheOldOne() {
+        let stale = state("a", .open)
+        #expect(TripRunMachine.onStart(current: stale, occurrenceID: "b") == .begin(finishingPrevious: stale))
+    }
+
+    @Test func endFinishesAnOpenRun() {
+        let open = state("a", .open, plannedEnd: now.addingTimeInterval(10))
+        #expect(TripRunMachine.onEnd(current: open, now: now) == .finish(occurrenceID: "a", at: now))
+    }
+
+    @Test func lateEndIsRecordedAtThePlannedEnd() {
+        let plannedEnd = now.addingTimeInterval(-900)
+        let open = state("a", .open, plannedEnd: plannedEnd)
+        #expect(TripRunMachine.onEnd(current: open, now: now) == .finish(occurrenceID: "a", at: plannedEnd))
+    }
+
+    @Test func endAfterAnEarlyEndDoesNothing() {
+        #expect(TripRunMachine.onEnd(current: state("a", .closed), now: now) == .nothing)
+        #expect(TripRunMachine.onEnd(current: nil, now: now) == .nothing)
+    }
+
+    @Test func overdue() {
+        let open = state("a", .open, plannedEnd: now.addingTimeInterval(-60))
+        #expect(!TripRunMachine.isOverdue(open, now: now))
+        #expect(TripRunMachine.isOverdue(open, now: now.addingTimeInterval(120)))
+        #expect(!TripRunMachine.isOverdue(state("a", .closed, plannedEnd: now.addingTimeInterval(-9999)), now: now))
+    }
+
+    @Test func tripKeysRoundTrip() {
+        let id = UUID()
+        #expect(TripKey.tripID(from: TripKey.name(for: id)) == id)
+        #expect(TripKey.tripID(from: "trip.not-a-uuid") == nil)
+        #expect(TripKey.tripID(from: id.uuidString) == nil)
+    }
+}
+
+@Suite("Unlock secrets")
+struct UnlockSecretTests {
+    @Test func tokensAreRandomAndTheRightLength() {
+        var generator = SeededGenerator(state: 1)
+        let first = UnlockSecret.makeToken(using: &generator)
+        let second = UnlockSecret.makeToken(using: &generator)
+        #expect(first.count == UnlockSecret.tokenLength)
+        #expect(first != second)
+        #expect(UnlockSecret.makeToken() != UnlockSecret.makeToken())
+    }
+
+    @Test func hashIsSHA256Hex() {
+        #expect(UnlockSecret.hash(Data(count: 32)) == "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925")
+    }
+
+    @Test func onlyThePairedTokenMatches() {
+        var generator = SeededGenerator(state: 7)
+        let paired = UnlockSecret.makeToken(using: &generator)
+        let other = UnlockSecret.makeToken(using: &generator)
+        let stored: Set = [UnlockSecret.hash(paired)]
+        #expect(UnlockSecret.matches(paired, storedHashes: stored))
+        #expect(!UnlockSecret.matches(other, storedHashes: stored))
+        #expect(!UnlockSecret.matches(paired.prefix(16), storedHashes: [UnlockSecret.hash(paired.prefix(16))]))
+    }
+}
