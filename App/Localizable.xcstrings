@@ -1,0 +1,273 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ to %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ to %2$@"
+          }
+        }
+      }
+    },
+    "%@ to %@ the next day" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ to %2$@ the next day"
+          }
+        }
+      }
+    },
+    "1 hour" : {
+
+    },
+    "2 hours" : {
+
+    },
+    "20 minutes" : {
+
+    },
+    "A trip can't be deleted while it's running." : {
+
+    },
+    "A trip can't be longer than a week." : {
+
+    },
+    "A trip needs to be at least 20 minutes." : {
+
+    },
+    "Add a trip" : {
+
+    },
+    "Allow notifications" : {
+
+    },
+    "Back at" : {
+
+    },
+    "Back at %@" : {
+
+    },
+    "Back in with a tag" : {
+
+    },
+    "Back in with a tap" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Choose apps and websites" : {
+
+    },
+    "Choose at least one app or website." : {
+
+    },
+    "Choose at least one day." : {
+
+    },
+    "Couldn't read the tag. Try again." : {
+
+    },
+    "Couldn't write the tag. Try again." : {
+
+    },
+    "Days" : {
+
+    },
+    "Delete" : {
+
+    },
+    "Emergency exit, %lld left this month" : {
+
+    },
+    "Emergency exits always work, even without your tag. You get three a month." : {
+
+    },
+    "Ends the next day." : {
+
+    },
+    "Event log" : {
+
+    },
+    "For testing" : {
+
+    },
+    "Forget all tags" : {
+
+    },
+    "Get back in early" : {
+
+    },
+    "Get back in now" : {
+
+    },
+    "Go out now" : {
+
+    },
+    "Hold your phone to a blank tag to pair it." : {
+
+    },
+    "Hold your phone to your tag." : {
+
+    },
+    "Just tap" : {
+
+    },
+    "More than one tag found. Hold just one near your phone." : {
+
+    },
+    "Name, like Work hours" : {
+
+    },
+    "Never mind, stay out" : {
+
+    },
+    "No tag is paired yet. Use an emergency exit, or pair a tag after this trip." : {
+
+    },
+    "Nothing is closed right now." : {
+
+    },
+    "Notifications" : {
+
+    },
+    "Notifications are off. Turn them on in Settings." : {
+
+    },
+    "Notifications are on." : {
+
+    },
+    "OK" : {
+
+    },
+    "Out at" : {
+
+    },
+    "Out at and Back at can't be the same time." : {
+
+    },
+    "Out now" : {
+
+    },
+    "Pair a new tag" : {
+
+    },
+    "Pairing writes a random code made by this app onto the tag. Your phone keeps only a fingerprint of it." : {
+
+    },
+    "Regular trip" : {
+
+    },
+    "Regular trips" : {
+
+    },
+    "Save trip" : {
+
+    },
+    "Scan my tag" : {
+
+    },
+    "Screen Time access was turned off, so trips can't close apps. Turn it back on to keep going." : {
+
+    },
+    "Screen Time access wasn't turned on. Trips need it to close apps." : {
+
+    },
+    "Skipped ^[%lld file](inflect: true) that couldn't be read." : {
+
+    },
+    "Something went wrong: %@" : {
+
+    },
+    "Tag paired." : {
+
+    },
+    "Tags" : {
+
+    },
+    "Tap an NFC tag" : {
+
+    },
+    "That's not your paired tag." : {
+
+    },
+    "The blocked screen's “Get back in early” button reaches the app through a notification." : {
+
+    },
+    "The phone can't watch any more trips. Delete one first." : {
+
+    },
+    "This build can't reach its shared storage. Check the App Group setup." : {
+
+    },
+    "This phone can't read NFC tags." : {
+
+    },
+    "This tag can't be used." : {
+
+    },
+    "This tag is locked and can't be written." : {
+
+    },
+    "This tag is too small." : {
+
+    },
+    "This trip has already ended." : {
+
+    },
+    "Time back" : {
+
+    },
+    "To get back in early" : {
+
+    },
+    "Trips need Screen Time access to close apps." : {
+
+    },
+    "Turn on Screen Time access" : {
+
+    },
+    "Turn on Screen Time access first." : {
+
+    },
+    "Use an emergency exit" : {
+
+    },
+    "Use an emergency exit?" : {
+
+    },
+    "Want to get back in early?" : {
+
+    },
+    "Welcome back." : {
+
+    },
+    "What closes" : {
+
+    },
+    "You have as many regular trips as the phone allows." : {
+
+    },
+    "You're already out. Get back in before starting another trip." : {
+
+    },
+    "^[%lld app](inflect: true), ^[%lld category](inflect: true), ^[%lld website](inflect: true)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%1$lld app](inflect: true), ^[%2$lld category](inflect: true), ^[%3$lld website](inflect: true)"
+          }
+        }
+      }
+    },
+    "^[%lld tag](inflect: true) paired" : {
+
+    }
+  },
+  "version" : "1.0"
+}

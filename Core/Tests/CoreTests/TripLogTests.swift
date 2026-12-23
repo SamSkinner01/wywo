@@ -141,6 +141,19 @@ struct EmergencyExitTests {
         #expect(EmergencyExits.remaining(records([exit(28, month: 11), exit(29, month: 11)]), now: now, calendar: ny) == 3)
     }
 
+    @Test func eachRuleAllowsOnlyItsOwnWayBackPlusEmergency() {
+        #expect(UnlockRule.nfcTag.allows(.nfcTag))
+        #expect(!UnlockRule.nfcTag.allows(.justTap))
+        #expect(!UnlockRule.nfcTag.allows(.qrCode))
+        #expect(UnlockRule.justTap.allows(.justTap))
+        #expect(!UnlockRule.justTap.allows(.nfcTag))
+        #expect(UnlockRule.waitFiveMinutes.allows(.waited))
+        #expect(UnlockRule.qrCode.allows(.qrCode))
+        for rule in UnlockRule.allCases {
+            #expect(rule.allows(.emergency))
+        }
+    }
+
     @Test func otherEarlyEndsDoNotUseExits() {
         let ny = calendar("America/New_York")
         let trip = UUID()

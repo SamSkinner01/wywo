@@ -1,0 +1,34 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ is closed for now." : {
+
+    },
+    "%@ is closed until %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is closed until %2$@."
+          }
+        }
+      }
+    },
+    "Closed for now." : {
+
+    },
+    "Closed until %@." : {
+
+    },
+    "Get back in early" : {
+
+    },
+    "Stay out" : {
+
+    },
+    "You're out." : {
+
+    }
+  },
+  "version" : "1.0"
+}

@@ -14,3 +14,6 @@ build/
 
 # Your own signing settings (team ID, bundle ID prefix). See Config/Base.xcconfig.
 Config/Local.xcconfig
+
+# Index records some command-line builds leave inside the project
+*.xcodeproj/-Xcc/

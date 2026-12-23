@@ -6,6 +6,16 @@ public enum UnlockRule: String, Hashable, Sendable, Codable, CaseIterable {
     case waitFiveMinutes
     case nfcTag
     case qrCode
+
+    /// Each trip has one rule. An emergency exit is always allowed (its monthly limit is checked separately).
+    public func allows(_ method: EndMethod) -> Bool {
+        switch (self, method) {
+        case (_, .emergency), (.justTap, .justTap), (.waitFiveMinutes, .waited), (.nfcTag, .nfcTag), (.qrCode, .qrCode):
+            true
+        default:
+            false
+        }
+    }
 }
 
 /// How a trip was actually ended early.
