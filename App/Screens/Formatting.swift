@@ -100,9 +100,15 @@ enum UnlockRuleText {
         }
     }
 
-    /// "Back in with a tag", for the trips list.
-    static func backIn(_ rule: UnlockRule) -> String {
-        switch rule {
+    /// "Desk or Front door": the tags or codes a trip chose, by name.
+    static func names(_ keys: [PairedKey]) -> String {
+        keys.map(\.name).formatted(.list(type: .or))
+    }
+
+    /// "Back in with a tag", for the trips list. Names the tags or codes the trip chose, if it chose some.
+    static func backIn(_ rule: UnlockRule, chosen: [PairedKey] = []) -> String {
+        if !chosen.isEmpty { return String(localized: "Back in with \(names(chosen))") }
+        return switch rule {
         case .justTap: String(localized: "Back in with a tap")
         case .waitFiveMinutes: String(localized: "Back in after a 5 minute wait")
         case .nfcTag: String(localized: "Back in with your NFC tag")

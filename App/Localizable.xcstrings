@@ -86,6 +86,12 @@
         }
       }
     },
+    "%@ will take any paired code after this." : {
+
+    },
+    "%@ will take any paired tag after this." : {
+
+    },
     "%@'s out.\nSo are you." : {
 
     },
@@ -185,7 +191,7 @@
     "A trip needs to be at least 20 minutes." : {
 
     },
-    "A trip that uses these is running. You can change them after it ends." : {
+    "A trip that uses these is running. You can pair or forget them after it ends." : {
 
     },
     "Add a trip" : {
@@ -198,6 +204,12 @@
 
     },
     "Another trip, another bakery." : {
+
+    },
+    "Any paired code" : {
+
+    },
+    "Any paired tag" : {
 
     },
     "Apps and websites" : {
@@ -216,6 +228,9 @@
 
     },
     "Back in after a 5 minute wait" : {
+
+    },
+    "Back in with %@" : {
 
     },
     "Back in with a tap" : {
@@ -258,6 +273,9 @@
 
     },
     "Closed until %@." : {
+
+    },
+    "Code %lld" : {
 
     },
     "Couldn't read the tag. Try again." : {
@@ -329,19 +347,25 @@
     "For testing" : {
 
     },
-    "Forget all codes" : {
+    "Forget" : {
 
     },
-    "Forget all codes?" : {
+    "Forget %@" : {
 
     },
-    "Forget all tags" : {
+    "Forget %@?" : {
 
     },
-    "Forget all tags?" : {
+    "Forget it" : {
+
+    },
+    "Fridge" : {
 
     },
     "From %@" : {
+
+    },
+    "Front door" : {
 
     },
     "Generated letters" : {
@@ -357,6 +381,9 @@
 
     },
     "Goes far. Counts every step. Will tell you the number." : {
+
+    },
+    "Hold your phone to %@." : {
 
     },
     "Hold your phone to a blank tag to pair it." : {
@@ -407,6 +434,9 @@
     "I've kept it, pair it" : {
 
     },
+    "It won't end any trip after this." : {
+
+    },
     "Just tap" : {
 
     },
@@ -435,6 +465,12 @@
 
     },
     "Name" : {
+
+    },
+    "Name this code" : {
+
+    },
+    "Name this tag" : {
 
     },
     "Never mind, stay out" : {
@@ -588,6 +624,12 @@
     "Remove this goal" : {
 
     },
+    "Rename" : {
+
+    },
+    "Rename %@" : {
+
+    },
     "Rest days" : {
 
     },
@@ -598,6 +640,9 @@
 
     },
     "Save trip" : {
+
+    },
+    "Scan %@." : {
 
     },
     "Scan a QR code" : {
@@ -672,6 +717,9 @@
     "Stuck? Start with one of these and change it." : {
 
     },
+    "Tag %lld" : {
+
+    },
     "Tag paired." : {
 
     },
@@ -681,7 +729,13 @@
     "Tap an NFC tag" : {
 
     },
+    "That code doesn't end this trip." : {
+
+    },
     "That makes %@." : {
+
+    },
+    "That tag doesn't end this trip." : {
 
     },
     "That's not your paired code." : {
@@ -786,6 +840,12 @@
     "When do you want to go out?" : {
 
     },
+    "Which codes" : {
+
+    },
+    "Which tags" : {
+
+    },
     "While you were out, you got" : {
 
     },
@@ -837,6 +897,9 @@
     "You weren't around, so I did it. Bit crooked. That's ^[%lld day](inflect: true)." : {
 
     },
+    "You'll see it when you choose which ones end a trip." : {
+
+    },
     "You're already out. Get back in before starting another trip." : {
 
     },
@@ -858,13 +921,13 @@
     "^[%lld category](inflect: true)" : {
 
     },
-    "^[%lld code](inflect: true) paired. Print one and put it somewhere far." : {
+    "^[%lld code](inflect: true) paired. Print one and put it somewhere far. A trip that uses codes takes any of them, unless you choose some for it." : {
 
     },
     "^[%lld day](inflect: true)" : {
 
     },
-    "^[%lld tag](inflect: true) paired. Any paired tag ends a trip that uses one." : {
+    "^[%lld tag](inflect: true) paired. A trip that uses tags takes any of them, unless you choose some for it." : {
 
     },
     "^[%lld tag](inflect: true), ^[%lld QR code](inflect: true)" : {

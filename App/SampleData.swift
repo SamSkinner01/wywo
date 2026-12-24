@@ -38,6 +38,28 @@ extension SampleData {
         #endif
     }
 
+    /// `-sampleKeys` pairs two tags and two codes with names, and has the sample trips choose the first tag.
+    /// False in release builds.
+    static var pairsKeys: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "sampleKeys")
+        #else
+        false
+        #endif
+    }
+
+    /// Pretend tags and codes: random hashes that no real tag or code carries.
+    static func pairKeys(files: SharedFiles) -> PairedKey? {
+        let keys = UnlockKeys(files: files)
+        var first: PairedKey?
+        for (kind, name) in [(PairedKey.Kind.tag, "Desk"), (.tag, "Front door"), (.code, "Fridge"), (.code, "Car")] {
+            guard let key = try? keys.add(kind, hash: UnlockSecret.hash(UnlockSecret.makeToken())) else { continue }
+            try? keys.rename(key, to: name)
+            if first == nil { first = PairedKey(kind: kind, hash: key.hash, name: name) }
+        }
+        return first
+    }
+
     /// `-samplePage flip` turns the letter over by itself shortly after the return opens, to record it.
     /// Always false in release builds.
     static var turnsOverByItself: Bool {
@@ -77,6 +99,7 @@ enum SampleData {
         let today = DayKey(now, calendar: calendar)
         var seen: [String] = []
         var earnedDays: Set<DayKey> = []
+        let desk = pairsKeys ? pairKeys(files: files) : nil
 
         func trip(endingOn day: DayKey, hours: Double, endHour: Int = 11, early: Bool = false, stamped: Bool = true) {
             guard let start = day.start(in: calendar),
@@ -117,7 +140,8 @@ enum SampleData {
             let id = UUID()
             let end = now.addingTimeInterval(50 * 60)
             let rule = UserDefaults.standard.string(forKey: "sampleRule").flatMap(UnlockRule.init) ?? .nfcTag
-            let config = TripConfig(id: id, name: "Work hours", timing: .manual(start: now.addingTimeInterval(-600), end: end), selection: FamilyActivitySelection(), unlockRule: rule)
+            let config = TripConfig(id: id, name: "Work hours", timing: .manual(start: now.addingTimeInterval(-600), end: end), selection: FamilyActivitySelection(), unlockRule: rule,
+                                    unlockKeys: rule == .nfcTag ? desk.map { [$0.hash] } : nil)
             try? TripConfigStore(files: files).save([config])
             let occurrence = OccurrenceID.manual(tripID: id)
             try? RunStateStore(files: files).save(TripRunState(occurrenceID: occurrence, phase: .open, startedAt: now.addingTimeInterval(-600), plannedEnd: end), for: id)
@@ -128,7 +152,7 @@ enum SampleData {
             let regular = TripConfig(
                 id: UUID(), name: "Work hours",
                 timing: .regular(RegularSchedule(days: Set((2...6).compactMap(Weekday.init)), start: ClockTime(hour: 9, minute: 0)!, end: ClockTime(hour: 17, minute: 0)!)),
-                selection: selection, unlockRule: .qrCode)
+                selection: selection, unlockRule: desk == nil ? .qrCode : .nfcTag, unlockKeys: desk.map { [$0.hash] })
             try? TripConfigStore(files: files).save([regular])
         }
 

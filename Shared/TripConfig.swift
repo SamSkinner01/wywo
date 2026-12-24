@@ -17,15 +17,20 @@ struct TripConfig: Codable, Identifiable, Equatable {
     var timing: Timing
     var selection: FamilyActivitySelection
     var unlockRule: UnlockRule
+    /// The paired tags or codes that end this trip early, by their tokens' hashes. Nil: any paired one.
+    /// See `UnlockSecret.accepted`.
+    var unlockKeys: Set<String>?
     /// A regular trip that's switched off keeps its settings but isn't registered.
     var isOn = true
 
-    init(id: UUID, name: String, timing: Timing, selection: FamilyActivitySelection, unlockRule: UnlockRule, isOn: Bool = true) {
+    init(id: UUID, name: String, timing: Timing, selection: FamilyActivitySelection, unlockRule: UnlockRule,
+         unlockKeys: Set<String>? = nil, isOn: Bool = true) {
         self.id = id
         self.name = name
         self.timing = timing
         self.selection = selection
         self.unlockRule = unlockRule
+        self.unlockKeys = unlockKeys
         self.isOn = isOn
     }
 
@@ -38,6 +43,8 @@ struct TripConfig: Codable, Identifiable, Equatable {
         unlockRule = try c.decode(UnlockRule.self, forKey: .unlockRule)
         // Added after milestone 0.
         isOn = try c.decodeIfPresent(Bool.self, forKey: .isOn) ?? true
+        // Added after milestone 4.
+        unlockKeys = try c.decodeIfPresent(Set<String>.self, forKey: .unlockKeys)
     }
 
     /// Registered with the system: every trip started by hand, and regular trips that are on.

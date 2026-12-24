@@ -22,6 +22,8 @@ struct TripDraft: Equatable {
     var schedule: RegularSchedule
     var selection: FamilyActivitySelection
     var unlockRule: UnlockRule
+    /// The tags or codes chosen to end it, by hash. Empty: any paired one.
+    var unlockKeys: Set<String> = []
 
     /// Weekdays, 9:00 to 5:00, as in the setup design.
     static func standard(selection: FamilyActivitySelection = FamilyActivitySelection()) -> TripDraft {
@@ -34,17 +36,20 @@ struct TripDraft: Equatable {
         )
     }
 
-    init(id: UUID?, name: String, schedule: RegularSchedule, selection: FamilyActivitySelection, unlockRule: UnlockRule) {
+    init(id: UUID?, name: String, schedule: RegularSchedule, selection: FamilyActivitySelection, unlockRule: UnlockRule,
+         unlockKeys: Set<String> = []) {
         self.id = id
         self.name = name
         self.schedule = schedule
         self.selection = selection
         self.unlockRule = unlockRule
+        self.unlockKeys = unlockKeys
     }
 
     init?(trip: TripConfig) {
         guard let schedule = trip.regularSchedule else { return nil }
-        self.init(id: trip.id, name: trip.name, schedule: schedule, selection: trip.selection, unlockRule: trip.unlockRule)
+        self.init(id: trip.id, name: trip.name, schedule: schedule, selection: trip.selection, unlockRule: trip.unlockRule,
+                  unlockKeys: trip.unlockKeys ?? [])
     }
 }
 
@@ -87,8 +92,11 @@ final class AppModel {
     /// Newest first.
     private(set) var events: [TripEvent] = []
     private(set) var skippedEventFiles = 0
-    private(set) var pairedTagCount = 0
-    private(set) var pairedCodeCount = 0
+    /// In the order they were paired.
+    private(set) var pairedTags: [PairedKey] = []
+    private(set) var pairedCodes: [PairedKey] = []
+    var pairedTagCount: Int { pairedTags.count }
+    var pairedCodeCount: Int { pairedCodes.count }
     private(set) var notificationStatus: UNAuthorizationStatus = .notDetermined
     var message: Message?
     var endEarlyRequest: EndEarlyRequest?
@@ -192,8 +200,8 @@ final class AppModel {
         skippedEventFiles = read.skipped
         records = TripLog.records(from: read.events)
         let keys = UnlockKeys(files: files)
-        pairedTagCount = keys.tagHashes.count
-        pairedCodeCount = keys.codeHashes.count
+        pairedTags = keys.tags
+        pairedCodes = keys.codes
         let center = DeviceActivityCenter()
         registered = center.activities.compactMap { name in
             TripKey.parse(activityName: name.rawValue).map {
@@ -413,6 +421,7 @@ final class AppModel {
             changed.timing = .regular(draft.schedule)
             changed.selection = draft.selection
             changed.unlockRule = draft.unlockRule
+            changed.unlockKeys = chosenKeys(in: draft)
             let before = engine.configs.load()
             do {
                 try engine.configs.save(before.map { $0.id == id ? changed : $0 })
@@ -428,7 +437,8 @@ final class AppModel {
                 message = Message(text: String(localized: "You have as many regular trips as the phone allows."))
                 return false
             }
-            let trip = TripConfig(id: UUID(), name: name, timing: .regular(draft.schedule), selection: draft.selection, unlockRule: draft.unlockRule)
+            let trip = TripConfig(id: UUID(), name: name, timing: .regular(draft.schedule), selection: draft.selection,
+                                  unlockRule: draft.unlockRule, unlockKeys: chosenKeys(in: draft))
             guard addAndRegister(trip, engine: engine) else { return false }
         }
         refresh(catchUp: true)
@@ -531,13 +541,14 @@ final class AppModel {
 
     func endEarlyWithTag(_ tripID: UUID) async {
         guard let files else { return }
-        let hashes = UnlockKeys(files: files).tagHashes
-        guard !hashes.isEmpty else {
+        let paired = UnlockKeys(files: files).tagHashes
+        guard !paired.isEmpty else {
             message = Message(text: String(localized: "No tag is paired yet. Use an emergency exit, or pair a tag after this trip."))
             return
         }
+        let chosen = trip(tripID)?.unlockKeys
         do {
-            try await NFCTagSession.scan { UnlockSecret.matches($0, storedHashes: hashes) }
+            try await NFCTagSession.scan { UnlockSecret.verdict(for: $0, paired: paired, chosen: chosen) }
             endEarly(tripID, method: .nfcTag)
         } catch NFCTagSession.Failure.cancelled, NFCTagSession.Failure.wrongTag {
             // The scanning sheet already said what happened.
@@ -548,55 +559,93 @@ final class AppModel {
 
     var hasPairedCode: Bool { pairedCodeCount > 0 }
 
-    /// Checks a scanned QR code. Returns false if it isn't the paired one.
-    func endEarlyWithCode(_ tripID: UUID, payload: String) -> Bool {
-        guard let files, let token = UnlockSecret.token(fromQRPayload: payload),
-              UnlockSecret.matches(token, storedHashes: UnlockKeys(files: files).codeHashes) else { return false }
-        endEarly(tripID, method: .qrCode)
-        return true
+    /// Checks a scanned QR code, and ends the trip if it's one that ends it.
+    func endEarlyWithCode(_ tripID: UUID, payload: String) -> UnlockSecret.Verdict {
+        guard let files, let token = UnlockSecret.token(fromQRPayload: payload) else { return .notPaired }
+        let verdict = UnlockSecret.verdict(for: token, paired: UnlockKeys(files: files).codeHashes, chosen: trip(tripID)?.unlockKeys)
+        if verdict == .accepted { endEarly(tripID, method: .qrCode) }
+        return verdict
     }
 
     // MARK: Tags and codes
 
     var canUseNFC: Bool { NFCTagSession.isAvailable }
 
-    func pairTag() async {
-        guard let files else { return }
+    /// Writes a new token to a tag and pairs it. Returns it, so the user can name it.
+    func pairTag() async -> PairedKey? {
+        guard let files else { return nil }
         let token = UnlockSecret.makeToken()
+        var key: PairedKey?
         do {
             try await NFCTagSession.write(token: token)
-            try UnlockKeys(files: files).add(tagHash: UnlockSecret.hash(token))
+            key = try UnlockKeys(files: files).add(.tag, hash: UnlockSecret.hash(token))
         } catch NFCTagSession.Failure.cancelled {
-            return
+            return nil
         } catch let failure as NFCTagSession.Failure {
             Log.trips.error("Pairing failed: \(String(describing: failure), privacy: .public)")
         } catch {
             message = Message(text: Self.describe(error))
         }
         refresh()
+        return key
     }
 
     /// Pairs a QR code the user has kept (printed, saved or shared). Only the token's hash is stored.
-    func pairCode(token: Data) {
+    /// Returns it, so the user can name it.
+    func pairCode(token: Data) -> PairedKey? {
+        guard let files else { return nil }
+        var key: PairedKey?
+        do {
+            key = try UnlockKeys(files: files).add(.code, hash: UnlockSecret.hash(token))
+        } catch {
+            message = Message(text: Self.describe(error))
+        }
+        refresh()
+        return key
+    }
+
+    func rename(_ key: PairedKey, to name: String) {
         guard let files else { return }
         do {
-            try UnlockKeys(files: files).add(codeHash: UnlockSecret.hash(token))
+            try UnlockKeys(files: files).rename(key, to: name)
         } catch {
             message = Message(text: Self.describe(error))
         }
         refresh()
     }
 
-    func forgetAllTags() {
+    /// Trips that chose this key go on with the others they chose, or with any if it was their only one.
+    func forget(_ key: PairedKey) {
         guard let files else { return }
-        try? UnlockKeys(files: files).removeTags()
+        try? UnlockKeys(files: files).forget(key)
         refresh()
     }
 
-    func forgetAllCodes() {
-        guard let files else { return }
-        try? UnlockKeys(files: files).removeCodes()
-        refresh()
+    /// The tags for a tag trip, the codes for a code trip, and none for the other rules.
+    func pairedKeys(for rule: UnlockRule) -> [PairedKey] {
+        switch rule {
+        case .nfcTag: pairedTags
+        case .qrCode: pairedCodes
+        case .justTap, .waitFiveMinutes: []
+        }
+    }
+
+    /// The keys a trip chose that are still paired, in pairing order. Empty if it takes any
+    /// (see `UnlockSecret.accepted`): a key paired later ends it only then.
+    func chosenKeys(for trip: TripConfig) -> [PairedKey] {
+        guard let chosen = trip.unlockKeys else { return [] }
+        return pairedKeys(for: trip.unlockRule).filter { chosen.contains($0.hash) }
+    }
+
+    /// Regular trips that chose only this key, so forgetting it means they take any again.
+    func tripsChoosingOnly(_ key: PairedKey) -> [TripConfig] {
+        regularTrips.filter { chosenKeys(for: $0).map(\.hash) == [key.hash] }
+    }
+
+    /// What a draft saves: its chosen keys that are paired for its rule, or nil for any.
+    private func chosenKeys(in draft: TripDraft) -> Set<String>? {
+        let chosen = draft.unlockKeys.intersection(pairedKeys(for: draft.unlockRule).map(\.hash))
+        return chosen.isEmpty ? nil : chosen
     }
 
     // MARK: Notifications

@@ -18,14 +18,14 @@ final class NFCTagSession: NSObject, NFCTagReaderSessionDelegate, @unchecked Sen
     }
 
     private enum Mode {
-        case check(@Sendable (Data) -> Bool)
+        case check(@Sendable (Data) -> UnlockSecret.Verdict)
         case write(Data)
     }
 
     static var isAvailable: Bool { NFCTagReaderSession.readingAvailable }
 
     /// Scans one tag and passes its token to `check`. Succeeds only if `check` accepts it.
-    static func scan(check: @escaping @Sendable (Data) -> Bool) async throws {
+    static func scan(check: @escaping @Sendable (Data) -> UnlockSecret.Verdict) async throws {
         try await NFCTagSession(mode: .check(check), prompt: String(localized: "Hold your phone to your tag.")).run()
     }
 
@@ -126,9 +126,12 @@ final class NFCTagSession: NSObject, NFCTagReaderSessionDelegate, @unchecked Sen
             switch self.mode {
             case .check(let check):
                 found.tag.readNDEF { message, _ in
-                    if let token = message.flatMap(Self.token(in:)), check(token) {
+                    switch message.flatMap(Self.token(in:)).map(check) ?? .notPaired {
+                    case .accepted:
                         self.succeed(found.session, message: String(localized: "Welcome back."))
-                    } else {
+                    case .notForThisTrip:
+                        self.fail(found.session, .wrongTag, message: String(localized: "That tag doesn't end this trip."))
+                    case .notPaired:
                         self.fail(found.session, .wrongTag, message: String(localized: "That's not your paired tag."))
                     }
                 }
@@ -185,7 +188,16 @@ final class NFCTagSession: NSObject, NFCTagReaderSessionDelegate, @unchecked Sen
     }
 }
 
-/// Hashes of paired tags' and QR codes' tokens. The tokens themselves are never stored.
+/// A paired tag or QR code: its token's hash and the name the user gave it.
+struct PairedKey: Identifiable, Hashable {
+    enum Kind { case tag, code }
+    let kind: Kind
+    let hash: String
+    let name: String
+    var id: String { hash }
+}
+
+/// Hashes of paired tags' and QR codes' tokens, with their names. The tokens themselves are never stored.
 struct UnlockKeys {
     let files: SharedFiles
 
@@ -193,36 +205,64 @@ struct UnlockKeys {
         var tagHashes: [String]
         /// Added after milestone 0.
         var codeHashes: [String]?
+        /// Hash to name. Added after milestone 4: keys paired before then have none.
+        var names: [String: String]?
     }
 
     private var stored: Stored {
         files.read(Stored.self, from: files.unlockFile) ?? Stored(tagHashes: [], codeHashes: [])
     }
 
-    var tagHashes: Set<String> { Self.valid(stored.tagHashes) }
-    var codeHashes: Set<String> { Self.valid(stored.codeHashes ?? []) }
+    var tagHashes: Set<String> { Set(tags.map(\.hash)) }
+    var codeHashes: Set<String> { Set(codes.map(\.hash)) }
+    var tags: [PairedKey] { Self.keys(.tag, in: stored) }
+    var codes: [PairedKey] { Self.keys(.code, in: stored) }
 
-    func add(tagHash: String) throws {
-        try save(tags: tagHashes.union([tagHash]), codes: codeHashes)
+    func hashes(_ kind: PairedKey.Kind) -> Set<String> { kind == .tag ? tagHashes : codeHashes }
+
+    /// Adds a key under the first free default name ("Tag 2") and returns it, to be renamed.
+    @discardableResult
+    func add(_ kind: PairedKey.Kind, hash: String) throws -> PairedKey {
+        var tags = self.tags, codes = self.codes
+        let taken = Set((tags + codes).map(\.name))
+        let name = (1...).lazy.map { Self.defaultName(kind, number: $0) }.first { !taken.contains($0) }!
+        let key = PairedKey(kind: kind, hash: hash, name: name)
+        if kind == .tag { tags.append(key) } else { codes.append(key) }
+        try save(tags: tags, codes: codes)
+        return key
     }
 
-    func add(codeHash: String) throws {
-        try save(tags: tagHashes, codes: codeHashes.union([codeHash]))
+    func rename(_ key: PairedKey, to name: String) throws {
+        let trimmed = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.nameLimit))
+        guard !trimmed.isEmpty else { return }
+        let renamed = { (k: PairedKey) in k.hash == key.hash ? PairedKey(kind: k.kind, hash: k.hash, name: trimmed) : k }
+        try save(tags: tags.map(renamed), codes: codes.map(renamed))
     }
 
-    func removeTags() throws {
-        try save(tags: [], codes: codeHashes)
+    func forget(_ key: PairedKey) throws {
+        try save(tags: tags.filter { $0.hash != key.hash }, codes: codes.filter { $0.hash != key.hash })
     }
 
-    func removeCodes() throws {
-        try save(tags: tagHashes, codes: [])
+    static let nameLimit = 30
+
+    /// Writes every name, defaults included, so a key's default name never changes once it's shown.
+    private func save(tags: [PairedKey], codes: [PairedKey]) throws {
+        let names = Dictionary((tags + codes).map { ($0.hash, $0.name) }, uniquingKeysWith: { first, _ in first })
+        try files.write(Stored(tagHashes: tags.map(\.hash), codeHashes: codes.map(\.hash), names: names), to: files.unlockFile)
     }
 
-    private func save(tags: Set<String>, codes: Set<String>) throws {
-        try files.write(Stored(tagHashes: tags.sorted(), codeHashes: codes.sorted()), to: files.unlockFile)
+    /// In the order they were paired. Keys paired before names existed are named by position.
+    private static func keys(_ kind: PairedKey.Kind, in stored: Stored) -> [PairedKey] {
+        let hashes = (kind == .tag ? stored.tagHashes : stored.codeHashes ?? [])
+            .filter { $0.count == 64 && $0.allSatisfy(\.isHexDigit) }
+        var seen: Set<String> = []
+        return hashes.filter { seen.insert($0).inserted }.enumerated().map { index, hash in
+            let name = stored.names?[hash].map { String($0.prefix(nameLimit)) }.flatMap { $0.isEmpty ? nil : $0 }
+            return PairedKey(kind: kind, hash: hash, name: name ?? defaultName(kind, number: index + 1))
+        }
     }
 
-    private static func valid(_ hashes: [String]) -> Set<String> {
-        Set(hashes.filter { $0.count == 64 && $0.allSatisfy(\.isHexDigit) })
+    private static func defaultName(_ kind: PairedKey.Kind, number: Int) -> String {
+        kind == .tag ? String(localized: "Tag \(number)") : String(localized: "Code \(number)")
     }
 }

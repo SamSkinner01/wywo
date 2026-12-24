@@ -151,13 +151,18 @@ struct GetBackInScreen: View {
         let ends = trip?.isManual == false
             ? String(localized: "\(name) ends at \(end).")
             : String(localized: "This trip ends at \(end).")
+        let chosen = trip.map(model.chosenKeys(for:)) ?? []
         let how: String = switch rule {
-        case .nfcTag: model.pairedTagCount > 0
-            ? String(localized: "Hold your phone to your tag.")
-            : String(localized: "No tag is paired yet, so only an emergency exit can end it.")
-        case .qrCode: model.pairedCodeCount > 0
-            ? String(localized: "Scan the QR code you put away.")
-            : String(localized: "No QR code is paired yet, so only an emergency exit can end it.")
+        case .nfcTag: model.pairedTagCount == 0
+            ? String(localized: "No tag is paired yet, so only an emergency exit can end it.")
+            : chosen.isEmpty
+                ? String(localized: "Hold your phone to your tag.")
+                : String(localized: "Hold your phone to \(UnlockRuleText.names(chosen)).")
+        case .qrCode: model.pairedCodeCount == 0
+            ? String(localized: "No QR code is paired yet, so only an emergency exit can end it.")
+            : chosen.isEmpty
+                ? String(localized: "Scan the QR code you put away.")
+                : String(localized: "Scan \(UnlockRuleText.names(chosen)).")
         case .justTap: String(localized: "One tap and you're back.")
         case .waitFiveMinutes: String(localized: "Wait 5 minutes here first. Usually the urge passes. Leaving the app starts the wait again.")
         }
@@ -198,23 +203,26 @@ private struct ScanCodeSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let tripID: UUID
-    @State private var wrong = false
+    @State private var refused: UnlockSecret.Verdict?
 
     var body: some View {
         VStack(spacing: 16) {
             Heading("Scan your code", size: 44)
             if DataScannerViewController.isSupported, DataScannerViewController.isAvailable {
                 CodeScanner { payload in
-                    if model.endEarlyWithCode(tripID, payload: payload) {
-                        dismiss()
-                    } else {
-                        wrong = true
-                    }
+                    let verdict = model.endEarlyWithCode(tripID, payload: payload)
+                    if verdict == .accepted { dismiss() } else { refused = verdict }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: Metrics.corner))
                 .accessibilityLabel(Text("Camera"))
-                Text(wrong ? "That's not your paired code." : "Point the camera at the code you put away.")
-                    .font(.text(17))
+                Group {
+                    switch refused {
+                    case .notForThisTrip: Text("That code doesn't end this trip.")
+                    case .notPaired: Text("That's not your paired code.")
+                    case .accepted, nil: Text("Point the camera at the code you put away.")
+                    }
+                }
+                .font(.text(17))
             } else {
                 Text("The camera isn't available. Check that the app may use it in Settings.")
                     .font(.text(17))

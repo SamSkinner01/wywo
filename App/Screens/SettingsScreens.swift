@@ -160,8 +160,11 @@ struct SettingsWhoScreen: View {
 struct TagsScreen: View {
     @Environment(AppModel.self) private var model
     @State private var newCode: NewCode?
-    @State private var confirmForgetTags = false
-    @State private var confirmForgetCodes = false
+    /// A code paired in the sheet, to name once the sheet has closed.
+    @State private var justPaired: PairedKey?
+    @State private var naming: PairedKey?
+    @State private var name = ""
+    @State private var forgetting: PairedKey?
 
     struct NewCode: Identifiable {
         let id = UUID()
@@ -179,47 +182,93 @@ struct TagsScreen: View {
                 .font(.text(17))
             VStack(alignment: .leading, spacing: 10) {
                 FieldLabel("NFC tags")
-                Text("^[\(model.pairedTagCount) tag](inflect: true) paired. Any paired tag ends a trip that uses one.")
+                Text("^[\(model.pairedTagCount) tag](inflect: true) paired. A trip that uses tags takes any of them, unless you choose some for it.")
                     .font(.text(16))
-                Button("Pair a tag") { Task { await model.pairTag() } }
-                    .buttonStyle(OptionButtonStyle(isOn: false))
-                    .disabled(!model.canUseNFC || running(.nfcTag))
+                ForEach(model.pairedTags) { key in
+                    row(key, locked: running(.nfcTag))
+                }
+                Button("Pair a tag") {
+                    Task { if let key = await model.pairTag() { name(key) } }
+                }
+                .buttonStyle(OptionButtonStyle(isOn: false))
+                .disabled(!model.canUseNFC || running(.nfcTag))
                 if !model.canUseNFC {
                     Text("This phone can't read NFC tags.").font(.text(15))
-                }
-                if model.pairedTagCount > 0 {
-                    Button("Forget all tags") { confirmForgetTags = true }
-                        .buttonStyle(LinkButtonStyle(color: .stampRed))
-                        .disabled(running(.nfcTag))
                 }
             }
             VStack(alignment: .leading, spacing: 10) {
                 FieldLabel("QR codes")
-                Text("^[\(model.pairedCodeCount) code](inflect: true) paired. Print one and put it somewhere far.")
+                Text("^[\(model.pairedCodeCount) code](inflect: true) paired. Print one and put it somewhere far. A trip that uses codes takes any of them, unless you choose some for it.")
                     .font(.text(16))
+                ForEach(model.pairedCodes) { key in
+                    row(key, locked: running(.qrCode))
+                }
                 Button("Make a QR code") { newCode = NewCode(token: UnlockSecret.makeToken()) }
                     .buttonStyle(OptionButtonStyle(isOn: false))
                     .disabled(running(.qrCode))
-                if model.pairedCodeCount > 0 {
-                    Button("Forget all codes") { confirmForgetCodes = true }
-                        .buttonStyle(LinkButtonStyle(color: .stampRed))
-                        .disabled(running(.qrCode))
-                }
             }
             if running(.nfcTag) || running(.qrCode) {
-                Text("A trip that uses these is running. You can change them after it ends.")
+                Text("A trip that uses these is running. You can pair or forget them after it ends.")
                     .font(.textStrong(16))
             }
         }
-        .confirmationDialog(Text("Forget all tags?"), isPresented: $confirmForgetTags, titleVisibility: .visible) {
-            Button("Forget all tags", role: .destructive) { model.forgetAllTags() }
+        .alert(naming?.kind == .code ? Text("Name this code") : Text("Name this tag"),
+               isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } }),
+               presenting: naming) { key in
+            TextField(text: $name) {
+                if key.kind == .code { Text("Fridge") } else { Text("Front door") }
+            }
+            Button("Save") { model.rename(key, to: name) }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("You'll see it when you choose which ones end a trip.")
         }
-        .confirmationDialog(Text("Forget all codes?"), isPresented: $confirmForgetCodes, titleVisibility: .visible) {
-            Button("Forget all codes", role: .destructive) { model.forgetAllCodes() }
+        .confirmationDialog(Text("Forget \(forgetting?.name ?? "")?"),
+                            isPresented: Binding(get: { forgetting != nil }, set: { if !$0 { forgetting = nil } }),
+                            titleVisibility: .visible, presenting: forgetting) { key in
+            Button("Forget it", role: .destructive) { model.forget(key) }
+        } message: { key in
+            Text(verbatim: forgetNote(key))
         }
-        .sheet(item: $newCode) { code in
-            NewCodeSheet(token: code.token)
+        .sheet(item: $newCode, onDismiss: {
+            if let key = justPaired { name(key) }
+            justPaired = nil
+        }) { code in
+            NewCodeSheet(token: code.token) { justPaired = $0 }
         }
+    }
+
+    private func name(_ key: PairedKey) {
+        name = key.name
+        naming = key
+    }
+
+    private func row(_ key: PairedKey, locked: Bool) -> some View {
+        HStack(spacing: 16) {
+            Text(verbatim: key.name)
+                .font(.textStrong(17))
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button { name(key) } label: { Text("Rename") }
+                .buttonStyle(LinkButtonStyle())
+                .fixedSize()
+                .accessibilityLabel(Text("Rename \(key.name)"))
+            Button { forgetting = key } label: { Text("Forget") }
+                .buttonStyle(LinkButtonStyle(color: .stampRed))
+                .fixedSize()
+                .disabled(locked)
+                .opacity(locked ? 0.35 : 1)
+                .accessibilityLabel(Text("Forget \(key.name)"))
+        }
+    }
+
+    /// Says what forgetting does to trips that chose only this one.
+    private func forgetNote(_ key: PairedKey) -> String {
+        let trips = model.tripsChoosingOnly(key).map(\.name)
+        guard !trips.isEmpty else { return String(localized: "It won't end any trip after this.") }
+        let list = trips.formatted(.list(type: .and))
+        return key.kind == .tag
+            ? String(localized: "\(list) will take any paired tag after this.")
+            : String(localized: "\(list) will take any paired code after this.")
     }
 }
 
@@ -228,6 +277,8 @@ private struct NewCodeSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let token: Data
+    /// Called with the new code once it's paired, so it can be named.
+    let paired: (PairedKey) -> Void
 
     var body: some View {
         let image = QRCodeImage.make(UnlockSecret.qrPayload(token))
@@ -257,7 +308,7 @@ private struct NewCodeSheet: View {
             }
         } actions: {
             Button("I've kept it, pair it") {
-                model.pairCode(token: token)
+                if let key = model.pairCode(token: token) { paired(key) }
                 dismiss()
             }
             .buttonStyle(PrimaryButtonStyle())

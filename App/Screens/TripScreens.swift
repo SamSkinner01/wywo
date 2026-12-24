@@ -50,7 +50,7 @@ private struct TripCard: View {
                     Text(verbatim: ScheduleText.summary(schedule))
                 }
                 Text(verbatim: SelectionText.closed(trip.selection))
-                Text(verbatim: UnlockRuleText.backIn(trip.unlockRule))
+                Text(verbatim: UnlockRuleText.backIn(trip.unlockRule, chosen: model.chosenKeys(for: trip)))
                 if model.isRunning(trip.id) {
                     Text("Out now").font(.textStrong(16))
                 }
@@ -120,6 +120,19 @@ struct TripEditor: View {
                 FieldLabel("To get back in early")
                 UnlockRulePicker(rule: $draft.unlockRule)
             }
+            .onChange(of: draft.unlockRule) { draft.unlockKeys = [] }
+            // Only worth asking with two or more. With one, a trip takes it, and any paired later.
+            let keys = model.pairedKeys(for: draft.unlockRule)
+            if keys.count > 1 {
+                VStack(alignment: .leading, spacing: 8) {
+                    if draft.unlockRule == .nfcTag {
+                        FieldLabel("Which tags")
+                    } else {
+                        FieldLabel("Which codes")
+                    }
+                    UnlockKeyPicker(keys: keys, chosen: $draft.unlockKeys)
+                }
+            }
             if isRunning {
                 Text("This trip is running. You can change it after it ends.")
                     .font(.textStrong(16))
@@ -186,6 +199,40 @@ private struct TimeField: View {
             .fieldBox()
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Which paired tags or codes end a trip: any of them, the default, or the ones chosen.
+struct UnlockKeyPicker: View {
+    let keys: [PairedKey]
+    /// Hashes. Empty: any.
+    @Binding var chosen: Set<String>
+
+    var body: some View {
+        // Ignores chosen keys that were forgotten since, as ending the trip does.
+        let live = chosen.intersection(keys.map(\.hash))
+        VStack(spacing: 6) {
+            option(isOn: live.isEmpty) {
+                if keys.first?.kind == .code { Text("Any paired code") } else { Text("Any paired tag") }
+            } action: {
+                chosen = []
+            }
+            ForEach(keys) { key in
+                option(isOn: live.contains(key.hash)) {
+                    Text(verbatim: key.name)
+                } action: {
+                    chosen = live.symmetricDifference([key.hash])
+                }
+            }
+        }
+    }
+
+    private func option(isOn: Bool, @ViewBuilder label: () -> some View, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            label().frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(OptionButtonStyle(isOn: isOn))
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
