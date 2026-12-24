@@ -20,9 +20,9 @@ struct PassportCalendarTests {
         #expect(november.map(\.day) == Array(22...30))
     }
 
-    @Test func thisMonthEndsToday() {
+    @Test func thisMonthShowsTheDaysStillToCome() {
         let december = PassportCalendar.days(in: DayKey(year: 2026, month: 12, day: 1), firstTrip: firstTrip, today: today)
-        #expect(december.map(\.day) == Array(1...23))
+        #expect(december.map(\.day) == Array(1...31))
     }
 
     @Test func aMonthInBetweenIsWhole() {
@@ -31,8 +31,8 @@ struct PassportCalendarTests {
         #expect(PassportCalendar.days(in: DayKey(year: 2027, month: 2, day: 1), firstTrip: firstTrip, today: later).count == 28)
     }
 
-    @Test func aFirstTripTodayShowsOneDay() {
-        #expect(PassportCalendar.days(in: today.monthStart, firstTrip: today, today: today) == [today])
+    @Test func aFirstTripTodayStartsTheMonthToday() {
+        #expect(PassportCalendar.days(in: today.monthStart, firstTrip: today, today: today).map(\.day) == Array(23...31))
     }
 
     @Test func monthsOutsideShowNothing() {

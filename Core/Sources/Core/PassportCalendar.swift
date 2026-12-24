@@ -1,5 +1,5 @@
-/// Which months and days the passport shows. Nothing before the first trip and nothing after today, so a month
-/// grows a day at a time and the first one starts on the day of the first trip.
+/// Which months and days the passport shows. Nothing before the first trip, so the first month starts on its day.
+/// This month shows all its days, the ones still to come as well.
 public enum PassportCalendar {
     /// The first day of every month from the first trip's through today's, oldest first.
     public static func months(firstTrip: DayKey, today: DayKey) -> [DayKey] {
@@ -12,11 +12,13 @@ public enum PassportCalendar {
         return months
     }
 
-    /// The days of `month` from the first trip's day through today, in order. Empty for a month outside them.
+    /// The days of `month` from the first trip's day to the month's end, in order. Empty for a month before the
+    /// first trip's or after today's.
     public static func days(in month: DayKey, firstTrip: DayKey, today: DayKey) -> [DayKey] {
+        guard month.monthStart <= today.monthStart else { return [] }
         var days: [DayKey] = []
         var day = max(month.monthStart, min(firstTrip, today))
-        while day.month == month.month, day.year == month.year, day <= today {
+        while day.month == month.month, day.year == month.year {
             days.append(day)
             day = day.adding(days: 1)
         }

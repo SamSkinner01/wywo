@@ -234,7 +234,7 @@ private struct MonthPager: View {
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .safeAreaPadding(.horizontal, Metrics.sidePadding)
-        // As tall as the month shown, which grows a day at a time: no scrolling until the month gets that far.
+        // As tall as the month shown: the first month starts on the first trip's day, so it can be shorter.
         .frame(height: model.monthHeight(selection))
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: selection)
         // Out to the screen's edges, past the page's side margins.
@@ -261,7 +261,8 @@ private struct MonthPager: View {
 }
 
 /// Every day of a month: its stamp, a rest day, or a dashed ring.
-/// A month's days from the first trip through today, three to a row, each with its date above its stamp.
+/// A month's days from the first trip on, three to a row, each with its date above its stamp. Days still to come
+/// are empty rings.
 private struct MonthGrid: View {
     @Environment(AppModel.self) private var model
     let month: DayKey
@@ -300,7 +301,7 @@ private struct MonthGrid: View {
 }
 
 extension AppModel {
-    /// The days a month of the passport shows: from the first trip's day through today. See `PassportCalendar`.
+    /// The days a month of the passport shows: from the first trip's day to the month's end. See `PassportCalendar`.
     func passportDays(in month: DayKey) -> [DayKey] {
         PassportCalendar.days(in: month, firstTrip: journey.firstTripDay, today: journey.today)
     }
@@ -366,6 +367,7 @@ struct StampCell: View {
         }
         if journey.earnedDays.contains(day) { return Text("\(date), earned, not stamped") }
         if isRest { return Text("\(date), rest day") }
+        if day > journey.today { return Text(verbatim: date) }
         return Text("\(date), not stamped")
     }
 }
