@@ -49,10 +49,13 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         case (nil, nil):
             subtitle = String(localized: "Closed for now.")
         }
+        // Apple gives a system default to anything left nil, which can be a dark blur and a gray icon.
+        // An extra-light blur over opaque paper, and an ink envelope drawn in its own color, keep the
+        // screen looking like the app's, in light and dark mode.
         return ShieldConfiguration(
-            backgroundBlurStyle: nil,
+            backgroundBlurStyle: .extraLight,
             backgroundColor: Palette.paper,
-            icon: UIImage(systemName: "envelope"),
+            icon: Palette.envelope,
             title: .init(text: String(localized: "You're out."), color: Palette.ink),
             subtitle: .init(text: subtitle, color: Palette.ink),
             primaryButtonLabel: .init(text: String(localized: "Stay out"), color: .white),
@@ -65,4 +68,6 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 private enum Palette {
     static let ink = UIColor(red: 0x1B / 255, green: 0x2C / 255, blue: 0x8F / 255, alpha: 1)
     static let paper = UIColor(red: 0xED / 255, green: 0xF0 / 255, blue: 0xF4 / 255, alpha: 1)
+    static let envelope = UIImage(systemName: "envelope", withConfiguration: UIImage.SymbolConfiguration(pointSize: 56, weight: .medium))?
+        .withTintColor(ink, renderingMode: .alwaysOriginal)
 }
