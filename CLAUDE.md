@@ -25,6 +25,7 @@ The product handoff (spec, build plan, designs, places) lives in `handoff/`, unp
 - Build everything: `xcodebuild -project WYWO.xcodeproj -scheme WYWO -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build`
 - After adding or changing user-facing text: build, then `scripts/sync-strings.sh build/dd`, and commit the catalogs.
 - Before pushing: `scripts/ci.sh` (what the Forgejo workflow runs on the `mac-studio-host` runner).
-- User guide and developer docs: `docs/site/`. After changing Core's public API, run `scripts/build-docs.sh` and commit `docs/site/dev/api.js`.
+- Developer docs are Swift-DocC: guides in `docs/dev/Guides.docc`, API reference from `///` comments, grouped by `Core/Sources/Core/Core.docc` and `App/WYWO.docc`. `scripts/build-docs.sh --serve` builds and serves them; warnings are errors. Put a new type in a topic on its module's landing page. Nothing generated is committed.
+- User guide: `docs/site/user/`.
 - To put the app on the connected iPhone: `scripts/run-on-phone.sh`. It needs a paid Apple Developer Program team in Xcode: a free Personal Team can't sign Family Controls or NFC.
 - To run in the simulator with the App Group working, build with `CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual` instead of `CODE_SIGNING_ALLOWED=NO`. Blocking, the monitor and NFC still only work on a real iPhone.

@@ -1,0 +1,96 @@
+# ``AppModel``
+
+## Topics
+
+### Loading and refreshing
+
+- ``init()``
+- ``becameActive()``
+- ``refresh(catchUp:)``
+- ``hasSharedFiles``
+- ``message``
+
+### Trips and the log
+
+- ``trips``
+- ``regularTrips``
+- ``trip(_:)``
+- ``records``
+- ``openRecords``
+- ``openRecord(for:)``
+- ``events``
+- ``skippedEventFiles``
+- ``journey``
+- ``timeBack``
+- ``passportWeeks(in:)``
+
+### What the screen shows
+
+- ``cover``
+- ``coverClosed(_:)``
+- ``currentOut``
+- ``isRunning(_:)``
+- ``isManualTripRunning``
+- ``endEarlyRequest``
+- ``goOutRequested``
+
+### Setup and permissions
+
+- ``finishSetup(goals:mode:selection:draft:)``
+- ``StartMode``
+- ``ScreenTimeAccess``
+- ``access``
+- ``hasScreenTimeAccess``
+- ``ensureScreenTimeAccess()``
+- ``requestNotifications()``
+- ``notificationStatus``
+
+### Going out
+
+- ``startManualTrip(until:)``
+- ``manualSelection``
+- ``manualUnlockRule``
+- ``isEmpty(_:)``
+- ``isOverLimit(_:)``
+- ``overLimitText``
+
+### Regular trips
+
+- ``saveRegularTrip(_:)``
+- ``setTrip(_:on:)``
+- ``deleteRegularTrip(_:)``
+- ``describe(_:)-(RegularSchedule.Problem)``
+- ``describe(_:)-(Error)``
+
+### Getting back in early
+
+- ``openEndEarly(tripID:)``
+- ``endEarly(_:method:)``
+- ``endEarlyWithTag(_:)``
+- ``endEarlyWithCode(_:payload:)``
+- ``emergencyExitsLeft(now:)``
+- ``waitLength``
+- ``waitEnd(for:)``
+- ``startWait(for:)``
+- ``cancelWait(for:)``
+- ``shieldButtonOpensApp``
+
+### Tags and codes
+
+- ``canUseNFC``
+- ``pairTag()``
+- ``pairCode(token:)``
+- ``rename(_:to:)``
+- ``forget(_:)``
+- ``pairedTags``
+- ``pairedCodes``
+- ``pairedTagCount``
+- ``pairedCodeCount``
+- ``hasPairedCode``
+- ``pairedKeys(for:)``
+- ``chosenKeys(for:)``
+- ``tripsChoosingOnly(_:)``
+
+### For testing
+
+- ``registered``

@@ -1,0 +1,47 @@
+# The app layer
+
+One model object, one journey object, and screens that read them. The full-screen moments (Out, Get back in, the return, the traveler's stamp) are covers that the model chooses.
+
+## AppModel
+
+``/WYWO/AppModel`` is a `@MainActor @Observable` class, created once by ``/WYWO/AppDelegate`` and put in the SwiftUI environment. It holds:
+
+- trips, records and events, read from the shared folder;
+- paired tags and codes;
+- Screen Time access and notification status;
+- `message`, an error or notice that ``/WYWO/RootView`` shows as an alert.
+
+Every action lives here, not in views: ``/WYWO/AppModel/startManualTrip(until:)``, ``/WYWO/AppModel/saveRegularTrip(_:)``, ``/WYWO/AppModel/setTrip(_:on:)``, ``/WYWO/AppModel/deleteRegularTrip(_:)``, ``/WYWO/AppModel/endEarly(_:method:)``, ``/WYWO/AppModel/pairTag()``, ``/WYWO/AppModel/pairCode(token:)``, ``/WYWO/AppModel/forget(_:)``, ``/WYWO/AppModel/finishSetup(goals:mode:selection:draft:)``. An action that can fail returns `false` and sets `message`.
+
+``/WYWO/AppModel/refresh(catchUp:)`` re-reads everything. It runs when the app becomes active (with catch-up), on the extensions' Darwin ping, and after each action.
+
+## Journey
+
+``/WYWO/Journey`` is also `@MainActor @Observable`. It owns the ``/WYWO/Profile``, stamps, visits, earned days and streak, and decides what to show after a trip (``/WYWO/Journey/pendingReturn``) and whether a traveler's 12:01 stamp is waiting (``/WYWO/Journey/pendingTravelerStamp``). ``/WYWO/Journey/update(records:now:)`` runs on every refresh. ``/WYWO/Journey/startDay`` is where the passport begins: the day setup finished, or an earlier trip's day.
+
+## Screens and covers
+
+``/WYWO/RootView`` shows setup until `profile.setupDone`, then the passport with one full-screen cover chosen by ``/WYWO/AppModel/cover``, in this order:
+
+| Cover | When |
+|---|---|
+| `.getBackIn` | The user asked to get back in early from a running trip. |
+| `.returnTrip` | A trip ended and its return screen hasn't been seen. |
+| `.travelerStamp` | A traveler stamped a day at 12:01 that the user hasn't seen. |
+| `.out` | A trip is running. The passport waits until it ends. |
+
+Covers close only through the model, never by swiping. Screens live in `App/Screens/`, one file per area.
+
+## Design system
+
+`App/Design/` holds the look:
+
+- ``/WYWO/Metrics`` and the color and font extensions in `Theme.swift`: ink `#1B2C8F`, sun `#F7C52B`, stamp red `#D9341F`, paper `#EDF0F4`. Big Shoulders Display for headings, Instrument Sans for text, Shantell Sans for letters, all bundled with their licenses.
+- Shared views in `Components.swift`: ``/WYWO/Poster`` (a page with pinned buttons), ``/WYWO/Heading``, ``/WYWO/FieldLabel``, ``/WYWO/PrimaryButtonStyle``, ``/WYWO/OptionButtonStyle``, ``/WYWO/LinkButtonStyle``.
+- ``/WYWO/Drawings``: the travelers and scenes as vector drawings copied from the designs' SVG.
+
+Corners are 6 points, lines 2 to 3 points, no gradients or shadows.
+
+## Accessibility
+
+Every screen supports VoiceOver, Dynamic Type and Reduce Motion. Press-and-hold has a VoiceOver action that does the same thing (``/WYWO/HoldToStampButton``). Time fields can be adjusted by swiping up or down (``/WYWO/TimeField``).

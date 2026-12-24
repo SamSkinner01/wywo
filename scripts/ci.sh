@@ -1,6 +1,7 @@
 #!/bin/zsh
-# What CI runs, and what to run before pushing: Core's tests on the Mac and on an iOS simulator, then a build of
-# the app and its three extensions without signing. Uses the newest iPhone simulator this Mac has.
+# What CI runs, and what to run before pushing: Core's tests on the Mac and on an iOS simulator, a build of the
+# app and its three extensions without signing, and the documentation site, where a broken link is an error.
+# Uses the newest iPhone simulator this Mac has.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -24,5 +25,8 @@ echo "== Core tests on an iOS simulator ($simulator)"
 echo "== App and extensions"
 xcodebuild -project WYWO.xcodeproj -scheme WYWO -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath build/ci CODE_SIGNING_ALLOWED=NO -quiet build
+
+echo "== Documentation"
+scripts/build-docs.sh
 
 echo "All passed."
