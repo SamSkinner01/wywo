@@ -16,11 +16,11 @@ A `DeviceActivityMonitor` subclass, `MonitorExtension`. On `intervalDidStart` an
 
 ### ShieldConfig extension
 
-A `ShieldConfigurationDataSource`, `ShieldConfigurationExtension`. Returns the blocked screen: an envelope icon, “You're out.”, which app is closed until when (the latest planned end among running trips that block it), and two buttons. Apple allows only an icon, colors, short text and two buttons here.
+A `ShieldConfigurationDataSource`, `ShieldConfigurationExtension`. Returns the blocked screen: an envelope icon, “You're out.”, which app is closed until when (the latest planned end among running trips that block it), and two buttons, “Stay out” and “Back in”. Apple allows only an icon, colors, short text and two buttons here.
 
 ### ShieldAction extension
 
-A `ShieldActionDelegate`, `ShieldActionExtension`. “Stay out” closes the shield. “Get back in early” writes ``/WYWO/ReturnRequest`` to the shared folder, then opens the app directly on iOS 26.5 and later, or posts a local notification that opens it. See [Getting back in early](<doc:getting-back-in>).
+A `ShieldActionDelegate`, `ShieldActionExtension`. “Stay out” closes the shield. “Back in” writes ``/WYWO/ReturnRequest`` to the shared folder, then opens the app directly on iOS 26.5 and later, or posts a local notification that opens it. See [Getting back in early](<doc:getting-back-in>).
 
 ## How they talk
 

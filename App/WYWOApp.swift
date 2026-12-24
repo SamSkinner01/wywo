@@ -32,7 +32,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
-    /// Opens "Want Penny back early?" when the notification from the blocked screen's "Get back in early" button
+    /// Opens "Want Penny back early?" when the notification from the blocked screen's "Back in" button
     /// is tapped. Tapping any other notification just opens the app.
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let info = response.notification.request.content.userInfo

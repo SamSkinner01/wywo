@@ -9,6 +9,7 @@ Screen Time's APIs are strict, and these limits explain much of the code's shape
 | Shortest monitored interval | 15 minutes | The product's shortest trip is 20 minutes (``/Core/RegularSchedule/minimumMinutes``). |
 | Longest monitored interval | A week | Regular trips repeat daily; hand-started trips end within a day. |
 | Blocked screen | An icon, colors, short text, two buttons | The full illustration is in the app's Out screen. |
+| Blocked screen buttons, iOS 26 and later | Capsules as narrow as the first label, about 75 points of text | Labels as short as “Stay out” and “Back in”. A longer one wraps onto two lines. |
 
 ## Things that can't be done
 

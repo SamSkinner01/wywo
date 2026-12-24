@@ -3,7 +3,7 @@ import Foundation
 import ManagedSettings
 import UserNotifications
 
-/// Buttons on the blocked screen. "Get back in early" opens our app directly on iOS 26.5 and later.
+/// Buttons on the blocked screen. "Back in" opens our app directly on iOS 26.5 and later.
 /// Before that there's no supported way, so it sends a local notification that opens the app.
 final class ShieldActionExtension: ShieldActionDelegate {
     override func handle(action: ShieldAction, for application: ApplicationToken, completionHandler: @escaping (ShieldActionResponse) -> Void) {

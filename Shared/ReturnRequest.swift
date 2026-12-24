@@ -1,6 +1,6 @@
 import Foundation
 
-/// Left by the blocked screen's "Get back in early" button, so the app opens on that trip's sheet
+/// Left by the blocked screen's "Back in" button, so the app opens on that trip's sheet
 /// however it was opened: directly (iOS 26.5 and later) or through the notification.
 struct ReturnRequest: Codable {
     /// The running trip that blocks what was opened. Nil if the blocked screen couldn't find one.
