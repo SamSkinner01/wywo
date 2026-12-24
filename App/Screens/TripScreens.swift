@@ -204,24 +204,89 @@ struct DayPicker: View {
     }
 }
 
-/// A labelled hour-and-minute field, as in the trip editor and "Go out".
+/// A labelled time field drawn like the other fields, as in the trip editor and "Go out". A tap opens a wheel in a
+/// sheet. With VoiceOver, swiping up or down moves it 5 minutes.
 struct TimeField: View {
     let label: LocalizedStringKey
     @Binding var time: ClockTime
+    @State private var picking = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             FieldLabel(label)
+            Button {
+                picking = true
+            } label: {
+                HStack(spacing: 8) {
+                    Text(verbatim: shown)
+                        .font(.text(17))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.system(size: 13, weight: .semibold))
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(Color.ink)
+                .fieldBox()
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(label))
+            .accessibilityValue(Text(verbatim: shown))
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: time = Self.step(time, by: 1)
+                case .decrement: time = Self.step(time, by: -1)
+                @unknown default: break
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .sheet(isPresented: $picking) {
+            TimePickerSheet(label: label, time: $time)
+        }
+    }
+
+    private var shown: String {
+        ScheduleText.date(time).formatted(date: .omitted, time: .shortened)
+    }
+
+    /// The next or previous whole 5 minutes, around midnight if need be.
+    private static func step(_ time: ClockTime, by direction: Int) -> ClockTime {
+        let minutes = time.minutesSinceMidnight
+        let moved = direction > 0 ? (minutes / 5 + 1) * 5 : ((minutes + 4) / 5 - 1) * 5
+        let wrapped = (moved % 1440 + 1440) % 1440
+        return ClockTime(hour: wrapped / 60, minute: wrapped % 60)!
+    }
+}
+
+/// The wheel behind a `TimeField`, in a sheet just tall enough for it.
+private struct TimePickerSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let label: LocalizedStringKey
+    @Binding var time: ClockTime
+    @State private var height: CGFloat = 380
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Heading(label, size: 40)
+                .frame(maxWidth: .infinity, alignment: .leading)
             DatePicker(
                 label,
                 selection: Binding(get: { ScheduleText.date(time) }, set: { time = ScheduleText.clock($0) }),
                 displayedComponents: .hourAndMinute
             )
+            .datePickerStyle(.wheel)
             .labelsHidden()
-            .font(.text(17))
-            .fieldBox()
+            Button("Done") { dismiss() }
+                .buttonStyle(PrimaryButtonStyle())
         }
-        .frame(maxWidth: .infinity)
+        .padding(.horizontal, Metrics.sidePadding)
+        .padding(.top, 28)
+        .padding(.bottom, 12)
+        .fixedSize(horizontal: false, vertical: true)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        .presentationDetents([.height(height)])
+        .presentationBackground(Color.paper)
     }
 }
 
