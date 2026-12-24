@@ -158,6 +158,13 @@ public enum Itinerary {
         return PlaceVisit(day: day, placeID: everyday[everydayCount % everyday.count], kind: .everyday, number: number)
     }
 
+    /// The next `count` places in the user's order that haven't been visited yet, soonest first.
+    /// Letters for them are written ahead.
+    public static func upcoming(order: [String], ready: Set<String>, visits: [PlaceVisit], count: Int) -> [String] {
+        let used = Set(visits.filter { $0.kind == .place }.map(\.placeID))
+        return Array(order.filter { ready.contains($0) && !used.contains($0) }.prefix(count))
+    }
+
     /// Visits for earned days that don't have one yet, oldest first. A place, once assigned, never changes.
     public static func assign(earned: [DayKey], order: [String], ready: Set<String>, visits: [PlaceVisit]) -> [PlaceVisit] {
         var all = visits
