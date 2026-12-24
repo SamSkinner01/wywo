@@ -43,9 +43,12 @@ public enum TripRunMachine {
     }
 
     /// Decides what to do when the interval for `occurrenceID` starts, given the trip's saved run state.
+    ///
+    /// A run picked up again after an emergency exit counts as the same run (see ``OccurrenceID/base(of:)``),
+    /// so a repeated start neither restarts nor finishes it.
     public static func onStart(current: TripRunState?, occurrenceID: String) -> StartDecision {
         guard let current else { return .begin(finishingPrevious: nil) }
-        if current.occurrenceID == occurrenceID {
+        if OccurrenceID.base(of: current.occurrenceID) == occurrenceID {
             return current.phase == .open ? .reapply : .ignore
         }
         return .begin(finishingPrevious: current.phase == .open ? current : nil)

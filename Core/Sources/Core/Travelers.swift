@@ -12,7 +12,9 @@ public enum Travelers {
 
     /// Who goes out on a trip, running or ended. Any of the three, whether or not they've written a letter
     /// for the place the trip brings; the app has a short line for those they haven't.
+    ///
+    /// A run picked up again after an emergency exit gets the original run's traveler, who goes back out.
     public static func forTrip(_ occurrenceID: String, seed: UInt64) -> Traveler {
-        pick(from: [], key: "trip:\(occurrenceID)", seed: seed)
+        pick(from: [], key: "trip:\(OccurrenceID.base(of: occurrenceID))", seed: seed)
     }
 }

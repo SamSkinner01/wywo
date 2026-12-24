@@ -124,6 +124,29 @@ public enum OccurrenceID {
     public static func regular(tripID: UUID, startDay: DayKey) -> String {
         "\(tripID.uuidString)@\(startDay)"
     }
+
+    /// A regular trip's run picked up again after an emergency exit: the original run's ID, then `+` and how many
+    /// times that run has been picked up. See ``Resuming``.
+    public static func resumed(_ occurrenceID: String, number: Int) -> String {
+        "\(base(of: occurrenceID))+\(number)"
+    }
+
+    /// The original run that a picked-up run continues, or the ID itself for an original run.
+    public static func base(of occurrenceID: String) -> String {
+        split(occurrenceID)?.base ?? occurrenceID
+    }
+
+    /// How many times a run has been picked up again: 0 for an original run.
+    public static func resumeNumber(of occurrenceID: String) -> Int {
+        split(occurrenceID)?.number ?? 0
+    }
+
+    private static func split(_ occurrenceID: String) -> (base: String, number: Int)? {
+        // Trip IDs and days never contain "+", so only a resumed run has one.
+        guard let plus = occurrenceID.lastIndex(of: "+"),
+              let number = Int(occurrenceID[occurrenceID.index(after: plus)...]), number > 0 else { return nil }
+        return (String(occurrenceID[..<plus]), number)
+    }
 }
 
 /// One run of a trip, as derived from the log.

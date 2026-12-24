@@ -31,6 +31,13 @@ struct TripRunTests {
         #expect(TripRunMachine.onStart(current: stale, occurrenceID: "b") == .begin(finishingPrevious: stale))
     }
 
+    @Test func aPickedUpRunCountsAsTheSameRun() {
+        #expect(TripRunMachine.onStart(current: state("a+1", .open), occurrenceID: "a") == .reapply)
+        #expect(TripRunMachine.onStart(current: state("a+2", .closed), occurrenceID: "a") == .ignore)
+        let stale = state("a+1", .open)
+        #expect(TripRunMachine.onStart(current: stale, occurrenceID: "b") == .begin(finishingPrevious: stale))
+    }
+
     @Test func endFinishesAnOpenRun() {
         let open = state("a", .open, plannedEnd: now.addingTimeInterval(10))
         #expect(TripRunMachine.onEnd(current: open, now: now) == .finish(occurrenceID: "a", at: now))

@@ -75,6 +75,7 @@ The Guides explain how these pieces fit: start with “The trip log” and “Da
 - ``UnlockRule``
 - ``UnlockSecret``
 - ``EmergencyExits``
+- ``Resuming``
 
 ### Drawing
 
