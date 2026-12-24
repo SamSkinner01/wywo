@@ -112,6 +112,13 @@ private struct LetterPage: View {
                 Button("See my passport") { journey.finishReturn() }
                     .buttonStyle(PrimaryButtonStyle(background: colors.buttonBackground, foreground: colors.buttonText))
             }
+            // Right after an emergency exit, the trip can be picked up again from here too.
+            if pending.kind == .endedEarly,
+               let resume = model.resumable(now: .now).first(where: { $0.resumes == pending.id }),
+               let trip = model.trip(resume.tripID) {
+                ResumeButton(trip: trip, end: resume.end)
+                    .buttonStyle(LinkButtonStyle(color: colors.text))
+            }
         }
     }
 

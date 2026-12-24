@@ -86,6 +86,21 @@ struct PassportFlow: View {
     }
 }
 
+/// "Resume Work hours until 5:00 PM": picks a regular trip up again after an emergency exit. Styled by the screen.
+struct ResumeButton: View {
+    @Environment(AppModel.self) private var model
+    let trip: TripConfig
+    let end: Date
+
+    var body: some View {
+        Button {
+            model.resume(trip.id)
+        } label: {
+            Text("Resume \(trip.name) until \(end.formatted(date: .omitted, time: .shortened))")
+        }
+    }
+}
+
 /// This month's stamps, the streak and the time back. See design/Passport.dc.html.
 private struct PassportScreen: View {
     @Environment(AppModel.self) private var model
@@ -141,10 +156,20 @@ private struct PassportScreen: View {
             }
         } actions: {
             // Never shown during a trip: the "out" screen covers the passport until it ends.
-            NavigationLink(value: SettingsRoute.goOut) {
-                Text("Go out")
+            // After an emergency exit, picking that trip up again comes first, until its scheduled end.
+            if let resume = model.resumable(now: .now).first, let trip = model.trip(resume.tripID) {
+                ResumeButton(trip: trip, end: resume.end)
+                    .buttonStyle(PrimaryButtonStyle())
+                NavigationLink(value: SettingsRoute.goOut) {
+                    Text("Go out")
+                }
+                .buttonStyle(LinkButtonStyle())
+            } else {
+                NavigationLink(value: SettingsRoute.goOut) {
+                    Text("Go out")
+                }
+                .buttonStyle(PrimaryButtonStyle())
             }
-            .buttonStyle(PrimaryButtonStyle())
         }
         .sheet(item: $openDay) { open in
             DayLetterSheet(day: open.day)

@@ -41,6 +41,7 @@ A trip is a setting (``/WYWO/TripConfig``); a run is one time it happened. Every
 |---|---|---|
 | Started by hand | The trip's UUID: it runs once. | `56B4CF02-…-12C057AFE425` |
 | Regular | `<trip uuid>@<start day>`: once per chosen day. | `9D1A…E38@2026-12-23` |
+| Regular, resumed after an emergency exit | The original's ID, then `+` and a count: a new run that ends when the original was due to. See [Resuming after an emergency exit](<doc:getting-back-in#Resuming-after-an-emergency-exit>). | `9D1A…E38@2026-12-23+1` |
 
 A regular run that crosses midnight keeps the day it started on in its ID. The day it *earns* is the day it ends; see [Days, stamps and places](<doc:product-rules>).
 

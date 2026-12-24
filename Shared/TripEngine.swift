@@ -124,6 +124,22 @@ struct TripEngine {
         return true
     }
 
+    /// Picks a regular trip up again after an emergency exit: blocks again, and logs a new run that ends at
+    /// `resume.end`. The monitor ends it with the trip's interval, as usual.
+    ///
+    /// Returns false if the trip is off, isn't regular, or its latest run isn't the ended one being picked up.
+    @discardableResult
+    func resume(_ resume: Resuming.Resume, now: Date, timeZone: TimeZone) -> Bool {
+        guard let config = configs.trip(resume.tripID), config.kind == .regular, config.isActive,
+              let current = runs.state(for: resume.tripID), current.phase == .closed,
+              current.occurrenceID == resume.resumes, now < resume.end else { return false }
+        Shielding.apply(config.selection, tripID: resume.tripID, kind: .regular)
+        save(TripRunState(occurrenceID: resume.occurrenceID, phase: .open, startedAt: now, plannedEnd: resume.end), tripID: resume.tripID)
+        append(.started, tripID: resume.tripID, occurrenceID: resume.occurrenceID, at: now, timeZone: timeZone, plannedEnd: resume.end)
+        SharedFilesChanged.post()
+        return true
+    }
+
     private func save(_ state: TripRunState, tripID: UUID) {
         do {
             try runs.save(state, for: tripID)

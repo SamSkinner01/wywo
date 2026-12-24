@@ -85,6 +85,7 @@ These pages include internal declarations, because an app has no public API. Rul
 
 - ``OutScreen``
 - ``GetBackInScreen``
+- ``ResumeButton``
 - ``ReturnFlow``
 - ``TurningCard``
 - ``LetterFront``

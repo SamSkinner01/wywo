@@ -15,6 +15,7 @@ Where the app differs from the handoff's spec, the product owner decided it. Don
 | 5-minute wait | Leaving the app cancels it (proposed). | Keeps counting when the user leaves; “Never mind, stay out” resets it; no notification when it's up. | 2026-12-23 |
 | Tags and codes | Paired ones end any trip. | Any by default; a trip can choose which. | 2026-12-23 |
 | Price | An open question; no paid plan. | Free. | 2026-12-23 |
+| Emergency exit | Any early return ends the trip, with no stamp. | A regular trip can be resumed after an emergency exit, until its scheduled end, with at least 20 minutes left. If it then finishes, it earns the stamp. The exit still counts. Trips started by hand can't be resumed. | 2026-12-24 |
 | Name | Working title. | App Store: While You Were Out. Home screen: While Out. | 2026-12-23 |
 | Icon | Not specified. | Walt on a postage stamp. | 2026-12-23 |
 | Photos | Public domain, CC0 or CC BY. | Same, plus one approved CC BY-SA photo (Jambiani). | 2026-12-23 |

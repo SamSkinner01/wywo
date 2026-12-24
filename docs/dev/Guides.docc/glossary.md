@@ -11,7 +11,7 @@ The words used in the code, the designs and these docs, and what each one means.
 | Darwin notification | A system-wide ping between processes, with no data. The extensions use one to tell the app to refresh. |
 | ``/Core/DayKey`` | A calendar day such as `2026-12-23`. Once made, it doesn't depend on a time zone. |
 | Earned day | A day with a finished trip. It can be stamped and counts for the streak. See ``/Core/EarnedDay``. |
-| Emergency exit | Ends any trip at once, whatever its rule. Three per calendar month. |
+| Emergency exit | Ends any trip at once, whatever its rule. Three per calendar month. A regular trip can be resumed after one. |
 | Event | One ``/Core/TripEvent`` in the log: `started`, `endedEarly` or `finished`. |
 | Go out | Starting a trip by hand, until a chosen time. |
 | Occurrence, run | One time a trip happened, named by its occurrence ID. See ``/Core/OccurrenceID``. |

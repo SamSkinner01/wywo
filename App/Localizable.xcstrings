@@ -630,6 +630,16 @@
     "Rest days" : {
 
     },
+    "Resume %@ until %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Resume %1$@ until %2$@"
+          }
+        }
+      }
+    },
     "Return visit" : {
 
     },

@@ -611,6 +611,34 @@ final class AppModel {
         refresh(catchUp: true)
     }
 
+    /// Regular trips that an emergency exit ended and that can be picked up again at `now`, soonest end first.
+    /// None without Screen Time access, which picking up needs.
+    func resumable(now: Date) -> [Resuming.Resume] {
+        #if DEBUG
+        // Sample data has no Screen Time access in the simulator, but should still show the button.
+        guard hasScreenTimeAccess || SampleData.screen != nil else { return [] }
+        #else
+        guard hasScreenTimeAccess else { return [] }
+        #endif
+        return regularTrips.filter(\.isOn).compactMap { trip in
+            trip.regularSchedule.flatMap { Resuming.resumable(records, tripID: trip.id, schedule: $0, now: now, calendar: .current) }
+        }
+        .sorted { $0.end < $1.end }
+    }
+
+    /// Picks a regular trip up again after an emergency exit, until its scheduled end. If its "came back early"
+    /// letter is still showing, that closes, and the "out" screen takes over.
+    func resume(_ tripID: UUID) {
+        guard let engine, let resume = resumable(now: .now).first(where: { $0.tripID == tripID }) else {
+            refresh()
+            return
+        }
+        if engine.resume(resume, now: .now, timeZone: .current), journey.pendingReturn?.id == resume.resumes {
+            journey.finishReturn()
+        }
+        refresh(catchUp: true)
+    }
+
     /// Scans an NFC tag, and ends the trip if it's one that ends it.
     ///
     /// With no tag paired, sets ``message`` instead. A cancelled scan or the wrong tag ends quietly, because the

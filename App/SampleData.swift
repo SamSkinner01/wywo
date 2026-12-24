@@ -92,7 +92,8 @@ import Foundation
 
 /// Debug builds only: fills the shared files with made-up trips so each screen can be seen in the
 /// simulator, where trips can't really run. Launch with `-sample <screen>`, where screen is one of
-/// `passport`, `return`, `later`, `early`, `traveler`, `out` or `back`. Optional: `-sampleRule nfcTag`.
+/// `passport`, `return`, `later`, `early`, `traveler`, `out`, `back`, or `exit` and `exitHome` (an emergency exit
+/// from a regular trip that can be resumed, on its letter or on the passport). Optional: `-sampleRule nfcTag`.
 /// Who goes out is picked at random from the seed: `-sampleSeed 7` tries another. This erases the app's shared files first.
 enum SampleData {
     /// The screen named by `-sample`. Nil for an ordinary launch.
@@ -158,6 +159,19 @@ enum SampleData {
             let occurrence = OccurrenceID.manual(tripID: id)
             try? RunStateStore(files: files).save(TripRunState(occurrenceID: occurrence, phase: .open, startedAt: now.addingTimeInterval(-600), plannedEnd: end), for: id)
             try? files.eventLog.append(TripEvent(kind: .started, tripID: id, occurrenceID: occurrence, at: now.addingTimeInterval(-600), timeZoneID: zone, plannedEnd: end, writer: .app))
+        case "exit", "exitHome":
+            // A regular trip under way since two hours ago, ended five minutes ago by an emergency exit.
+            let hour = calendar.component(.hour, from: now.addingTimeInterval(-2 * 3600))
+            let schedule = RegularSchedule(days: Set((1...7).compactMap(Weekday.init)), start: ClockTime(hour: hour, minute: 0)!, end: ClockTime(hour: (hour + 6) % 24, minute: 0)!)
+            let id = UUID()
+            try? TripConfigStore(files: files).save([TripConfig(id: id, name: "Work hours", timing: .regular(schedule), selection: FamilyActivitySelection(), unlockRule: .justTap)])
+            guard let occurrence = schedule.occurrence(inProgressAt: now, calendar: calendar) else { break }
+            let run = OccurrenceID.regular(tripID: id, startDay: occurrence.startDay)
+            let exitAt = now.addingTimeInterval(-300)
+            try? files.eventLog.append(TripEvent(kind: .started, tripID: id, occurrenceID: run, at: occurrence.start, timeZoneID: zone, plannedEnd: occurrence.end, writer: .monitor))
+            try? files.eventLog.append(TripEvent(kind: .endedEarly, tripID: id, occurrenceID: run, at: exitAt, timeZoneID: zone, method: .emergency, writer: .app))
+            try? RunStateStore(files: files).save(TripRunState(occurrenceID: run, phase: .closed, startedAt: occurrence.start, plannedEnd: occurrence.end), for: id)
+            if screen == "exitHome" { seen.append(run) }
         default:
             trip(endingOn: today, hours: 2)
             let selection = FamilyActivitySelection()
