@@ -93,8 +93,11 @@ private struct PassportScreen: View {
 
     var body: some View {
         Poster(spacing: 20) {
-            HStack(alignment: .center, spacing: 12) {
+            HStack(alignment: .center, spacing: 4) {
+                // One line: long months shrink a little to leave room for the two icons.
                 Heading(Text(verbatim: monthName(shownMonth)))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .accessibilityActions {
                         if let earlier = neighbor(-1) {
                             Button { show(earlier) } label: { Text("Earlier month") }
@@ -103,11 +106,8 @@ private struct PassportScreen: View {
                             Button { show(later) } label: { Text("Later month") }
                         }
                     }
-                NavigationLink(value: SettingsRoute.settings) {
-                    Text("Settings")
-                }
-                .buttonStyle(LinkButtonStyle())
-                .fixedSize()
+                HeaderIcon(systemName: "calendar", label: Text("Regular trips"), route: .trips)
+                HeaderIcon(systemName: "gearshape", label: Text("Settings"), route: .settings)
             }
             HStack(alignment: .top, spacing: 28) {
                 Stat(value: Text("^[\(journey.streak.count) day](inflect: true)"), caption: Text("out in a row"))
@@ -134,10 +134,6 @@ private struct PassportScreen: View {
                 Text("Go out")
             }
             .buttonStyle(PrimaryButtonStyle())
-            NavigationLink(value: SettingsRoute.trips) {
-                Text("Regular trips")
-            }
-            .buttonStyle(LinkButtonStyle())
         }
         .sheet(item: $openDay) { open in
             DayLetterSheet(day: open.day)
@@ -195,6 +191,25 @@ private struct Stat: View {
             caption.font(.text(16))
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// An icon in the passport's header that opens one of its screens.
+private struct HeaderIcon: View {
+    let systemName: String
+    let label: Text
+    let route: SettingsRoute
+
+    var body: some View {
+        NavigationLink(value: route) {
+            Image(systemName: systemName)
+                .font(.system(size: 24, weight: .semibold))
+                .foregroundStyle(Color.ink)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 }
 

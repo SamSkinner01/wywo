@@ -27,61 +27,58 @@ struct TripsScreen: View {
     }
 }
 
+/// A regular trip: tap it to change it (or delete it, at the bottom). The switch in its corner turns it on or off.
 private struct TripCard: View {
     @Environment(AppModel.self) private var model
     let trip: TripConfig
-    @State private var confirmDelete = false
+
+    /// The switch, and the space it leaves on its left, sit over the card's top right corner.
+    private static let switchWidth: CGFloat = 76
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Toggle(isOn: Binding(get: { trip.isOn }, set: { model.setTrip(trip.id, on: $0) })) {
-                NavigationLink(value: SettingsRoute.trip(trip.id)) {
+        NavigationLink(value: SettingsRoute.trip(trip.id)) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: trip.name)
                         .font(.heading(32, relativeTo: .title))
                         .textCase(.uppercase)
                         .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.trailing, Self.switchWidth - 21)
+                        .frame(minHeight: 44, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let schedule = trip.regularSchedule {
+                            Text(verbatim: ScheduleText.summary(schedule))
+                        }
+                        Text(verbatim: SelectionText.closed(trip.selection))
+                        Text(verbatim: UnlockRuleText.backIn(trip.unlockRule, chosen: model.chosenKeys(for: trip)))
+                        if model.isRunning(trip.id) {
+                            Text("Out now").font(.textStrong(16))
+                        }
+                    }
+                    .font(.text(16))
+                    .lineSpacing(3)
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint(Text("Change this trip"))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 15, weight: .bold))
+                    .padding(.top, 44)
+                    .accessibilityHidden(true)
+            }
+            .multilineTextAlignment(.leading)
+            .foregroundStyle(Color.ink)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("Change this trip"))
+        .overlay(alignment: .topTrailing) {
+            Toggle(isOn: Binding(get: { trip.isOn }, set: { model.setTrip(trip.id, on: $0) })) {
+                EmptyView()
             }
             .toggleStyle(InkToggleStyle())
-            VStack(alignment: .leading, spacing: 0) {
-                if let schedule = trip.regularSchedule {
-                    Text(verbatim: ScheduleText.summary(schedule))
-                }
-                Text(verbatim: SelectionText.closed(trip.selection))
-                Text(verbatim: UnlockRuleText.backIn(trip.unlockRule, chosen: model.chosenKeys(for: trip)))
-                if model.isRunning(trip.id) {
-                    Text("Out now").font(.textStrong(16))
-                }
-            }
-            .font(.text(16))
-            .lineSpacing(3)
-            // The name opens the editor too, but nothing shows it can be tapped.
-            let running = model.isRunning(trip.id)
-            HStack(spacing: 20) {
-                NavigationLink(value: SettingsRoute.trip(trip.id)) {
-                    Text("Change")
-                }
-                .buttonStyle(LinkButtonStyle())
-                .fixedSize()
-                .accessibilityLabel(Text("Change \(trip.name)"))
-                Button { confirmDelete = true } label: { Text("Delete") }
-                    .buttonStyle(LinkButtonStyle(color: .stampRed))
-                    .fixedSize()
-                    .disabled(running)
-                    .opacity(running ? 0.35 : 1)
-                    .accessibilityLabel(Text("Delete \(trip.name)"))
-                Spacer()
-            }
+            .fixedSize()
+            .accessibilityLabel(Text(verbatim: trip.name))
         }
-        .card(padding: EdgeInsets(top: 12, leading: 14, bottom: 6, trailing: 14))
-        .confirmationDialog(Text("Delete \(trip.name)?"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Delete", role: .destructive) { model.deleteRegularTrip(trip.id) }
-        } message: {
-            Text("It won't run again. What it already earned stays in your passport.")
-        }
+        .card(padding: EdgeInsets(top: 12, leading: 14, bottom: 14, trailing: 14))
     }
 }
 
