@@ -3,17 +3,16 @@ import Core
 import SwiftUI
 import UIKit
 
-/// After a trip: the time back and a letter, then the real place and the stamp.
+/// After a trip: the time back and a letter that turns over to show the real place, then the stamp.
 /// See design/Letter.dc.html, Postcard.dc.html, Stamp.dc.html, WaltLetter.dc.html and DotLetter.dc.html.
 struct ReturnFlow: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let pending: Journey.Return
-    @State private var page: Page = SampleData.startsOnPostcard ? .postcard : .letter
+    @State private var page: Page = .letter
 
     enum Page {
         case letter
-        case postcard
         case stamp
     }
 
@@ -22,10 +21,6 @@ struct ReturnFlow: View {
             switch page {
             case .letter:
                 LetterPage(pending: pending) { page = $0 }
-            case .postcard:
-                if case .firstOfDay(let visit) = pending.kind, let place = model.journey.place(visit.placeID) {
-                    PostcardPage(place: place, traveler: pending.traveler) { page = .letter }
-                }
             case .stamp:
                 StampPage(day: pending.day, length: model.journey.earnedDay(for: pending.day)?.length ?? pending.record.length ?? 0) {
                     model.journey.finishReturn()
@@ -69,9 +64,18 @@ private struct LetterColors {
 
 private struct LetterPage: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let pending: Journey.Return
     let go: (ReturnFlow.Page) -> Void
     @State private var answer: Bool?
+    /// Showing the postcard side: the real place.
+    @State private var turned = SampleData.startsOnPostcard
+    @AccessibilityFocusState private var focus: Side?
+
+    enum Side: Hashable {
+        case letter
+        case postcard
+    }
 
     private var journey: Journey { model.journey }
     private var traveler: Traveler { pending.traveler }
@@ -87,9 +91,16 @@ private struct LetterPage: View {
                 Heading(Text("\(DurationText.back(length)) back"), size: traveler == .penny ? 84 : 62, color: colors.heading)
             }
             .accessibilityElement(children: .combine)
-            card(colors: colors)
-                .rotationEffect(.degrees(-1.5))
+            twoSidedCard(colors: colors)
+                .rotationEffect(.degrees(turned ? 1.5 : -1.5))
                 .padding(.vertical, 6)
+                .task {
+                    guard SampleData.turnsOverByItself else { return }
+                    try? await Task.sleep(for: .seconds(2))
+                    turn(to: true)
+                    try? await Task.sleep(for: .seconds(2.5))
+                    turn(to: false)
+                }
         } actions: {
             Text("\(DurationText.total(model.timeBack)) back since you started.")
                 .font(.text(17))
@@ -105,7 +116,37 @@ private struct LetterPage: View {
         }
     }
 
-    private func card(colors: LetterColors) -> some View {
+    /// The letter, and on its back the real place. Both sides take the taller one's height, like a card.
+    @ViewBuilder
+    private func twoSidedCard(colors: LetterColors) -> some View {
+        if let place {
+            ZStack(alignment: .top) {
+                letterSide(colors: colors)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .background(colors.card, in: RoundedRectangle(cornerRadius: 4))
+                    .modifier(CardSide(angle: turned ? 180 : 0, isBack: false, reduceMotion: reduceMotion))
+                PostcardSide(place: place, turnBack: { turn(to: false) })
+                    .accessibilityFocused($focus, equals: .postcard)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .background(Color.paper, in: RoundedRectangle(cornerRadius: 4))
+                    .modifier(CardSide(angle: turned ? 180 : 0, isBack: true, reduceMotion: reduceMotion))
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+            letterSide(colors: colors)
+                .background(colors.card, in: RoundedRectangle(cornerRadius: 4))
+        }
+    }
+
+    private func turn(to postcard: Bool) {
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : .spring(duration: 0.6, bounce: 0.15)) {
+            turned = postcard
+        }
+        // VoiceOver moves to the side that's now showing.
+        focus = postcard ? .postcard : .letter
+    }
+
+    private func letterSide(colors: LetterColors) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -134,14 +175,14 @@ private struct LetterPage: View {
                 }
             }
             if place != nil {
-                Button("Turn it over to see the real place") { go(.postcard) }
+                Button("Turn it over to see the real place") { turn(to: true) }
                     .buttonStyle(LinkButtonStyle())
                     .font(.textStrong(16))
+                    .accessibilityFocused($focus, equals: .letter)
             }
         }
         .foregroundStyle(Color.ink)
         .padding(EdgeInsets(top: 20, leading: 22, bottom: 20, trailing: 22))
-        .background(colors.card, in: RoundedRectangle(cornerRadius: 4))
     }
 
     @ViewBuilder
@@ -181,46 +222,64 @@ private struct LetterPage: View {
     }
 }
 
-/// The other side of the letter: the real place. See design/Postcard.dc.html.
-private struct PostcardPage: View {
+/// The back of the letter: the real place. See design/Postcard.dc.html.
+private struct PostcardSide: View {
     let place: Place
-    let traveler: Traveler
-    let back: () -> Void
+    let turnBack: () -> Void
 
     var body: some View {
-        Poster(background: .ink) {
-            Heading(Text(verbatim: place.name), color: .sun)
-            VStack(alignment: .leading, spacing: 14) {
-                PlacePhoto(place: place)
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(verbatim: place.fact)
-                        .font(.textStrong(19))
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: place.country)
-                        if let photo = place.photo {
-                            Text("Photo: \(photo.photographer), \(photo.license)")
-                        }
+        VStack(alignment: .leading, spacing: 14) {
+            PlacePhoto(place: place)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(verbatim: place.name)
+                    .font(.heading(30, relativeTo: .title))
+                    .textCase(.uppercase)
+                    .accessibilityAddTraits(.isHeader)
+                Text(verbatim: place.fact)
+                    .font(.textStrong(19))
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: place.country)
+                    if let photo = place.photo {
+                        Text("Photo: \(photo.photographer), \(photo.license)")
                     }
-                    .font(.text(14))
+                    Text("Facts and photos from Wikidata, Wikipedia and Wikimedia Commons.")
                 }
-                .padding(.horizontal, 8)
-            }
-            .foregroundStyle(Color.ink)
-            .padding(EdgeInsets(top: 12, leading: 12, bottom: 18, trailing: 12))
-            .background(Color.paper, in: RoundedRectangle(cornerRadius: 4))
-            .rotationEffect(.degrees(1.5))
-        } actions: {
-            Text("Facts and photos from Wikidata, Wikipedia and Wikimedia Commons.")
                 .font(.text(14))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button {
-                back()
-            } label: {
-                Text("Back to \(Letters.name(traveler))'s letter")
+                // Inside the card's equal-height stack, text would otherwise be cut to one line.
+                .fixedSize(horizontal: false, vertical: true)
+                Button("Turn it back over", action: turnBack)
+                    .buttonStyle(LinkButtonStyle())
+                    .font(.textStrong(16))
             }
-            .buttonStyle(PrimaryButtonStyle(background: .sun, foreground: .ink))
+            .padding(.horizontal, 8)
         }
+        .foregroundStyle(Color.ink)
+        .padding(EdgeInsets(top: 12, leading: 12, bottom: 18, trailing: 12))
+    }
+}
+
+/// One side of a card that turns over on its vertical axis. `angle` runs from 0 (front showing) to 180
+/// (back showing); each side shows only while it faces the reader. With Reduce Motion the sides fade
+/// instead of turning.
+private struct CardSide: ViewModifier, Animatable {
+    var angle: Double
+    let isBack: Bool
+    let reduceMotion: Bool
+
+    nonisolated var animatableData: Double {
+        get { angle }
+        set { angle = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let facing = isBack ? angle >= 90 : angle < 90
+        let opacity = reduceMotion ? (isBack ? angle / 180 : 1 - angle / 180) : (facing ? 1 : 0)
+        content
+            .rotation3DEffect(.degrees(reduceMotion ? 0 : (isBack ? angle - 180 : angle)), axis: (x: 0, y: 1, z: 0), perspective: 0.35)
+            .opacity(opacity)
+            .allowsHitTesting(facing)
+            .accessibilityHidden(!facing)
     }
 }
 

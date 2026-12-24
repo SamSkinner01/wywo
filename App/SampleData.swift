@@ -1,10 +1,20 @@
 import Foundation
 
 extension SampleData {
-    /// `-samplePage postcard` opens the return screen on the real place. Always false in release builds.
+    /// `-samplePage postcard` opens the return screen with the letter turned over to the real place. Always false in release builds.
     static var startsOnPostcard: Bool {
         #if DEBUG
         UserDefaults.standard.string(forKey: "samplePage") == "postcard"
+        #else
+        false
+        #endif
+    }
+
+    /// `-samplePage flip` turns the letter over by itself shortly after the return opens, to record it.
+    /// Always false in release builds.
+    static var turnsOverByItself: Bool {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "samplePage") == "flip"
         #else
         false
         #endif
