@@ -485,19 +485,24 @@ struct HoldToStampButton: View {
     static let holdTime: TimeInterval = 0.7
 
     var body: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Color.stampRed
-                Color.stampRedDeep
-                    .frame(width: pressing ? proxy.size.width : 0)
-                    .animation(pressing && !reduceMotion ? .linear(duration: Self.holdTime) : nil, value: pressing)
-                Text("Press and hold to stamp")
-                    .font(.textStrong(20))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
+        // Sized by its words, so it never takes over the page; the fill that grows while pressing is drawn behind.
+        Text("Press and hold to stamp")
+            .font(.textStrong(20))
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 84)
+            .background(alignment: .leading) {
+                GeometryReader { proxy in
+                    ZStack(alignment: .leading) {
+                        Color.stampRed
+                        Color.stampRedDeep
+                            .frame(width: pressing ? proxy.size.width : 0)
+                            .animation(pressing && !reduceMotion ? .linear(duration: Self.holdTime) : nil, value: pressing)
+                    }
+                }
             }
-        }
-        .frame(minHeight: 84)
         .clipShape(RoundedRectangle(cornerRadius: Metrics.corner))
         .opacity(isEnabled ? 1 : 0.5)
         .contentShape(Rectangle())
