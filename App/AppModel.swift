@@ -723,10 +723,16 @@ final class AppModel {
     static let waitLength: TimeInterval = 5 * 60
 
     /// When the wait to end `tripID`'s current run early is up, if the user started it. Leaving the app doesn't
-    /// stop it. Nothing happens when it's up, and no notification is sent: if the user doesn't come back and tap,
+    /// stop it; "Never mind, stay out" does. Nothing happens when it's up, and no notification is sent: if the user doesn't come back and tap,
     /// the trip runs on.
     func waitEnd(for tripID: UUID) -> Date? {
         openRecord(for: tripID).flatMap { waitEnds[$0.occurrenceID] }
+    }
+
+    /// Forgets the wait for `tripID`'s current run, so getting back in early means waiting the full 5 minutes again.
+    func cancelWait(for tripID: UUID) {
+        guard let run = openRecord(for: tripID), waitEnds[run.occurrenceID] != nil else { return }
+        waitEnds[run.occurrenceID] = nil
     }
 
     func startWait(for tripID: UUID) {

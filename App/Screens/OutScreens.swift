@@ -120,7 +120,10 @@ struct GetBackInScreen: View {
                 }
             }
         } actions: {
-            Button("Never mind, stay out") { model.coverClosed(.getBackIn(tripID)) }
+            Button("Never mind, stay out") {
+                model.cancelWait(for: tripID)
+                model.coverClosed(.getBackIn(tripID))
+            }
                 .buttonStyle(PrimaryButtonStyle(background: .sun, foreground: .ink))
             Button {
                 confirmEmergency = true
@@ -165,7 +168,7 @@ struct GetBackInScreen: View {
     }
 }
 
-/// The 5-minute wait. Starts on a tap and keeps counting if the user leaves the app.
+/// The 5-minute wait. Starts on a tap and keeps counting if the user leaves the app, until "Never mind, stay out".
 private struct WaitView: View {
     let ends: Date?
     let start: () -> Void
