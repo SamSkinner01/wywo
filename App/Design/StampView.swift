@@ -7,8 +7,8 @@ enum StampArt: Equatable {
     case stamp(design: StampDesign, drawing: String, name: String, line: String?)
     /// A rest day covered by the streak.
     case rest
-    /// A day not stamped (yet): a dashed ring with the date.
-    case open(day: Int, earned: Bool)
+    /// A day not stamped (yet): a dashed ring, with the date inside if `day` is given.
+    case open(day: Int?, earned: Bool)
 }
 
 extension StampDesign.Ink {
@@ -51,8 +51,7 @@ struct StampView: View {
         case .open(let day, let earned):
             VectorDrawing(width: 100, height: 100, shapes: [
                 .path(Drawings.frames[0], stroke: earned ? .ink : .faint, width: 2.5, dash: [6, 6]),
-                .text(day.formatted(), 50, 59, size: 26, fill: earned ? .ink : .muted),
-            ])
+            ] + (day.map { [.text($0.formatted(), 50, 59, size: 26, fill: earned ? .ink : .muted)] } ?? []))
         }
     }
 
