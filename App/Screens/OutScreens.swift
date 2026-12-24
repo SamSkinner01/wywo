@@ -77,16 +77,13 @@ struct OutScreen: View {
 /// See design/Scan.dc.html.
 struct GetBackInScreen: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.scenePhase) private var scenePhase
     let tripID: UUID
     @State private var scanning = false
     @State private var confirmEmergency = false
-    @State private var waitEnds: Date?
 
     private var traveler: Traveler { model.openRecord(for: tripID).map(model.journey.traveler(for:)) ?? .penny }
     private var trip: TripConfig? { model.trip(tripID) }
     private var rule: UnlockRule { trip?.unlockRule ?? .justTap }
-    static let wait: TimeInterval = 5 * 60
 
     var body: some View {
         let exits = model.emergencyExitsLeft(now: .now)
@@ -116,7 +113,9 @@ struct GetBackInScreen: View {
                 Button("Get back in now") { model.endEarly(tripID, method: .justTap) }
                     .buttonStyle(OptionButtonStyle(isOn: false, onColor: .white, offColor: .ink, lineColor: .white))
             case .waitFiveMinutes:
-                WaitView(ends: $waitEnds) {
+                WaitView(ends: model.waitEnd(for: tripID)) {
+                    model.startWait(for: tripID)
+                } done: {
                     model.endEarly(tripID, method: .waited)
                 }
             }
@@ -139,10 +138,6 @@ struct GetBackInScreen: View {
         .sheet(isPresented: $scanning) {
             ScanCodeSheet(tripID: tripID)
         }
-        .onChange(of: scenePhase) { _, phase in
-            // Leaving the app cancels the wait.
-            if phase != .active { waitEnds = nil }
-        }
     }
 
     private var line: String {
@@ -164,15 +159,16 @@ struct GetBackInScreen: View {
                 ? String(localized: "Scan the QR code you put away.")
                 : String(localized: "Scan \(UnlockRuleText.names(chosen)).")
         case .justTap: String(localized: "One tap and you're back.")
-        case .waitFiveMinutes: String(localized: "Wait 5 minutes here first. Usually the urge passes. Leaving the app starts the wait again.")
+        case .waitFiveMinutes: String(localized: "Wait 5 minutes first. Usually the urge passes.")
         }
         return ends + " " + how
     }
 }
 
-/// The 5-minute wait. Starts on a tap and counts down while the app stays open.
+/// The 5-minute wait. Starts on a tap and keeps counting if the user leaves the app.
 private struct WaitView: View {
-    @Binding var ends: Date?
+    let ends: Date?
+    let start: () -> Void
     let done: () -> Void
 
     var body: some View {
@@ -192,7 +188,7 @@ private struct WaitView: View {
                 }
             }
         } else {
-            Button("Start the 5 minute wait") { ends = .now.addingTimeInterval(GetBackInScreen.wait) }
+            Button("Start the 5 minute wait", action: start)
                 .buttonStyle(OptionButtonStyle(isOn: false, onColor: .white, offColor: .ink, lineColor: .white))
         }
     }

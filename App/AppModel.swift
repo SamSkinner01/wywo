@@ -110,6 +110,10 @@ final class AppModel {
     var manualUnlockRule: UnlockRule {
         didSet { UserDefaults.standard.set(manualUnlockRule.rawValue, forKey: Self.manualUnlockRuleKey) }
     }
+    /// When each running trip's 5-minute wait is up, by occurrence ID. Kept across leaving and relaunching the app.
+    private var waitEnds: [String: Date] {
+        didSet { UserDefaults.standard.set(waitEnds.mapValues(\.timeIntervalSince1970), forKey: Self.waitEndsKey) }
+    }
     /// Testing switch: on iOS 26.5 and later, whether the blocked screen's button opens the app directly
     /// (true) or sends a notification (false).
     var shieldButtonOpensApp: Bool {
@@ -137,6 +141,8 @@ final class AppModel {
         access = UserDefaults.standard.bool(forKey: Self.hadAccessKey) ? .checking : .notYet
         manualSelection = Self.loadManualSelection()
         manualUnlockRule = UserDefaults.standard.string(forKey: Self.manualUnlockRuleKey).flatMap(UnlockRule.init) ?? .justTap
+        waitEnds = (UserDefaults.standard.dictionary(forKey: Self.waitEndsKey) as? [String: Double] ?? [:])
+            .mapValues(Date.init(timeIntervalSince1970:))
         shieldButtonOpensApp = files.map { SharedSettings.load($0).shieldButtonOpensApp } ?? true
         observeExtensions()
         refresh()
@@ -710,6 +716,26 @@ final class AppModel {
 
     private static let manualSelectionKey = "manualSelection"
     private static let manualUnlockRuleKey = "manualUnlockRule"
+    private static let waitEndsKey = "waitEnds"
+
+    // MARK: The 5-minute wait
+
+    static let waitLength: TimeInterval = 5 * 60
+
+    /// When the wait to end `tripID`'s current run early is up, if the user started it. Leaving the app doesn't
+    /// stop it. Nothing happens when it's up, and no notification is sent: if the user doesn't come back and tap,
+    /// the trip runs on.
+    func waitEnd(for tripID: UUID) -> Date? {
+        openRecord(for: tripID).flatMap { waitEnds[$0.occurrenceID] }
+    }
+
+    func startWait(for tripID: UUID) {
+        guard let run = openRecord(for: tripID) else { return }
+        let open = Set(openRecords.map(\.occurrenceID))
+        var ends = waitEnds.filter { open.contains($0.key) }
+        ends[run.occurrenceID] = .now.addingTimeInterval(Self.waitLength)
+        waitEnds = ends
+    }
 
     private static func loadManualSelection() -> FamilyActivitySelection {
         guard let data = UserDefaults.standard.data(forKey: manualSelectionKey),
