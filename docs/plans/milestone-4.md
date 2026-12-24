@@ -1,5 +1,14 @@
 # Milestone 4: generated letters
 
+## Changed by the supervisor (2026-12-23)
+
+Generated letters are off for version 1 (`LetterWriter.enabled = false`). Instead, every place letter is
+written ahead and read by the supervisor before it ships: Claude drafted Walt's and Dot's letters for the
+17 ready places that lacked them, in `App/Places/places.json`, and checked each against the rules below.
+Letters a phone saved while generation was on aren't shown. The code, its tests and the testing screen
+stay, so turning it back on later is one line. This replaces SPEC §7's "generated letter first" for
+version 1, and the build plan's 50-letter check isn't needed.
+
 What SPEC §7 asks: use a generated letter if it passes the checks, otherwise the written one. Generate a few
 ahead while the app is open, never at the moment of return. Prompt with the traveler's voice, 5 written
 examples and the place's one checked fact. Reject a letter that's over 160 characters, has a number that

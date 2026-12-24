@@ -14,8 +14,9 @@ import FoundationModels
 @MainActor
 @Observable
 final class LetterWriter {
-    /// Turns generated letters off, leaving the written ones, if they don't pass the by-hand check.
-    static let enabled = true
+    /// Off for version 1 (supervisor, 2026-12-23): every place letter is written ahead and read by the
+    /// supervisor instead. Turning it on brings back letters written on the phone.
+    static let enabled = false
 
     /// What the testing screen says about the model.
     enum Status: Equatable {
@@ -62,6 +63,8 @@ final class LetterWriter {
     /// The generated letter for a day's place, if one was made ahead. Taken once: asking again for the
     /// same day gives the same letter.
     func letter(for day: DayKey, place: Place, traveler: Traveler) -> String? {
+        // Letters saved while it was on aren't shown either.
+        guard Self.enabled else { return nil }
         if let claimed = store.claimed[day.description] { return claimed }
         let key = Self.key(place.id, traveler)
         guard let made = store.ahead[key], made.fact == place.fact else { return nil }
