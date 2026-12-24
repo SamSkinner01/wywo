@@ -30,6 +30,7 @@ struct TripsScreen: View {
 private struct TripCard: View {
     @Environment(AppModel.self) private var model
     let trip: TripConfig
+    @State private var confirmDelete = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -57,8 +58,30 @@ private struct TripCard: View {
             }
             .font(.text(16))
             .lineSpacing(3)
+            // The name opens the editor too, but nothing shows it can be tapped.
+            let running = model.isRunning(trip.id)
+            HStack(spacing: 20) {
+                NavigationLink(value: SettingsRoute.trip(trip.id)) {
+                    Text("Change")
+                }
+                .buttonStyle(LinkButtonStyle())
+                .fixedSize()
+                .accessibilityLabel(Text("Change \(trip.name)"))
+                Button { confirmDelete = true } label: { Text("Delete") }
+                    .buttonStyle(LinkButtonStyle(color: .stampRed))
+                    .fixedSize()
+                    .disabled(running)
+                    .opacity(running ? 0.35 : 1)
+                    .accessibilityLabel(Text("Delete \(trip.name)"))
+                Spacer()
+            }
         }
-        .card(padding: EdgeInsets(top: 12, leading: 14, bottom: 14, trailing: 14))
+        .card(padding: EdgeInsets(top: 12, leading: 14, bottom: 6, trailing: 14))
+        .confirmationDialog(Text("Delete \(trip.name)?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) { model.deleteRegularTrip(trip.id) }
+        } message: {
+            Text("It won't run again. What it already earned stays in your passport.")
+        }
     }
 }
 
@@ -148,6 +171,8 @@ struct TripEditor: View {
                                 dismiss()
                             }
                         }
+                    } message: {
+                        Text("It won't run again. What it already earned stays in your passport.")
                     }
             }
         } actions: {

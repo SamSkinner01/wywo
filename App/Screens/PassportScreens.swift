@@ -134,6 +134,10 @@ private struct PassportScreen: View {
                 Text("Go out")
             }
             .buttonStyle(PrimaryButtonStyle())
+            NavigationLink(value: SettingsRoute.trips) {
+                Text("Regular trips")
+            }
+            .buttonStyle(LinkButtonStyle())
         }
         .sheet(item: $openDay) { open in
             DayLetterSheet(day: open.day)

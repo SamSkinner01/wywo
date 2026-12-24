@@ -174,9 +174,9 @@ enum SampleData {
         guard screen != nil else { return [] }
         return switch UserDefaults.standard.string(forKey: "sampleRoute") {
         case "settings": [.settings]
-        case "trips": [.settings, .trips]
-        case "trip": SharedFiles.current().flatMap { TripConfigStore(files: $0).load().first }.map { [.settings, .trips, .trip($0.id)] } ?? []
-        case "newTrip": [.settings, .trips, .newTrip]
+        case "trips": [.trips]
+        case "trip": SharedFiles.current().flatMap { TripConfigStore(files: $0).load().first }.map { [.trips, .trip($0.id)] } ?? []
+        case "newTrip": [.trips, .newTrip]
         case "tags": [.settings, .tags]
         case "who": [.settings, .who]
         case "goal": [.settings, .goal]

@@ -260,6 +260,9 @@
     "Change" : {
 
     },
+    "Change %@" : {
+
+    },
     "Change this trip" : {
 
     },
@@ -291,6 +294,12 @@
 
     },
     "Delete" : {
+
+    },
+    "Delete %@" : {
+
+    },
+    "Delete %@?" : {
 
     },
     "Delete this trip" : {
@@ -435,6 +444,9 @@
 
     },
     "It won't end any trip after this." : {
+
+    },
+    "It won't run again. What it already earned stays in your passport." : {
 
     },
     "Just tap" : {

@@ -3,7 +3,8 @@ import CoreImage.CIFilterBuiltins
 import SwiftUI
 import UIKit
 
-/// See design/Settings.dc.html. Friends and strangers' postcards come after version 1 (docs/plans/v1.md).
+/// See design/Settings.dc.html. Regular trips moved to the passport (supervisor, 2026-12-23). Friends and
+/// strangers' postcards come after version 1 (docs/plans/v1.md).
 struct SettingsScreen: View {
     @Environment(AppModel.self) private var model
     let done: () -> Void
@@ -15,8 +16,6 @@ struct SettingsScreen: View {
             Heading("Settings")
             VStack(spacing: 0) {
                 row(.goal, title: Text("Your goals"), detail: goalsDetail)
-                RowDivider()
-                row(.trips, title: Text("Regular trips"), detail: tripsDetail)
                 RowDivider()
                 row(.tags, title: Text("Tags and codes"), detail: tagsDetail)
                 RowDivider()
@@ -81,11 +80,6 @@ struct SettingsScreen: View {
     private var goalsDetail: Text {
         let goals = profile.goals
         return goals.isEmpty ? Text("None yet") : Text(verbatim: goals.formatted(.list(type: .and, width: .narrow)).capitalizedFirst)
-    }
-
-    private var tripsDetail: Text {
-        let names = model.regularTrips.map(\.name)
-        return names.isEmpty ? Text("None yet") : Text(verbatim: names.formatted(.list(type: .and, width: .narrow)))
     }
 
     private var tagsDetail: Text {
