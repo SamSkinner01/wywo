@@ -204,7 +204,8 @@ struct DayPicker: View {
     }
 }
 
-private struct TimeField: View {
+/// A labelled hour-and-minute field, as in the trip editor and "Go out".
+struct TimeField: View {
     let label: LocalizedStringKey
     @Binding var time: ClockTime
 

@@ -441,10 +441,11 @@ enum StampArtwork {
     }
 }
 
-/// Start a trip by hand: 20 minutes, 1 hour or 2 hours.
+/// Start a trip by hand, until a time the user picks.
 private struct GoOutScreen: View {
     @Environment(AppModel.self) private var model
     let started: () -> Void
+    @State private var backAt = HandTrip.suggestedBackAt(now: .now, calendar: .current)
 
     var body: some View {
         @Bindable var model = model
@@ -453,6 +454,21 @@ private struct GoOutScreen: View {
             VStack(alignment: .leading, spacing: 8) {
                 FieldLabel("What closes")
                 ChooseAppsButton(selection: $model.manualSelection)
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                TimeField(label: "Back at", time: $backAt)
+                // Kept current while the screen is open.
+                TimelineView(.everyMinute) { context in
+                    let length = length(from: context.date)
+                    Group {
+                        if length >= Self.shortest {
+                            Text("That's \(DurationText.back(length)) from now.")
+                        } else {
+                            Text("A trip is at least 20 minutes.")
+                        }
+                    }
+                    .font(.text(16))
+                }
             }
             VStack(alignment: .leading, spacing: 8) {
                 FieldLabel("To get back in early")
@@ -467,21 +483,23 @@ private struct GoOutScreen: View {
                     .font(.textStrong(16))
             }
         } actions: {
-            ForEach(Self.lengths, id: \.minutes) { length in
-                Button {
-                    if model.startManualTrip(minutes: length.minutes) { started() }
-                } label: {
-                    Text(length.label)
+            Button {
+                if let end = HandTrip.end(backAt: backAt, after: .now, calendar: .current),
+                   model.startManualTrip(until: end) {
+                    started()
                 }
-                .buttonStyle(PrimaryButtonStyle())
-                .disabled(AppModel.isEmpty(model.manualSelection))
+            } label: {
+                Text("Go out")
             }
+            .buttonStyle(PrimaryButtonStyle())
+            .disabled(AppModel.isEmpty(model.manualSelection))
         }
     }
 
-    private static let lengths: [(minutes: Int, label: LocalizedStringKey)] = [
-        (20, "20 minutes"),
-        (60, "1 hour"),
-        (120, "2 hours"),
-    ]
+    private static let shortest = TimeInterval(RegularSchedule.minimumMinutes * 60)
+
+    /// How long a trip started at `now` would run.
+    private func length(from now: Date) -> TimeInterval {
+        HandTrip.end(backAt: backAt, after: now, calendar: .current).map { $0.timeIntervalSince(now) } ?? 0
+    }
 }

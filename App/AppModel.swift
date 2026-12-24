@@ -354,8 +354,9 @@ final class AppModel {
 
     // MARK: Trips
 
+    /// Starts a trip from "Go out" that runs until `end`. Returns false and sets `message` if it can't.
     @discardableResult
-    func startManualTrip(minutes: Int) -> Bool {
+    func startManualTrip(until end: Date) -> Bool {
         guard let engine else { return false }
         guard hasScreenTimeAccess else {
             message = Message(text: String(localized: "Turn on Screen Time access first."))
@@ -373,12 +374,15 @@ final class AppModel {
             message = Message(text: Self.overLimitText)
             return false
         }
-        guard minutes >= RegularSchedule.minimumMinutes else { return false }
         let now = Date.now
+        guard end.timeIntervalSince(now) >= TimeInterval(RegularSchedule.minimumMinutes * 60) else {
+            message = Message(text: String(localized: "A trip is at least 20 minutes."))
+            return false
+        }
         let trip = TripConfig(
             id: UUID(),
             name: String(localized: "Out now"),
-            timing: .manual(start: now, end: now.addingTimeInterval(TimeInterval(minutes * 60))),
+            timing: .manual(start: now, end: end),
             selection: manualSelection,
             unlockRule: manualUnlockRule
         )

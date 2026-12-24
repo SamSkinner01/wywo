@@ -157,15 +157,6 @@
         }
       }
     },
-    "1 hour" : {
-
-    },
-    "2 hours" : {
-
-    },
-    "20 minutes" : {
-
-    },
     "A drawing of %@. The photo is coming soon." : {
 
     },
@@ -186,6 +177,9 @@
       }
     },
     "A trip can't be longer than a week." : {
+
+    },
+    "A trip is at least 20 minutes." : {
 
     },
     "A trip needs to be at least 20 minutes." : {
@@ -739,6 +733,9 @@
 
     },
     "That tag doesn't end this trip." : {
+
+    },
+    "That's %@ from now." : {
 
     },
     "That's not your paired code." : {
