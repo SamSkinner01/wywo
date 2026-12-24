@@ -78,6 +78,7 @@ struct PassportFlow: View {
 /// This month's stamps, the streak and the time back. See design/Passport.dc.html.
 private struct PassportScreen: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var month: DayKey?
     /// The day whose letter is open, from a tap on its stamp.
     @State private var openDay: OpenDay?
@@ -94,6 +95,14 @@ private struct PassportScreen: View {
         Poster(spacing: 20) {
             HStack(alignment: .center, spacing: 12) {
                 Heading(Text(verbatim: monthName(shownMonth)))
+                    .accessibilityActions {
+                        if let earlier = neighbor(-1) {
+                            Button { show(earlier) } label: { Text("Earlier month") }
+                        }
+                        if let later = neighbor(1) {
+                            Button { show(later) } label: { Text("Later month") }
+                        }
+                    }
                 NavigationLink(value: SettingsRoute.settings) {
                     Text("Settings")
                 }
@@ -135,6 +144,18 @@ private struct PassportScreen: View {
         }
     }
 
+    /// The month before or after the one shown, if there is one.
+    private func neighbor(_ step: Int) -> DayKey? {
+        guard let index = months.firstIndex(of: shownMonth), months.indices.contains(index + step) else { return nil }
+        return months[index + step]
+    }
+
+    /// For VoiceOver, which can't swipe the months: moves, then says which month it is.
+    private func show(_ newMonth: DayKey) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { month = newMonth }
+        AccessibilityNotification.Announcement(monthName(newMonth)).post()
+    }
+
     /// Every month from the first trip's to this one, like a calendar.
     private var months: [DayKey] {
         let latest = journey.today.monthStart
@@ -173,51 +194,55 @@ private struct Stat: View {
     }
 }
 
-/// Months side by side: swipe between them, or use Earlier and Later.
+/// The months side by side, a page each, swiped like a calendar. A page runs to the screen's edges, so a strip
+/// of the month beside this one shows in the margin: that strip is the only sign there's more to swipe to.
+/// In the first month there's none.
 private struct MonthPager: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var selection: DayKey
     let months: [DayKey]
     let open: (DayKey) -> Void
 
+    /// The space between months. The rest of the side margin is the strip of the next month that shows.
+    private static let gap: CGFloat = 8
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            // Above the grid, so they're seen without scrolling. Always there, dimmed when there's no month
-            // that way, so the first month already shows that earlier ones will be kept.
-            HStack {
-                link(Text("Earlier"), step: -1)
-                Spacer()
-                link(Text("Later"), step: 1)
-            }
-            TabView(selection: $selection) {
+        ScrollView(.horizontal) {
+            LazyHStack(alignment: .top, spacing: Self.gap) {
                 ForEach(months, id: \.self) { month in
-                    MonthGrid(month: month, open: open)
-                        .frame(maxHeight: .infinity, alignment: .top)
-                        .tag(month)
+                    page(month).containerRelativeFrame(.horizontal)
                 }
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: MonthGrid.height)
+            .scrollTargetLayout()
         }
+        .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
+        .scrollPosition(id: Binding(get: { selection }, set: { if let month = $0 { selection = month } }))
+        .defaultScrollAnchor(.trailing)
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .safeAreaPadding(.horizontal, Metrics.sidePadding)
+        .frame(height: MonthGrid.height)
+        // Out to the screen's edges, past the page's side margins.
+        .padding(.horizontal, -Metrics.sidePadding)
     }
 
-    private func link(_ label: Text, step: Int) -> some View {
-        let enabled = target(step) != nil
-        return Button { move(by: step) } label: { label }
-            .buttonStyle(LinkButtonStyle())
-            .fixedSize()
-            .opacity(enabled ? 1 : 0.35)
-            .disabled(!enabled)
-    }
-
-    private func target(_ step: Int) -> DayKey? {
-        guard let index = months.firstIndex(of: selection), months.indices.contains(index + step) else { return nil }
-        return months[index + step]
-    }
-
-    private func move(by step: Int) {
-        guard let month = target(step) else { return }
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { selection = month }
+    /// Only the month in view takes taps on its stamps. The strip of a month beside it moves to that month.
+    /// VoiceOver uses the month name's actions instead, so it skips months not in view.
+    private func page(_ month: DayKey) -> some View {
+        let shown = month == selection
+        return MonthGrid(month: month, open: open)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .allowsHitTesting(shown)
+            .overlay {
+                if !shown {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { selection = month }
+                        }
+                }
+            }
+            .accessibilityHidden(!shown)
     }
 }
 
