@@ -50,4 +50,23 @@ public enum UnlockSecret {
         guard token.count == tokenLength else { return false }
         return storedHashes.contains(hash(token))
     }
+
+    /// The paired tags or codes that end a trip: the ones it chose, or any if it chose none.
+    /// A trip whose chosen ones were all forgotten takes any again, so it's never left with only emergency exits.
+    public static func accepted(paired: Set<String>, chosen: Set<String>?) -> Set<String> {
+        let stillPaired = chosen.map { $0.intersection(paired) } ?? []
+        return stillPaired.isEmpty ? paired : stillPaired
+    }
+
+    public enum Verdict: Equatable, Sendable {
+        case accepted
+        /// Paired, but this trip chose others.
+        case notForThisTrip
+        case notPaired
+    }
+
+    public static func verdict(for token: Data, paired: Set<String>, chosen: Set<String>?) -> Verdict {
+        if matches(token, storedHashes: accepted(paired: paired, chosen: chosen)) { return .accepted }
+        return matches(token, storedHashes: paired) ? .notForThisTrip : .notPaired
+    }
 }

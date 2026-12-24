@@ -114,4 +114,35 @@ struct UnlockSecretTests {
         #expect(UnlockSecret.token(fromQRPayload: "wywo-unlock:" + String(repeating: "A", count: 200)) == nil)
         #expect(UnlockSecret.token(fromQRPayload: payload + "!") == nil)
     }
+
+    @Test func aTripTakesAnyPairedTagUnlessItChoseSome() {
+        var generator = SeededGenerator(state: 9)
+        let desk = UnlockSecret.makeToken(using: &generator)
+        let door = UnlockSecret.makeToken(using: &generator)
+        let stranger = UnlockSecret.makeToken(using: &generator)
+        let paired: Set = [UnlockSecret.hash(desk), UnlockSecret.hash(door)]
+
+        #expect(UnlockSecret.verdict(for: desk, paired: paired, chosen: nil) == .accepted)
+        #expect(UnlockSecret.verdict(for: door, paired: paired, chosen: nil) == .accepted)
+        #expect(UnlockSecret.verdict(for: stranger, paired: paired, chosen: nil) == .notPaired)
+
+        let onlyDesk: Set = [UnlockSecret.hash(desk)]
+        #expect(UnlockSecret.verdict(for: desk, paired: paired, chosen: onlyDesk) == .accepted)
+        #expect(UnlockSecret.verdict(for: door, paired: paired, chosen: onlyDesk) == .notForThisTrip)
+        #expect(UnlockSecret.verdict(for: stranger, paired: paired, chosen: onlyDesk) == .notPaired)
+    }
+
+    @Test func aTripWhoseChosenTagsWereForgottenTakesAnyAgain() {
+        var generator = SeededGenerator(state: 11)
+        let desk = UnlockSecret.makeToken(using: &generator)
+        let door = UnlockSecret.makeToken(using: &generator)
+        let forgotten = UnlockSecret.hash(UnlockSecret.makeToken(using: &generator))
+        let paired: Set = [UnlockSecret.hash(desk), UnlockSecret.hash(door)]
+
+        #expect(UnlockSecret.accepted(paired: paired, chosen: [forgotten]) == paired)
+        #expect(UnlockSecret.accepted(paired: paired, chosen: []) == paired)
+        #expect(UnlockSecret.accepted(paired: paired, chosen: [forgotten, UnlockSecret.hash(door)]) == [UnlockSecret.hash(door)])
+        #expect(UnlockSecret.verdict(for: desk, paired: paired, chosen: [forgotten]) == .accepted)
+        #expect(UnlockSecret.accepted(paired: [], chosen: [forgotten]).isEmpty)
+    }
 }
