@@ -181,7 +181,14 @@ private struct MonthPager: View {
     let open: (DayKey) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 4) {
+            // Above the grid, so they're seen without scrolling. Always there, dimmed when there's no month
+            // that way, so the first month already shows that earlier ones will be kept.
+            HStack {
+                link(Text("Earlier"), step: -1)
+                Spacer()
+                link(Text("Later"), step: 1)
+            }
             TabView(selection: $selection) {
                 ForEach(months, id: \.self) { month in
                     MonthGrid(month: month, open: open)
@@ -191,22 +198,26 @@ private struct MonthPager: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .frame(height: MonthGrid.height)
-            if months.count > 1 {
-                HStack {
-                    Button { move(by: -1) } label: { Text("Earlier") }
-                        .disabled(selection == months.first)
-                    Spacer()
-                    Button { move(by: 1) } label: { Text("Later") }
-                        .disabled(selection == months.last)
-                }
-                .buttonStyle(LinkButtonStyle())
-            }
         }
     }
 
+    private func link(_ label: Text, step: Int) -> some View {
+        let enabled = target(step) != nil
+        return Button { move(by: step) } label: { label }
+            .buttonStyle(LinkButtonStyle())
+            .fixedSize()
+            .opacity(enabled ? 1 : 0.35)
+            .disabled(!enabled)
+    }
+
+    private func target(_ step: Int) -> DayKey? {
+        guard let index = months.firstIndex(of: selection), months.indices.contains(index + step) else { return nil }
+        return months[index + step]
+    }
+
     private func move(by step: Int) {
-        guard let index = months.firstIndex(of: selection), months.indices.contains(index + step) else { return }
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { selection = months[index + step] }
+        guard let month = target(step) else { return }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { selection = month }
     }
 }
 
