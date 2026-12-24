@@ -419,7 +419,7 @@
       "id": "whitby",
       "name": "Whitby",
       "country": "England",
-      "status": "check_photo",
+      "status": "ready",
       "drawing": "steps",
       "fact": "199 steps lead from the town up toward the abbey.",
       "factSource": {
@@ -430,19 +430,19 @@
         "title": "199 steps",
         "pageUrl": "https://commons.wikimedia.org/wiki/File:Whitby_-_199_steps_%282978729265%29.jpg",
         "photographer": "Paul Stephenson",
-        "license": "Not confirmed"
+        "license": "CC BY 2.0"
       },
       "letters": {
         "penny": "I climbed all 199 steps. The view was great. I missed it, I was counting.",
-        "walt": null,
-        "dot": null
+        "walt": "Everyone else climbed the 199 steps. I flew up to the abbey. Took the shortcut down, past the bakery.",
+        "dot": "I'm on step one of 199. The abbey isn't going anywhere. Neither am I, really."
       }
     },
     {
       "id": "hallstatt",
       "name": "Hallstatt",
       "country": "Austria",
-      "status": "check_photo",
+      "status": "ready",
       "drawing": "boat",
       "fact": "Only 741 people live here (2026).",
       "factSource": {
@@ -452,20 +452,20 @@
       "photo": {
         "title": "Hallstatt from the lake",
         "pageUrl": "https://commons.wikimedia.org/wiki/File:Hallstatt_-_8856135370.jpg",
-        "photographer": "Not confirmed",
+        "photographer": "Kevin Poh",
         "license": "CC BY 2.0"
       },
       "letters": {
         "penny": "741 people live here. I said hello to nine.",
-        "walt": null,
-        "dot": null
+        "walt": "741 people live here, and I think I met all of them at the bakery.",
+        "dot": "I'm meeting the 741 people who live here one at a time. Lovely so far."
       }
     },
     {
       "id": "mostar",
       "name": "Mostar",
       "country": "Bosnia",
-      "status": "check_photo",
+      "status": "ready",
       "drawing": "bridge",
       "fact": "The Old Bridge is 24 meters high and only 4 meters wide.",
       "factSource": {
@@ -474,21 +474,21 @@
       },
       "photo": {
         "title": "The Old Bridge",
-        "pageUrl": "https://en.wikipedia.org/wiki/File:Mostar_Bridge_from_upstream_%284060852098%29.jpg",
-        "photographer": "Not confirmed",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Mostar_Bridge_from_upstream_%284060852098%29.jpg",
+        "photographer": "Tony Hisgett",
         "license": "CC BY 2.0"
       },
       "letters": {
         "penny": "People dive off this bridge. I am an envelope. I watched.",
-        "walt": null,
-        "dot": null
+        "walt": "Skipped the Old Bridge. Only 4 meters wide, and I don't need it anyway. Flew across to the bakery side.",
+        "dot": "A bridge 4 meters wide is plenty of room for me. I'm taking my time, and the middle."
       }
     },
     {
       "id": "hay-on-wye",
       "name": "Hay-on-Wye",
       "country": "Wales",
-      "status": "check_photo",
+      "status": "ready",
       "drawing": "book",
       "fact": "It has an honesty bookshop where you leave your money in a box.",
       "factSource": {
@@ -499,19 +499,19 @@
         "title": "The Honest Bookshop",
         "pageUrl": "https://commons.wikimedia.org/wiki/File:Hay_on_Wye_bookshop1.JPG",
         "photographer": "Nexxo",
-        "license": "Not confirmed"
+        "license": "Public domain"
       },
       "letters": {
         "penny": "You take a book and leave money in a box. No one watches. I still felt watched.",
-        "walt": null,
-        "dot": null
+        "walt": "Found the honesty bookshop. Took a book about bakeries and left my money in the box. Honest pigeon.",
+        "dot": "I'm at the honesty bookshop. I've chosen a book. I'll put my money in the box when I've finished the first page."
       }
     },
     {
       "id": "ella",
       "name": "Ella",
       "country": "Sri Lanka",
-      "status": "check_photo",
+      "status": "ready",
       "drawing": "train",
       "fact": "Trains cross a bridge here with nine arches.",
       "factSource": {
@@ -519,22 +519,22 @@
         "url": "https://commons.wikimedia.org/wiki/File:Nine_Arch_Bridge_in_Ella.jpg"
       },
       "photo": {
-        "title": "Nine Arch Bridge",
-        "pageUrl": "https://commons.wikimedia.org/wiki/File:Nine_Arch_Bridge_in_Ella.jpg",
-        "photographer": "Dilshan255",
-        "license": "CC BY-SA 4.0 (find another)"
+        "title": "A train on the Nine Arch Bridge",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Civilization_meets_Jungle_%2844753903400%29.jpg",
+        "photographer": "Fabian Greiler",
+        "license": "CC BY 2.0"
       },
       "letters": {
         "penny": "Nine arches. I walked under every one. The train did not wait.",
-        "walt": null,
-        "dot": null
+        "walt": "Nine arches on the bridge. I flew through the middle one while a train went over. Shortcut, then bakery.",
+        "dot": "I'm under the first of the nine arches. A train went over. I waved. I'll do the next arch tomorrow."
       }
     },
     {
       "id": "tromso",
       "name": "Tromsø",
       "country": "Norway",
-      "status": "check_photo",
+      "status": "ready",
       "drawing": "night",
       "fact": "You can see the northern lights from here.",
       "factSource": {
@@ -542,22 +542,22 @@
         "url": "https://commons.wikimedia.org/wiki/File:Northern_lights_in_Tromsoe.jpg"
       },
       "photo": {
-        "title": "Northern lights",
-        "pageUrl": "https://commons.wikimedia.org/wiki/File:Northern_lights_in_Tromsoe.jpg",
-        "photographer": "Gunnar Hildonen",
-        "license": "CC BY-SA 2.0 (find another)"
+        "title": "Northern lights over Tromsø",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Winter_%286938288957%29.jpg",
+        "photographer": "Moyan Brenn",
+        "license": "CC BY 2.0"
       },
       "letters": {
         "penny": "The sky turned green. I assumed I had done something wrong.",
-        "walt": null,
-        "dot": null
+        "walt": "Saw the northern lights. Followed them as a shortcut. They don't go to the bakery. Lesson learned.",
+        "dot": "The northern lights came out. I'd only just arrived. Good timing, for once."
       }
     },
     {
       "id": "sossusvlei",
       "name": "Sossusvlei",
       "country": "Namibia",
-      "status": "check_photo",
+      "status": "ready",
       "drawing": "desert",
       "fact": "Some of the dunes here are over 300 meters tall.",
       "factSource": {
@@ -565,87 +565,107 @@
         "url": "https://commons.wikimedia.org/wiki/File:350m_D%C3%BCne_Deadvlei_Sossusvlei.JPG"
       },
       "photo": {
-        "title": "Dunes and shadows",
-        "pageUrl": "https://commons.wikimedia.org/wiki/File:Sossusvlei,_Namibia,_2018-08-06,_DD_040.jpg",
-        "photographer": "Diego Delso",
-        "license": "CC BY-SA 4.0 (find another)"
+        "title": "Dune 45",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Duna_%C4%8D._45,_pou%C5%A1%C5%A5_Namib_-_Namibie_-_panoramio_%285%29.jpg",
+        "photographer": "Pavel Špindler",
+        "license": "CC BY 3.0"
       },
       "letters": {
         "penny": "I climbed a very tall dune. I slid down faster. Zero steps counted.",
-        "walt": null,
-        "dot": null
+        "walt": "Flew over a dune more than 300 meters tall. Shortcuts out here are all up and down. I'm dreaming of bread.",
+        "dot": "The big dunes go up more than 300 meters. I'm starting with a small one. It's a very good small one."
       }
     },
     {
       "id": "zermatt",
       "name": "Zermatt",
       "country": "Switzerland",
-      "status": "incomplete",
+      "status": "ready",
       "drawing": "peak",
       "fact": "Fuel-burning cars aren't allowed in town, so their smoke can't hide the Matterhorn.",
       "factSource": {
         "label": "Wikipedia",
         "url": "https://en.wikipedia.org/wiki/Zermatt"
       },
-      "photo": null,
+      "photo": {
+        "title": "The Matterhorn from Zermatt",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Zermatt_-_panoramio_%285%29.jpg",
+        "photographer": "Pavel Špindler",
+        "license": "CC BY 3.0"
+      },
       "letters": {
-        "penny": null,
-        "walt": null,
-        "dot": null
+        "penny": "No fuel-burning cars in town, so I counted mountains instead. I got as far as the Matterhorn and stopped to look.",
+        "walt": "No fuel-burning cars to dodge on my shortcut to the bakery. Clear view of the Matterhorn the whole way.",
+        "dot": "Fuel-burning cars aren't allowed, so I cross the street at my own speed. The Matterhorn doesn't mind."
       }
     },
     {
       "id": "trieste",
       "name": "Trieste",
       "country": "Italy",
-      "status": "incomplete",
+      "status": "ready",
       "drawing": "cup",
       "fact": "Its port supplies more than 40% of Italy's coffee.",
       "factSource": {
         "label": "Wikipedia",
         "url": "https://en.wikipedia.org/wiki/Trieste"
       },
-      "photo": null,
+      "photo": {
+        "title": "Port of Trieste",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Port_of_Trieste_21.jpg",
+        "photographer": "SIG SG 510",
+        "license": "CC0"
+      },
       "letters": {
-        "penny": null,
-        "walt": null,
-        "dot": null
+        "penny": "More than 40% of the country's coffee comes in through this port. I had one cup. My stamp is still buzzing.",
+        "walt": "A lot of the country's coffee comes through this port. More than 40%. I took my cup to the bakery. Coffee needs a pastry.",
+        "dot": "This port brings in more than 40% of the country's coffee. I ordered one. I'm letting it cool. I'm good at waiting."
       }
     },
     {
       "id": "monteverde",
       "name": "Monteverde",
       "country": "Costa Rica",
-      "status": "incomplete",
+      "status": "ready",
       "drawing": "forest",
       "fact": "The cloud forest reserve nearby has 400 kinds of birds.",
       "factSource": {
         "label": "Wikipedia",
         "url": "https://en.wikipedia.org/wiki/Monteverde_Cloud_Forest_Reserve"
       },
-      "photo": null,
+      "photo": {
+        "title": "Hanging bridge in Monteverde",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Hanging_bridge_in_Monteverde.jpg",
+        "photographer": "Alessandro Vernet",
+        "license": "CC BY 2.0"
+      },
       "letters": {
-        "penny": null,
-        "walt": null,
-        "dot": null
+        "penny": "400 kinds of birds live in the cloud forest. I tried to count them. The cloud kept getting in the way.",
+        "walt": "There are 400 kinds of birds in the cloud forest. None of them knew a shortcut. I showed them mine.",
+        "dot": "The cloud forest is very quiet, apart from the birds. All 400 kinds, I think. I'm staying until the cloud lifts."
       }
     },
     {
       "id": "kuranda",
       "name": "Kuranda",
       "country": "Australia",
-      "status": "incomplete",
+      "status": "ready",
       "drawing": "train",
       "fact": "The railway up to the town has 15 hand-made tunnels and 37 bridges.",
       "factSource": {
         "label": "Wikipedia",
         "url": "https://en.wikipedia.org/wiki/Kuranda_Scenic_Railway"
       },
-      "photo": null,
+      "photo": {
+        "title": "Kuranda Scenic Railway",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Kuranda_Scenic_Railway.jpg",
+        "photographer": "HannahChen",
+        "license": "CC0"
+      },
       "letters": {
-        "penny": null,
-        "walt": null,
-        "dot": null
+        "penny": "15 tunnels, 37 bridges. I counted all of them on the way up. I've never been so busy on a train.",
+        "walt": "The railway up has 37 bridges. I didn't need any of them. Flew straight to the bakery.",
+        "dot": "Someone made 15 tunnels by hand for this railway. I'm in the first one. I appreciate the work."
       }
     },
     {
@@ -661,9 +681,9 @@
       },
       "photo": null,
       "letters": {
-        "penny": null,
-        "walt": null,
-        "dot": null
+        "penny": "I counted the seaweed farmers. About 50, mostly women. I didn't try to count the seaweed.",
+        "walt": "Watched the seaweed farmers at work. I offered them my shortcut to the bakery. They were busy.",
+        "dot": "I'm resting on some seaweed. Someone farmed it. I said thank you."
       }
     }
   ]

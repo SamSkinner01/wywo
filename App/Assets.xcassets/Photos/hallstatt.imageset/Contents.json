@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "hallstatt.jpg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
