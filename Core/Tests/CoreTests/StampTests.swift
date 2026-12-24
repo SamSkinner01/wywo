@@ -172,7 +172,7 @@ struct ItineraryTests {
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "App/Places/places.json")
         let catalog = try PlaceCatalog(json: Data(contentsOf: url))
-        #expect(catalog.ready.count == 29)
+        #expect(catalog.ready.count == 30)
         for place in catalog.ready {
             #expect(Traveler.allCases.allSatisfy { place.letter(from: $0) != nil }, "\(place.id) is missing a letter")
             #expect(place.photo != nil && place.factSource != nil, "\(place.id) is missing its photo or fact source")

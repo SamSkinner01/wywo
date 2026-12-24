@@ -672,14 +672,19 @@
       "id": "jambiani",
       "name": "Jambiani",
       "country": "Tanzania",
-      "status": "incomplete",
+      "status": "ready",
       "drawing": "palm",
       "fact": "About 50 people farm seaweed here, most of them women.",
       "factSource": {
         "label": "Wikipedia",
         "url": "https://en.wikipedia.org/wiki/Jambiani"
       },
-      "photo": null,
+      "photo": {
+        "title": "Seaweed farm in Jambiani",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Jambiani_seaweed_farm.jpg",
+        "photographer": "Matt Kieffer",
+        "license": "CC BY-SA 2.0"
+      },
       "letters": {
         "penny": "I counted the seaweed farmers. About 50, mostly women. I didn't try to count the seaweed.",
         "walt": "Watched the seaweed farmers at work. I offered them my shortcut to the bakery. They were busy.",
