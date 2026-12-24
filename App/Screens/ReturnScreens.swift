@@ -164,7 +164,8 @@ private struct LetterPage: View {
 
     private var letter: String {
         switch pending.kind {
-        case .firstOfDay(let visit): Letters.letter(for: visit, place: journey.place(visit.placeID), traveler: traveler)
+        // SPEC §7: the generated letter if one passed, otherwise the written one.
+        case .firstOfDay(let visit): pending.letter ?? Letters.letter(for: visit, place: journey.place(visit.placeID), traveler: traveler)
         case .later: Letters.laterLine(traveler)
         case .endedEarly: Letters.earlyLine(traveler)
         }

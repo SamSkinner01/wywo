@@ -96,7 +96,7 @@ enum SampleData {
         try? files.profile.save(profile)
     }
 
-    /// `-sampleRoute settings`, `trips`, `trip`, `newTrip`, `tags`, `who`, `goal`, `credits` or `goOut`.
+    /// `-sampleRoute settings`, `trips`, `trip`, `newTrip`, `tags`, `who`, `goal`, `credits`, `goOut` or `letters`.
     @MainActor
     static var route: [SettingsRoute] {
         guard screen != nil else { return [] }
@@ -110,6 +110,7 @@ enum SampleData {
         case "goal": [.settings, .goal]
         case "credits": [.settings, .credits]
         case "goOut": [.goOut]
+        case "letters": [.settings, .testing, .letters]
         default: []
         }
     }

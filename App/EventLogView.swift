@@ -7,6 +7,11 @@ struct EventLogView: View {
 
     var body: some View {
         List {
+            Section {
+                NavigationLink(value: SettingsRoute.letters) {
+                    Text("Generated letters")
+                }
+            }
             Section("Registered with the system") {
                 if model.registered.isEmpty {
                     Text("Nothing registered.").foregroundStyle(.secondary)

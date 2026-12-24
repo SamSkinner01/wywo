@@ -14,6 +14,7 @@ enum Log {
     private static let subsystem = Bundle.main.bundleIdentifier ?? "wywo"
     static let trips = Logger(subsystem: subsystem, category: "trips")
     static let files = Logger(subsystem: subsystem, category: "files")
+    static let letters = Logger(subsystem: subsystem, category: "letters")
 }
 
 /// Files the app and its extensions share, all inside one App Group container.

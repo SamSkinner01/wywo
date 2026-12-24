@@ -14,6 +14,7 @@ enum SettingsRoute: Hashable {
     case who
     case credits
     case testing
+    case letters
 }
 
 /// The home screen and everything reached from it.
@@ -68,6 +69,8 @@ struct PassportFlow: View {
             CreditsScreen()
         case .testing:
             EventLogView()
+        case .letters:
+            LetterLab()
         }
     }
 }

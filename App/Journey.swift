@@ -25,6 +25,8 @@ final class Journey {
         let day: DayKey
         /// Who went out.
         let traveler: Traveler
+        /// A generated letter for the day's place, if one was made ahead. Otherwise the written one is shown.
+        var letter: String? = nil
     }
 
     private(set) var profile = Profile()
@@ -39,6 +41,7 @@ final class Journey {
     private(set) var pendingTravelerStamp: DayKey?
 
     private let files: SharedFiles?
+    let writer = LetterWriter()
 
     init(files: SharedFiles?) {
         self.files = files
@@ -170,7 +173,14 @@ final class Journey {
         self.profile = profile
         streak = Streak.current(earned: earnedDays, today: today, restDays: profile.restDays, firstWeekday: calendar.firstWeekday)
         scheduleTodaysNotice(files: files, now: now, calendar: calendar)
+        if profile.setupDone {
+            let next = Itinerary.upcoming(order: profile.placeOrder, ready: readyIDs, visits: self.visits, count: Self.lettersAhead)
+            writer.fillAhead(next.compactMap(place), catalog: catalog)
+        }
     }
+
+    /// How many places ahead get generated letters, for each traveler.
+    static let lettersAhead = 2
 
     private func makeReturn(_ record: TripRecord, calendar: Calendar) -> Return? {
         guard let day = Days.day(of: record, calendar: calendar) else { return nil }
@@ -182,7 +192,9 @@ final class Journey {
             return Return(record: record, kind: .endedEarly, day: day, traveler: traveler)
         case .finished:
             if earnedDay(for: day)?.occurrenceID == record.occurrenceID, let visit = visit(for: day) {
-                return Return(record: record, kind: .firstOfDay(visit), day: day, traveler: traveler)
+                // Only new places get a generated letter; return visits and everyday stamps keep their lines.
+                let letter = visit.kind == .place ? place(visit.placeID).flatMap { writer.letter(for: day, place: $0, traveler: traveler) } : nil
+                return Return(record: record, kind: .firstOfDay(visit), day: day, traveler: traveler, letter: letter)
             }
             return Return(record: record, kind: .later, day: day, traveler: traveler)
         }

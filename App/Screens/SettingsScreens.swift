@@ -60,7 +60,7 @@ struct SettingsScreen: View {
                 }
                 row(.credits, title: Text("Credits"), detail: Text("Photos, facts and fonts"))
                 RowDivider()
-                row(.testing, title: Text("For testing"), detail: Text("Event log and schedules"))
+                row(.testing, title: Text("For testing"), detail: Text("Event log, schedules and generated letters"))
                 RowDivider()
             }
             Text("Facts and photos from Wikidata, Wikipedia and Wikimedia Commons.")
