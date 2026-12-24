@@ -8,10 +8,13 @@ enum Schedules {
     /// Apple allows at most 20 monitored activities, app and extensions together.
     static let maximumActivities = 20
 
+    /// The trip's activity name, which carries its ID and kind. See `TripKey`.
     static func activityName(for trip: TripConfig) -> DeviceActivityName {
         DeviceActivityName(TripKey.activityName(for: trip.id, kind: trip.kind))
     }
 
+    /// What the system watches: a regular trip's start and end times, repeating daily, or the exact start and end
+    /// of a trip started by hand.
     static func schedule(for trip: TripConfig, calendar: Calendar) -> DeviceActivitySchedule {
         switch trip.timing {
         case .regular(let regular):
@@ -41,6 +44,7 @@ enum Schedules {
         Log.trips.info("Registered \(name.rawValue, privacy: .public)")
     }
 
+    /// Stops monitoring a trip.
     static func unregister(_ trip: TripConfig) {
         DeviceActivityCenter().stopMonitoring([activityName(for: trip)])
     }

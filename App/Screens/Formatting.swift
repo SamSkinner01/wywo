@@ -2,6 +2,7 @@ import Core
 import FamilyControls
 import SwiftUI
 
+/// A regular trip's schedule in words.
 enum ScheduleText {
     /// "Weekdays", "Every day", "Weekends" or a list such as "Mon, Wed and Fri".
     static func days(_ days: Set<Weekday>) -> String {
@@ -18,6 +19,7 @@ enum ScheduleText {
             .formatted(.list(type: .and, width: .short))
     }
 
+    /// "9:00 AM to 5:00 PM", in the user's time format.
     static func times(_ schedule: RegularSchedule) -> String {
         let start = date(schedule.start).formatted(date: .omitted, time: .shortened)
         let end = date(schedule.end).formatted(date: .omitted, time: .shortened)
@@ -29,10 +31,12 @@ enum ScheduleText {
         String(localized: "\(days(schedule.days)), \(times(schedule))")
     }
 
+    /// Today at a clock time, for formatting it and for the time wheel.
     static func date(_ time: ClockTime) -> Date {
         Calendar.current.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: .now) ?? .now
     }
 
+    /// A date's time of day, to the minute.
     static func clock(_ date: Date) -> ClockTime {
         let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
         return ClockTime(hour: parts.hour ?? 0, minute: parts.minute ?? 0) ?? ClockTime(hour: 0, minute: 0)!
@@ -44,6 +48,7 @@ enum ScheduleText {
     }
 }
 
+/// Lengths of time in words.
 enum DurationText {
     /// "2 hours", "45 minutes", "1 hour, 20 minutes". At least a minute.
     static func back(_ seconds: TimeInterval) -> String {
@@ -60,8 +65,10 @@ enum DurationText {
     }
 }
 
-/// "4 apps, 2 websites". The app can't read names: chosen apps are opaque tokens.
+/// What a selection closes, in words, such as "4 apps, 2 websites". The app can't read names: chosen apps are
+/// opaque tokens.
 struct SelectionText {
+    /// How many apps, categories and websites are chosen, such as "4 apps, 2 websites". Nil if none are.
     static func summary(_ selection: FamilyActivitySelection) -> String? {
         let apps = selection.applicationTokens.count
         let categories = selection.categoryTokens.count
@@ -74,6 +81,7 @@ struct SelectionText {
         return parts.formatted(.list(type: .and, width: .narrow))
     }
 
+    /// "4 apps, 2 websites closed", or "Nothing closed".
     static func closed(_ selection: FamilyActivitySelection) -> String {
         guard let summary = summary(selection) else { return String(localized: "Nothing closed") }
         return String(localized: "\(summary) closed")
@@ -82,6 +90,7 @@ struct SelectionText {
 
 /// The four ways back in, as the trip editor shows them.
 enum UnlockRuleText {
+    /// A rule's name, such as "Wait 5 minutes".
     static func title(_ rule: UnlockRule) -> String {
         switch rule {
         case .justTap: String(localized: "Just tap")
@@ -91,6 +100,7 @@ enum UnlockRuleText {
         }
     }
 
+    /// A rule's one-line reason, such as "Usually the urge passes".
     static func subtitle(_ rule: UnlockRule) -> String {
         switch rule {
         case .justTap: String(localized: "No questions asked")

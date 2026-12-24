@@ -9,10 +9,12 @@ struct LetterLab: View {
     @State private var queue: [(Place, Traveler)] = []
     @State private var writing = false
 
+    /// One try at a letter for a place and traveler.
     struct Result: Identifiable {
         let id = UUID()
         let place: Place
         let traveler: Traveler
+        /// The letter, or why none passed.
         let outcome: LetterMaker.Outcome
     }
 

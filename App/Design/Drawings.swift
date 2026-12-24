@@ -5,6 +5,7 @@ import SwiftUI
 enum Drawings {
     // MARK: Travelers (196 × 146)
 
+    /// A traveler's drawing.
     static func traveler(_ traveler: Traveler) -> VectorDrawing {
         switch traveler {
         case .penny: penny
@@ -13,6 +14,7 @@ enum Drawings {
         }
     }
 
+    /// Penny the envelope.
     static let penny = VectorDrawing(width: 196, height: 146, shapes: [
         .path("M62 104L50 132H38M98 104L112 128L124 124", stroke: .ink, width: 5),
         VectorShape.rect(24, 26, 112, 78, radius: 6, fill: .white, stroke: .ink, lineWidth: 5).rotated(-4, around: 80, 65),
@@ -24,6 +26,7 @@ enum Drawings {
         .path("M76 88Q83 94 90 87", stroke: .ink, width: 4),
     ])
 
+    /// Walt the pigeon.
     static let walt = VectorDrawing(width: 196, height: 146, shapes: [
         .path("M84 122V140H98M108 122V140H122", stroke: .ink, width: 5),
         .path("M14 112L46 84C54 64 78 58 100 62C106 36 122 24 140 26C158 28 166 44 162 60C156 78 158 88 150 102C140 120 118 126 92 124C72 122 58 112 14 112Z", fill: .white, stroke: .ink, width: 5),
@@ -34,6 +37,7 @@ enum Drawings {
         .circle(144, 46, 4.5, fill: .ink),
     ])
 
+    /// Dot the snail.
     static let dot = VectorDrawing(width: 196, height: 146, shapes: [
         .path("M160 88L154 56M172 88L182 58", stroke: .ink, width: 5),
         .path("M12 136C26 134 28 118 44 116H128C146 116 150 102 150 92C152 80 180 78 182 94C186 118 178 136 156 136Z", fill: .white, stroke: .ink, width: 5),
@@ -86,6 +90,7 @@ enum Drawings {
         "post": "M36 58V34A14 14 0 0 1 64 34V58ZM42 38H58M36 48H64",
     ]
 
+    /// A stamp drawing's path data, by name. An unknown name gets the `light` drawing.
     static func icon(for drawing: String) -> String {
         icons[drawing] ?? icons["light"]!
     }

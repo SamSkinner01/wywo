@@ -9,6 +9,7 @@ import Observation
 final class Journey {
     /// The screen to show after a trip ends.
     struct Return: Identifiable, Equatable {
+        /// What the return brings.
         enum Kind: Equatable {
             /// The day's first finished trip: a place, a letter, a postcard side and a stamp.
             case firstOfDay(PlaceVisit)
@@ -18,8 +19,11 @@ final class Journey {
             case endedEarly
         }
 
+        /// The run's occurrence ID, which ``Profile/seenReturns`` remembers.
         var id: String { record.occurrenceID }
+        /// The run that ended.
         let record: TripRecord
+        /// What it brings.
         let kind: Kind
         /// The local day the trip belongs to.
         let day: DayKey
@@ -29,20 +33,30 @@ final class Journey {
         var letter: String? = nil
     }
 
+    /// The user's profile, as last loaded or saved.
     private(set) var profile = Profile()
+    /// Every place, from `places.json` in the app bundle.
     let catalog: PlaceCatalog
+    /// Each earned day's stamp, if it has one.
     private(set) var stamps: [DayKey: StampRecord] = [:]
-    /// Oldest first.
+    /// Each earned day's visit, oldest first.
     private(set) var visits: [PlaceVisit] = []
+    /// The days earned, worked out from the trip log.
     private(set) var earned: [EarnedDay] = []
+    /// The current streak, with the rest days it used.
     private(set) var streak = Streak(count: 0, restDays: [])
+    /// Today, as of the last refresh.
     private(set) var today: DayKey
+    /// The return screen due, if any: the latest ended trip not seen yet. Nil before setup is done.
     private(set) var pendingReturn: Return?
+    /// The latest day the traveler stamped that hasn't been shown yet.
     private(set) var pendingTravelerStamp: DayKey?
 
     private let files: SharedFiles?
+    /// Writes generated letters ahead, when they're on.
     let writer = LetterWriter()
 
+    /// Reads the place catalog and the saved profile. Without shared files, nothing is ever loaded or saved.
     init(files: SharedFiles?) {
         self.files = files
         catalog = Self.loadCatalog()
@@ -50,6 +64,7 @@ final class Journey {
         profile = files?.profile.load() ?? Profile()
     }
 
+    /// Reads `places.json` from the app bundle. An empty catalog if it can't.
     nonisolated static func loadCatalog() -> PlaceCatalog {
         guard let url = Bundle.main.url(forResource: "places", withExtension: "json"),
               let data = try? Data(contentsOf: url),
@@ -62,6 +77,7 @@ final class Journey {
 
     // MARK: Derived
 
+    /// The days earned, as a set.
     var earnedDays: Set<DayKey> { Set(earned.map(\.day)) }
     /// Where the passport starts: the day the user set the app up, or an earlier trip's day if there is one.
     /// Days before it aren't missed days.
@@ -69,12 +85,17 @@ final class Journey {
         let firstTrip = earned.map(\.day).min() ?? today
         return min(profile.startedOn ?? firstTrip, firstTrip)
     }
+    /// The IDs of the places ready to be visited.
     var readyIDs: Set<String> { Set(catalog.ready.map(\.id)) }
 
+    /// A day's visit, if it's earned and has one.
     func visit(for day: DayKey) -> PlaceVisit? { visits.first { $0.day == day } }
+    /// The trip that earned a day, if it's earned.
     func earnedDay(for day: DayKey) -> EarnedDay? { earned.first { $0.day == day } }
+    /// A place in the catalog, by ID.
     func place(_ id: String) -> Place? { catalog.place(id) }
 
+    /// True if the user can press a day's stamp: it's earned, not stamped yet, and not before today.
     func canStamp(_ day: DayKey) -> Bool {
         Stamping.canStamp(day, earned: earnedDays, stamps: stamps, today: today)
     }
@@ -123,6 +144,12 @@ final class Journey {
 
     // MARK: Refresh
 
+    /// Works out days, stamps, places and the streak again from the trip log. Does nothing without shared files.
+    ///
+    /// Saves what's new as it goes: the profile's seed, the place order when new places arrive, and once setup is
+    /// done, a traveler's (or blank) stamp for each earned day before today that nobody stamped, and a visit for
+    /// each newly earned day. Only the latest unseen ended trip gets a return screen; older ones are marked
+    /// seen. It also makes sure today's morning notice is waiting, and starts writing letters ahead.
     func update(records: [TripRecord], now: Date) {
         guard let files else { return }
         let calendar = Calendar.current
@@ -246,12 +273,14 @@ final class Journey {
         return true
     }
 
+    /// Marks the pending return as seen, so it isn't shown again.
     func finishReturn() {
         guard let pending = pendingReturn else { return }
         edit { $0.seenReturns = Self.trimmed($0.seenReturns + [pending.id]) }
         pendingReturn = nil
     }
 
+    /// Marks the pending traveler's stamp as shown, and cancels that day's morning notice.
     func finishTravelerStamp() {
         guard let day = pendingTravelerStamp else { return }
         edit { $0.travelerStampShownThrough = day }
@@ -270,14 +299,18 @@ final class Journey {
         }
     }
 
+    /// Saves new goals, cleaned by ``Profile/cleanGoals(_:)``.
     func setGoals(_ goals: [String]) { edit { $0.goals = Profile.cleanGoals(goals) } }
+    /// Turns the stamp's sound and buzz on or off.
     func setStampThunk(_ on: Bool) { edit { $0.stampThunk = on } }
 
+    /// Turns rest days on or off, and works out the streak again.
     func setRestDays(_ on: Bool) {
         edit { $0.restDays = on }
         streak = Streak.current(earned: earnedDays, today: today, restDays: on, firstWeekday: Calendar.current.firstWeekday)
     }
 
+    /// Turns Stamp for me on or off. Turning it off cancels today's morning notice.
     func setStampForMe(_ on: Bool) {
         edit { $0.stampForMe = on }
         if !on { MorningNotices.cancel(for: today) }

@@ -9,10 +9,13 @@ enum Shielding {
     /// Apple lets a store shield at most 50 apps, and at most 50 websites.
     static let maximumTokens = 50
 
+    /// A regular trip's own store, or the one that trips started by hand share.
     static func store(for tripID: UUID, kind: TripKey.Kind) -> ManagedSettingsStore {
         ManagedSettingsStore(named: ManagedSettingsStore.Name(TripKey.storeName(for: tripID, kind: kind)))
     }
 
+    /// Shields a selection's apps and websites in the trip's store. Each chosen category shields both its apps
+    /// and its websites.
     static func apply(_ selection: FamilyActivitySelection, tripID: UUID, kind: TripKey.Kind) {
         let store = store(for: tripID, kind: kind)
         let categories = selection.categoryTokens
@@ -22,6 +25,7 @@ enum Shielding {
         store.shield.webDomainCategories = categories.isEmpty ? nil : .specific(categories)
     }
 
+    /// Empties the trip's store. For a trip started by hand, that's the store they all share.
     static func clear(tripID: UUID, kind: TripKey.Kind) {
         store(for: tripID, kind: kind).clearAllSettings()
     }
@@ -36,16 +40,23 @@ enum Shielding {
 /// when the user starts a trip, ends one early, or opens the app after something was missed.
 /// Every step is safe to repeat.
 struct TripEngine {
+    /// The shared files it reads and writes.
     let files: SharedFiles
+    /// Which process is running it, recorded in every event it appends.
     let writer: EventWriter
     /// Called after a trip finishes on time, with the local day it belongs to.
     /// The monitor schedules the morning notice here, because the app may not be running.
     var finished: ((DayKey) -> Void)?
 
+    /// Every trip's settings.
     var configs: TripConfigStore { TripConfigStore(files: files) }
+    /// Every trip's latest run.
     var runs: RunStateStore { RunStateStore(files: files) }
 
     /// A trip's interval has started, or may have. Blocks and logs the start if it's due and hasn't already ended.
+    ///
+    /// Returns true only if it began a new run. If the trip's previous run was still open, that run is logged as
+    /// finished at its planned end first. If this run is already open, the block is applied again and nothing is logged.
     @discardableResult
     func intervalStarted(tripID: UUID, now: Date, calendar: Calendar) -> Bool {
         guard let config = configs.trip(tripID) else {

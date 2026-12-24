@@ -11,7 +11,9 @@ enum StampArt: Equatable {
     case open(day: Int?, earned: Bool)
 }
 
+/// Stamp inks in the app's colors.
 extension StampDesign.Ink {
+    /// The ink as a color: blue is the app's ink, red its stamp red, yellow its sun.
     var color: Color {
         switch self {
         case .blue: .ink
@@ -21,6 +23,7 @@ extension StampDesign.Ink {
     }
 }
 
+/// Draws a stamp cell's art: a stamp turned as its design says, a rest day, or a dashed ring.
 struct StampView: View {
     let art: StampArt
     /// Extra turn on top of the stamp's own, for a traveler's crooked stamp.
@@ -55,6 +58,8 @@ struct StampView: View {
         }
     }
 
+    /// A place or everyday stamp, built from its design's frame, ink and detail, its icon and its name in capitals.
+    /// With a `line`, the name sits higher and the line goes under it in smaller letters.
     static func stampDrawing(design: StampDesign, icon: String, name: String, line: String?) -> VectorDrawing {
         let inkColor = design.ink.color
         let foreground: Color = design.solid ? (design.ink == .yellow ? .ink : .white) : inkColor

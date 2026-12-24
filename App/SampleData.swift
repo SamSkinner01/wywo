@@ -81,6 +81,7 @@ extension SampleData {
 }
 
 #if !DEBUG
+/// Release builds have no sample data. Every launch switch in the extension is off.
 enum SampleData {}
 #endif
 
@@ -94,8 +95,10 @@ import Foundation
 /// `passport`, `return`, `later`, `early`, `traveler`, `out` or `back`. Optional: `-sampleRule nfcTag`.
 /// Who goes out is picked at random from the seed: `-sampleSeed 7` tries another. This erases the app's shared files first.
 enum SampleData {
+    /// The screen named by `-sample`. Nil for an ordinary launch.
     static var screen: String? { UserDefaults.standard.string(forKey: "sample") }
 
+    /// Erases the shared files and fills them for ``SampleData/screen``. Does nothing without `-sample`.
     static func seed(files: SharedFiles) {
         guard let screen else { return }
         let manager = FileManager.default
@@ -179,6 +182,8 @@ enum SampleData {
         try? files.profile.save(profile)
     }
 
+    /// The screens to open over the passport at launch, from `-sampleRoute`. Empty without `-sample`.
+    ///
     /// `-sampleRoute settings`, `trips`, `trip`, `newTrip`, `tags`, `who`, `goal`, `credits`, `goOut`, `testing` or `letters`.
     @MainActor
     static var route: [SettingsRoute] {
@@ -199,6 +204,7 @@ enum SampleData {
         }
     }
 
+    /// For `-sample back`: opens "Want Penny back early?" for the sample trip.
     @MainActor
     static func afterLaunch(_ model: AppModel) {
         if screen == "back", let out = model.currentOut {

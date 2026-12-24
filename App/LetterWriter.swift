@@ -20,11 +20,15 @@ final class LetterWriter {
 
     /// What the testing screen says about the model.
     enum Status: Equatable {
+        /// Turned off in this build. See ``LetterWriter/enabled``.
         case off
+        /// The model can write.
         case ready
+        /// The model can't write here, with the reason.
         case unavailable(String)
     }
 
+    /// True while letters are being written ahead.
     private(set) var isWriting = false
 
     @ObservationIgnored private var store: LetterStore
@@ -32,12 +36,14 @@ final class LetterWriter {
     @ObservationIgnored private var gaveUp: Set<String> = []
     @ObservationIgnored private let url: URL?
 
+    /// Loads the letters saved in the app's Application Support folder. A file that can't be read is ignored.
     init() {
         let folder = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
         url = folder?.appending(path: "letters.json")
         store = url.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(LetterStore.self, from: $0) }?.checked() ?? LetterStore()
     }
 
+    /// Whether the model can write on this phone, in this build.
     static var status: Status {
         guard enabled else { return .off }
         #if canImport(FoundationModels)
@@ -61,7 +67,7 @@ final class LetterWriter {
     }
 
     /// The generated letter for a day's place, if one was made ahead. Taken once: asking again for the
-    /// same day gives the same letter.
+    /// same day gives the same letter. A letter written from a fact the place no longer has isn't used.
     func letter(for day: DayKey, place: Place, traveler: Traveler) -> String? {
         // Letters saved while it was on aren't shown either.
         guard Self.enabled else { return nil }
@@ -126,11 +132,13 @@ final class LetterWriter {
     }
 }
 
-/// What `LetterWriter` keeps between launches.
+/// What ``LetterWriter`` keeps between launches.
 struct LetterStore: Codable {
+    /// A letter written ahead, with the fact it was written from.
     struct Made: Codable {
         /// The fact it was written from. If an update changes the fact, the letter is dropped.
         var fact: String
+        /// The letter itself.
         var letter: String
     }
 
@@ -141,8 +149,11 @@ struct LetterStore: Codable {
     /// The last letters used, which a new one mustn't repeat.
     var recent: [String] = []
 
+    /// How many days' letters ``LetterStore/claimed`` keeps.
     static let claimedKept = 60
 
+    /// Drops the oldest days' letters past ``LetterStore/claimedKept``, and recent letters past what the letter
+    /// check compares a new one against.
     mutating func trim() {
         if claimed.count > Self.claimedKept {
             for day in claimed.keys.sorted().dropLast(Self.claimedKept) { claimed[day] = nil }
@@ -150,6 +161,7 @@ struct LetterStore: Codable {
         recent = Array(recent.suffix(LetterCheck.recentKept))
     }
 
+    /// A copy without empty or overlong letters, or letters claimed under a key that isn't a day.
     /// The file is ours, but a bad one shouldn't reach the screen.
     func checked() -> LetterStore {
         func fits(_ letter: String) -> Bool { !letter.isEmpty && letter.count <= LetterCheck.maximumLength }
@@ -163,9 +175,10 @@ struct LetterStore: Codable {
 }
 
 #if canImport(FoundationModels)
-/// Apple's on-device model.
+/// Apple's on-device model, as a `LetterModel`.
 @available(iOS 26, *)
 struct OnDeviceModel: LetterModel {
+    /// Writes one letter in a new session, at temperature 0.7 and at most 120 tokens.
     func write(instructions: String, prompt: String) async throws -> String {
         let session = LanguageModelSession(model: .default, instructions: instructions)
         let options = GenerationOptions(temperature: 0.7, maximumResponseTokens: 120)
@@ -176,6 +189,7 @@ struct OnDeviceModel: LetterModel {
 
 /// Place names in a letter, found by Apple's language tagger.
 enum PlaceTagger {
+    /// The place names in a text, as the tagger finds them. A name of several words comes back whole.
     static func places(in text: String) -> [String] {
         let tagger = NLTagger(tagSchemes: [.nameType])
         tagger.string = text

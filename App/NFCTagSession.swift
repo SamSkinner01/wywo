@@ -8,12 +8,19 @@ import Foundation
 /// The tag carries one NFC Forum external record of type `UnlockSecret.nfcRecordType`,
 /// whose payload is the token. The app keeps only the token's hash.
 final class NFCTagSession: NSObject, NFCTagReaderSessionDelegate, @unchecked Sendable {
+    /// Why a scan or a write didn't succeed.
     enum Failure: Error {
+        /// This phone can't read NFC tags.
         case unavailable
+        /// The user closed the scanning sheet.
         case cancelled
+        /// The tag can't be used, or it isn't one that ends this trip.
         case wrongTag
+        /// The tag is locked and can't be written.
         case readOnly
+        /// The tag can't hold the token.
         case tooSmall
+        /// Connecting to the tag, or writing it, failed.
         case failed
     }
 
@@ -22,6 +29,7 @@ final class NFCTagSession: NSObject, NFCTagReaderSessionDelegate, @unchecked Sen
         case write(Data)
     }
 
+    /// True if this phone can read NFC tags.
     static var isAvailable: Bool { NFCTagReaderSession.readingAvailable }
 
     /// Scans one tag and passes its token to `check`. Succeeds only if `check` accepts it.
@@ -190,15 +198,20 @@ final class NFCTagSession: NSObject, NFCTagReaderSessionDelegate, @unchecked Sen
 
 /// A paired tag or QR code: its token's hash and the name the user gave it.
 struct PairedKey: Identifiable, Hashable {
+    /// An NFC tag or a QR code.
     enum Kind { case tag, code }
+    /// A tag or a code.
     let kind: Kind
+    /// The lowercase hex SHA-256 of its token. Never the token itself.
     let hash: String
+    /// The name the user gave it, or a default such as "Tag 2".
     let name: String
     var id: String { hash }
 }
 
 /// Hashes of paired tags' and QR codes' tokens, with their names. The tokens themselves are never stored.
 struct UnlockKeys {
+    /// The shared files it reads and writes through.
     let files: SharedFiles
 
     private struct Stored: Codable {
@@ -213,11 +226,16 @@ struct UnlockKeys {
         files.read(Stored.self, from: files.unlockFile) ?? Stored(tagHashes: [], codeHashes: [])
     }
 
+    /// The hashes of paired tags.
     var tagHashes: Set<String> { Set(tags.map(\.hash)) }
+    /// The hashes of paired QR codes.
     var codeHashes: Set<String> { Set(codes.map(\.hash)) }
+    /// Paired tags, in the order they were paired. Hashes that aren't 64 hex digits, and repeats, are left out.
     var tags: [PairedKey] { Self.keys(.tag, in: stored) }
+    /// Paired QR codes, in the order they were paired. Hashes that aren't 64 hex digits, and repeats, are left out.
     var codes: [PairedKey] { Self.keys(.code, in: stored) }
 
+    /// The hashes of paired tags or of paired codes.
     func hashes(_ kind: PairedKey.Kind) -> Set<String> { kind == .tag ? tagHashes : codeHashes }
 
     /// Adds a key under the first free default name ("Tag 2") and returns it, to be renamed.
@@ -232,6 +250,7 @@ struct UnlockKeys {
         return key
     }
 
+    /// Renames a key. The name is trimmed and cut to ``UnlockKeys/nameLimit``; a blank one is ignored.
     func rename(_ key: PairedKey, to name: String) throws {
         let trimmed = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.nameLimit))
         guard !trimmed.isEmpty else { return }
@@ -239,10 +258,12 @@ struct UnlockKeys {
         try save(tags: tags.map(renamed), codes: codes.map(renamed))
     }
 
+    /// Forgets a key, whichever kind it is.
     func forget(_ key: PairedKey) throws {
         try save(tags: tags.filter { $0.hash != key.hash }, codes: codes.filter { $0.hash != key.hash })
     }
 
+    /// The most characters a name keeps.
     static let nameLimit = 30
 
     /// Writes every name, defaults included, so a key's default name never changes once it's shown.

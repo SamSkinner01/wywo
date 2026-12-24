@@ -4,16 +4,27 @@ import SwiftUI
 
 /// Where the passport's links lead.
 enum SettingsRoute: Hashable {
+    /// Settings.
     case settings
+    /// "Go out", to start a trip by hand.
     case goOut
+    /// Your goals.
     case goal
+    /// Regular trips.
     case trips
+    /// A new regular trip.
     case newTrip
+    /// A regular trip's editor, by the trip's ID.
     case trip(UUID)
+    /// Tags and codes.
     case tags
+    /// Who goes out.
     case who
+    /// Credits.
     case credits
+    /// For testing: what's registered with the system, and the event log.
     case testing
+    /// Generated letters, under For testing.
     case letters
 }
 
@@ -345,6 +356,7 @@ extension AppModel {
 struct StampCell: View {
     let day: DayKey
     let journey: Journey
+    /// A missed day the streak's rest day covers.
     let isRest: Bool
     var isToday = false
     /// Opens the day's letter. Nil for days without one.
@@ -411,6 +423,7 @@ struct StampCell: View {
 /// How each kind of visit is drawn.
 @MainActor
 enum StampArtwork {
+    /// The name on a visit's stamp: its place's, or the everyday place's.
     static func name(for visit: PlaceVisit, journey: Journey) -> String {
         switch visit.kind {
         case .place, .returnVisit: journey.place(visit.placeID)?.name ?? ""
@@ -418,6 +431,8 @@ enum StampArtwork {
         }
     }
 
+    /// A visit's stamp, with `line` under its name if given. A return visit is a solid yellow stamp titled
+    /// "Return visit", with the place's name under it unless `line` replaces it.
     static func art(for visit: PlaceVisit, journey: Journey, line: String?) -> StampArt {
         let seed = journey.profile.seed
         switch visit.kind {

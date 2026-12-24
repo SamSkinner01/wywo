@@ -88,7 +88,9 @@ struct TripEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft: TripDraft
     @State private var confirmDelete = false
+    /// The heading. Nil: none.
     let title: Text?
+    /// False in setup, where the apps are chosen on the first screen.
     let showsApps: Bool
     /// Returns true if the draft was saved, so the editor can close.
     let save: (TripDraft) -> Bool
@@ -292,6 +294,7 @@ private struct TimePickerSheet: View {
 
 /// Which paired tags or codes end a trip: any of them, the default, or the ones chosen.
 struct UnlockKeyPicker: View {
+    /// The paired tags, or the paired codes, to choose from.
     let keys: [PairedKey]
     /// Hashes. Empty: any.
     @Binding var chosen: Set<String>

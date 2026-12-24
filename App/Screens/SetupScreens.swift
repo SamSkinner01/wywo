@@ -12,8 +12,11 @@ struct SetupFlow: View {
     @State private var path: [Step] = []
     @State private var finishing = false
 
+    /// The screens after the first.
     enum Step: Hashable {
+        /// The trip editor, for the schedule "On a schedule" saves.
         case schedule
+        /// "Who goes out when you do?", which ends setup.
         case who
     }
 
@@ -211,6 +214,7 @@ struct GoalsEditor: View {
 
 /// "Who goes out when you do?" Nobody chooses: one of the three goes, each time. Used in setup and in settings.
 struct TravelersScreen<Actions: View>: View {
+    /// The buttons at the bottom.
     @ViewBuilder var actions: Actions
 
     var body: some View {
@@ -246,6 +250,7 @@ struct TravelersScreen<Actions: View>: View {
 
 /// Lays out views in rows, wrapping like text. For the goal suggestions.
 struct FlowLayout: Layout {
+    /// The space between views in a row, and between rows.
     var spacing: CGFloat = 8
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

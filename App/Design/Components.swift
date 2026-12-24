@@ -44,8 +44,11 @@ struct OptionButtonStyle: ButtonStyle {
     var shape: OptionShape = .rounded
     var minHeight: CGFloat = 48
 
+    /// The button's outline.
     enum OptionShape {
+        /// A rectangle with rounded corners.
         case rounded
+        /// A capsule, as for the weekdays.
         case capsule
     }
 
@@ -147,6 +150,7 @@ struct CardModifier: ViewModifier {
 }
 
 extension View {
+    /// Puts the view on a white card with a thick ink border. See ``CardModifier``.
     func card(padding: EdgeInsets = EdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 14)) -> some View {
         modifier(CardModifier(padding: padding))
     }
@@ -201,9 +205,13 @@ struct FieldButtonLabel: View {
 
 /// The layout most screens share: a colored page, a scrolling body and buttons pinned at the bottom.
 struct Poster<Content: View, Actions: View>: View {
+    /// The page's color, behind the buttons too.
     var background: Color = .paper
+    /// The space between the body's sections.
     var spacing: CGFloat = Metrics.gap
+    /// The scrolling body.
     @ViewBuilder var content: Content
+    /// The buttons pinned at the bottom.
     @ViewBuilder var actions: Actions
 
     var body: some View {
@@ -235,6 +243,7 @@ struct Poster<Content: View, Actions: View>: View {
 }
 
 extension Poster where Actions == EmptyView {
+    /// A poster with no buttons at the bottom.
     init(background: Color = .paper, spacing: CGFloat = Metrics.gap, @ViewBuilder content: () -> Content) {
         self.background = background
         self.spacing = spacing

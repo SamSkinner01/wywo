@@ -7,20 +7,28 @@ import UserNotifications
 
 /// Asks the screen to show "Want Penny back early?" for one trip.
 struct EndEarlyRequest: Identifiable, Equatable {
+    /// The trip's ID.
     let id: UUID
 }
 
+/// Something to tell the user, shown as an alert over the current screen. Set when an action is refused or fails.
 struct Message: Identifiable, Equatable {
     let id = UUID()
+    /// What the alert says, already localized.
     let text: String
 }
 
 /// A regular trip being made or changed.
 struct TripDraft: Equatable {
+    /// The trip being changed. Nil for a new one.
     var id: UUID?
+    /// As typed. Saving trims it and cuts it to 40 characters; a blank one is saved as "Regular trip".
     var name: String
+    /// When it runs.
     var schedule: RegularSchedule
+    /// What it closes.
     var selection: FamilyActivitySelection
+    /// How it can be ended early.
     var unlockRule: UnlockRule
     /// The tags or codes chosen to end it, by hash. Empty: any paired one.
     var unlockKeys: Set<String> = []
@@ -36,6 +44,7 @@ struct TripDraft: Equatable {
         )
     }
 
+    /// A draft with these settings. By default any paired tag or code ends it.
     init(id: UUID?, name: String, schedule: RegularSchedule, selection: FamilyActivitySelection, unlockRule: UnlockRule,
          unlockKeys: Set<String> = []) {
         self.id = id
@@ -46,6 +55,7 @@ struct TripDraft: Equatable {
         self.unlockKeys = unlockKeys
     }
 
+    /// A draft of a saved regular trip, to change it. Nil for a trip started by hand.
     init?(trip: TripConfig) {
         guard let schedule = trip.regularSchedule else { return nil }
         self.init(id: trip.id, name: trip.name, schedule: schedule, selection: trip.selection, unlockRule: trip.unlockRule,
@@ -55,9 +65,13 @@ struct TripDraft: Equatable {
 
 /// The full-screen view on top of the passport, if any. Only one at a time, in this order.
 enum Cover: Identifiable, Equatable {
+    /// "Want Penny back early?" for a running trip, by its ID.
     case getBackIn(UUID)
+    /// The return screen for a trip that ended, by its occurrence ID.
     case returnTrip(String)
+    /// The traveler stamped this day because the user didn't.
     case travelerStamp(DayKey)
+    /// The "out" screen while a trip runs, by the occurrence ID of the run that ends last.
     case out(String)
 
     var id: String {
@@ -70,12 +84,20 @@ enum Cover: Identifiable, Equatable {
     }
 }
 
+/// The app's state and actions, shared by every screen through the environment.
+///
+/// Each ``refresh(catchUp:)`` reads trips, events and paired keys from the shared files, and has ``journey`` work
+/// out days, stamps and places again. Extensions say when they've changed the files with ``SharedFilesChanged``.
+/// Actions that report a problem set ``message`` instead of throwing. Changing, switching off or deleting a running
+/// trip is refused, so none of them can become a way back in.
 @MainActor
 @Observable
 final class AppModel {
+    /// Whether trips may block apps, as far as the app knows.
     enum ScreenTimeAccess: Equatable {
         /// Access was granted before; confirming it after launch.
         case checking
+        /// Trips can block apps.
         case granted
         /// Never granted.
         case notYet
@@ -83,22 +105,33 @@ final class AppModel {
         case lost
     }
 
+    /// Screen Time access, confirmed each time the app comes to the front.
     private(set) var access: ScreenTimeAccess
+    /// True only when ``access`` is ``ScreenTimeAccess/granted``.
     var hasScreenTimeAccess: Bool { access == .granted }
+    /// Every trip's settings: regular trips, and trips started by hand until catching up removes them after they end.
     private(set) var trips: [TripConfig] = []
     /// Our activities as the system has them registered, with their next interval. For testing.
     private(set) var registered: [RegisteredSchedule] = []
+    /// Every run of every trip, worked out from the event log.
     private(set) var records: [TripRecord] = []
-    /// Newest first.
+    /// Every event in the log, newest first.
     private(set) var events: [TripEvent] = []
+    /// How many event files couldn't be read on the last refresh.
     private(set) var skippedEventFiles = 0
-    /// In the order they were paired.
+    /// Paired NFC tags, in the order they were paired.
     private(set) var pairedTags: [PairedKey] = []
+    /// Paired QR codes, in the order they were paired.
     private(set) var pairedCodes: [PairedKey] = []
+    /// How many NFC tags are paired.
     var pairedTagCount: Int { pairedTags.count }
+    /// How many QR codes are paired.
     var pairedCodeCount: Int { pairedCodes.count }
+    /// Whether the app may send notifications. Checked again on every refresh.
     private(set) var notificationStatus: UNAuthorizationStatus = .notDetermined
+    /// The alert to show, if any. Cleared when the alert closes.
     var message: Message?
+    /// Set to show "Want Penny back early?" for a running trip. Cleared once that trip isn't running.
     var endEarlyRequest: EndEarlyRequest?
     /// Set when setup ends with "When I say so": the passport opens "Go out" once.
     var goOutRequested = false
@@ -115,7 +148,7 @@ final class AppModel {
         didSet { UserDefaults.standard.set(waitEnds.mapValues(\.timeIntervalSince1970), forKey: Self.waitEndsKey) }
     }
     /// Testing switch: on iOS 26.5 and later, whether the blocked screen's button opens the app directly
-    /// (true) or sends a notification (false).
+    /// (true) or sends a notification (false). Saved in ``SharedSettings``, where the extension reads it.
     var shieldButtonOpensApp: Bool {
         didSet {
             guard let files else { return }
@@ -125,11 +158,15 @@ final class AppModel {
         }
     }
 
+    /// Days, stamps, places and the streak.
     let journey: Journey
     private let files: SharedFiles?
     private let engine: TripEngine?
+    /// False if the App Group isn't set up. The app then shows only a "Something's missing" screen.
     var hasSharedFiles: Bool { files != nil }
 
+    /// Loads everything from the shared files and starts listening for changes from the extensions.
+    /// In debug builds, a `-sample` launch fills the files with sample data first (see ``SampleData``).
     init() {
         let files = SharedFiles.current()
         #if DEBUG
@@ -151,7 +188,8 @@ final class AppModel {
         #endif
     }
 
-    /// Called whenever the app comes to the front.
+    /// Confirms Screen Time access, catches up on anything the monitor missed, then takes any fresh request the
+    /// blocked screen left. Called whenever the app comes to the front.
     func becameActive() {
         Task {
             await confirmScreenTimeAccess()
@@ -162,19 +200,29 @@ final class AppModel {
 
     // MARK: Derived
 
+    /// Runs still in progress.
     var openRecords: [TripRecord] { records.filter { $0.outcome == .inProgress } }
+    /// Trips that run on a schedule.
     var regularTrips: [TripConfig] { trips.filter { !$0.isManual } }
+    /// The length of every trip that has ended, early or not, added up.
     var timeBack: TimeInterval { TripLog.timeBack(records) }
+    /// True while a trip started by hand is running. Only one may run at a time.
     var isManualTripRunning: Bool { openRecords.contains { trip($0.tripID)?.isManual ?? false } }
 
+    /// A trip's settings, by ID.
     func trip(_ id: UUID) -> TripConfig? { trips.first { $0.id == id } }
+    /// True while the trip has a run in progress.
     func isRunning(_ tripID: UUID) -> Bool { openRecords.contains { $0.tripID == tripID } }
+    /// Emergency exits left in the calendar month containing `now`.
     func emergencyExitsLeft(now: Date) -> Int { EmergencyExits.remaining(records, now: now, calendar: .current) }
+    /// The trip's run in progress, if any.
     func openRecord(for tripID: UUID) -> TripRecord? { openRecords.first { $0.tripID == tripID } }
 
     /// The running trip that ends last, which is how long the user is out.
     var currentOut: TripRecord? { openRecords.max { $0.plannedEnd < $1.plannedEnd } }
 
+    /// What to show over the passport, if anything. Getting back in comes first, then a return, then a traveler's
+    /// stamp, then the "out" screen while any trip runs.
     var cover: Cover? {
         if let request = endEarlyRequest, isRunning(request.id) { return .getBackIn(request.id) }
         if let pending = journey.pendingReturn { return .returnTrip(pending.id) }
@@ -184,7 +232,7 @@ final class AppModel {
         return nil
     }
 
-    /// The cover was closed. Each kind remembers that differently.
+    /// Records that a cover was closed. Each kind remembers that differently.
     func coverClosed(_ cover: Cover) {
         switch cover {
         case .getBackIn: endEarlyRequest = nil
@@ -283,6 +331,8 @@ final class AppModel {
     // MARK: Screen Time access
 
     /// Asks for Screen Time access if needed. Called when the app picker is about to open.
+    ///
+    /// Returns true if access is granted. If asking fails, sets ``message``.
     func ensureScreenTimeAccess() async -> Bool {
         if hasScreenTimeAccess { return true }
         do {
@@ -331,8 +381,11 @@ final class AppModel {
 
     // MARK: Setup
 
+    /// How setup's answer to "When do you want to go out?" starts trips.
     enum StartMode: Hashable {
+        /// No regular trip: the passport opens "Go out" once setup ends.
         case whenISaySo
+        /// Setup saves a regular trip.
         case onASchedule
     }
 
@@ -489,7 +542,8 @@ final class AppModel {
         refresh(catchUp: true)
     }
 
-    /// Deleting is refused while the trip is running, so it can't be used to get back in.
+    /// Deletes a regular trip and lifts its block. Its events stay, so what it earned stays in the passport.
+    /// Refused while the trip is running, so it can't be used to get back in.
     func deleteRegularTrip(_ tripID: UUID) {
         guard let engine, let trip = trip(tripID) else { return }
         guard !isRunning(tripID) else {
@@ -519,6 +573,10 @@ final class AppModel {
 
     // MARK: Getting back in early
 
+    /// Opens "Want Penny back early?" for a trip, or for the running trip that ends last if that one isn't running.
+    ///
+    /// Called when the blocked screen's notification is tapped, and for a fresh request it left. Removes the request
+    /// file so it isn't taken twice. It catches up first, so a trip that has just ended isn't offered.
     func openEndEarly(tripID: UUID?) {
         if let files { try? FileManager.default.removeItem(at: files.returnRequestFile) }
         refresh(catchUp: true)
@@ -538,6 +596,10 @@ final class AppModel {
         openEndEarly(tripID: request.tripID)
     }
 
+    /// Ends a running trip early.
+    ///
+    /// Does nothing if the trip's rule doesn't allow `method`, or for an emergency exit with none left this month.
+    /// A trip started by hand is also unregistered, to free its activity.
     func endEarly(_ tripID: UUID, method: EndMethod) {
         guard let engine, let trip = trip(tripID), trip.unlockRule.allows(method) else { return }
         if method == .emergency, emergencyExitsLeft(now: .now) == 0 { return }
@@ -549,6 +611,10 @@ final class AppModel {
         refresh(catchUp: true)
     }
 
+    /// Scans an NFC tag, and ends the trip if it's one that ends it.
+    ///
+    /// With no tag paired, sets ``message`` instead. A cancelled scan or the wrong tag ends quietly, because the
+    /// scanning sheet already said what happened. Other failures set ``message``.
     func endEarlyWithTag(_ tripID: UUID) async {
         guard let files else { return }
         let paired = UnlockKeys(files: files).tagHashes
@@ -567,9 +633,11 @@ final class AppModel {
         }
     }
 
+    /// True if at least one QR code is paired.
     var hasPairedCode: Bool { pairedCodeCount > 0 }
 
-    /// Checks a scanned QR code, and ends the trip if it's one that ends it.
+    /// Checks a scanned QR code, and ends the trip if it's one that ends it. Returns the verdict, so the scanner
+    /// can say why it refused.
     func endEarlyWithCode(_ tripID: UUID, payload: String) -> UnlockSecret.Verdict {
         guard let files, let token = UnlockSecret.token(fromQRPayload: payload) else { return .notPaired }
         let verdict = UnlockSecret.verdict(for: token, paired: UnlockKeys(files: files).codeHashes, chosen: trip(tripID)?.unlockKeys)
@@ -579,6 +647,7 @@ final class AppModel {
 
     // MARK: Tags and codes
 
+    /// True if this phone can read NFC tags.
     var canUseNFC: Bool { NFCTagSession.isAvailable }
 
     /// Writes a new token to a tag and pairs it. Returns it, so the user can name it.
@@ -614,6 +683,7 @@ final class AppModel {
         return key
     }
 
+    /// Renames a paired tag or code. A blank name is ignored.
     func rename(_ key: PairedKey, to name: String) {
         guard let files else { return }
         do {
@@ -624,7 +694,8 @@ final class AppModel {
         refresh()
     }
 
-    /// Trips that chose this key go on with the others they chose, or with any if it was their only one.
+    /// Forgets a paired tag or code. Trips that chose it go on with the others they chose, or with any if it was
+    /// their only one.
     func forget(_ key: PairedKey) {
         guard let files else { return }
         try? UnlockKeys(files: files).forget(key)
@@ -660,6 +731,7 @@ final class AppModel {
 
     // MARK: Notifications
 
+    /// Asks to send notifications, unless the user has already answered. Called at the end of setup.
     func requestNotifications() async {
         await refreshNotificationStatus()
         guard notificationStatus == .notDetermined else { return }
@@ -677,18 +749,22 @@ final class AppModel {
 
     // MARK: Helpers
 
+    /// True if a selection has no apps, categories or websites.
     static func isEmpty(_ selection: FamilyActivitySelection) -> Bool {
         selection.applicationTokens.isEmpty && selection.categoryTokens.isEmpty && selection.webDomainTokens.isEmpty
     }
 
+    /// True if a selection has more apps, or more websites, than one store can shield (``Shielding/maximumTokens``).
     static func isOverLimit(_ selection: FamilyActivitySelection) -> Bool {
         selection.applicationTokens.count > Shielding.maximumTokens || selection.webDomainTokens.count > Shielding.maximumTokens
     }
 
+    /// Says how many apps and websites a trip can close, for when a selection has too many.
     static var overLimitText: String {
         String(localized: "A trip can close up to \(Shielding.maximumTokens) apps and \(Shielding.maximumTokens) websites. Choose fewer, or choose a whole category.")
     }
 
+    /// Says what's wrong with a schedule, in words for the user.
     static func describe(_ problem: RegularSchedule.Problem) -> String {
         switch problem {
         case .noDays: String(localized: "Choose at least one day.")
@@ -697,6 +773,7 @@ final class AppModel {
         }
     }
 
+    /// Says what went wrong, in words for the user. Errors the app doesn't expect get the system's description.
     static func describe(_ error: any Error) -> String {
         switch error {
         case DeviceActivityCenter.MonitoringError.excessiveActivities:
@@ -720,6 +797,7 @@ final class AppModel {
 
     // MARK: The 5-minute wait
 
+    /// How long "Wait 5 minutes" waits.
     static let waitLength: TimeInterval = 5 * 60
 
     /// When the wait to end `tripID`'s current run early is up, if the user started it. Leaving the app doesn't
@@ -735,6 +813,7 @@ final class AppModel {
         waitEnds[run.occurrenceID] = nil
     }
 
+    /// Starts the 5-minute wait for the trip's current run, from now. Waits for runs that have ended are forgotten.
     func startWait(for tripID: UUID) {
         guard let run = openRecord(for: tripID) else { return }
         let open = Set(openRecords.map(\.occurrenceID))
@@ -760,8 +839,12 @@ final class AppModel {
 
 /// An activity as the system has it registered. For checking schedules by hand.
 struct RegisteredSchedule: Identifiable {
+    /// The activity's name.
     let id: String
+    /// The trip the activity's name points to.
     let tripID: UUID
+    /// Regular, or started by hand.
     let kind: TripKey.Kind
+    /// The next interval, as the system reports it.
     let next: DateInterval?
 }

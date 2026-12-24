@@ -3,10 +3,14 @@ import CoreImage.CIFilterBuiltins
 import SwiftUI
 import UIKit
 
+/// The settings list: goals, tags and codes, who goes out, the three switches, credits and testing. Rows for
+/// Screen Time access and notifications appear only while they're off.
+///
 /// See design/Settings.dc.html. Regular trips moved to the passport (supervisor, 2026-12-23). Friends and
 /// strangers' postcards come after version 1 (docs/plans/v1.md).
 struct SettingsScreen: View {
     @Environment(AppModel.self) private var model
+    /// Called by "Done", to go back to the passport.
     let done: () -> Void
 
     private var profile: Profile { model.journey.profile }
@@ -138,6 +142,7 @@ struct GoalScreen: View {
     }
 }
 
+/// "Who goes out when you do?", reached from settings, with a Done button.
 struct SettingsWhoScreen: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -160,8 +165,10 @@ struct TagsScreen: View {
     @State private var name = ""
     @State private var forgetting: PairedKey?
 
+    /// A QR code just made, not paired yet.
     struct NewCode: Identifiable {
         let id = UUID()
+        /// The new random token the code carries.
         let token: Data
     }
 
@@ -312,7 +319,9 @@ private struct NewCodeSheet: View {
     }
 }
 
+/// Draws QR codes.
 enum QRCodeImage {
+    /// A QR code for this text, at medium error correction and scaled up 12 times. Nil if Core Image can't make one.
     static func make(_ text: String) -> UIImage? {
         let filter = CIFilter.qrCodeGenerator()
         filter.message = Data(text.utf8)
@@ -328,8 +337,11 @@ struct CreditsScreen: View {
     @Environment(AppModel.self) private var model
     @State private var license: FontLicense?
 
+    /// A font's license, shown in a sheet.
     struct FontLicense: Identifiable {
+        /// The font's name, such as `InstrumentSans`.
         let id: String
+        /// The license's full text.
         let text: String
     }
 
@@ -381,6 +393,7 @@ struct CreditsScreen: View {
     }
 }
 
+/// Small text helpers.
 extension String {
     /// "Learn guitar" from "learn guitar".
     var capitalizedFirst: String {

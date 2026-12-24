@@ -1,6 +1,7 @@
 import Core
 import SwiftUI
 
+/// Paths from the designs' SVG.
 extension Path {
     /// A path from SVG path data. Bad data gives an empty path (and stops a debug build).
     init(svg data: String) {
@@ -21,7 +22,9 @@ extension Path {
     }
 }
 
+/// Points from Core's SVG parser.
 extension CGPoint {
+    /// The same point as Core's `Point2`.
     init(_ point: Point2) {
         self.init(x: point.x, y: point.y)
     }
@@ -29,31 +32,46 @@ extension CGPoint {
 
 /// One shape of a drawing, in the drawing's own coordinates (its SVG viewBox).
 struct VectorShape {
+    /// What the shape is.
     enum Geometry {
+        /// A path, already parsed from SVG path data.
         case path(Path)
+        /// A rectangle, its corners rounded if `radius` is more than zero.
         case rect(CGRect, radius: CGFloat)
+        /// A circle.
         case circle(center: CGPoint, radius: CGFloat)
+        /// Lettering in Big Shoulders Display, Black or Bold, at a fixed size. Drawn only if the shape has a fill.
         case text(String, at: CGPoint, size: CGFloat, black: Bool)
     }
 
+    /// What's drawn.
     var geometry: Geometry
+    /// The fill color. Nil: not filled.
     var fill: Color?
+    /// The outline's color. Nil: no outline.
     var stroke: Color?
+    /// The outline's width. Zero: no outline.
     var lineWidth: CGFloat = 0
+    /// The outline's dash pattern, as SVG's `stroke-dasharray`. Empty: a solid line.
     var dash: [CGFloat] = []
+    /// Round line caps and joins. Off: butt caps and miter joins.
     var rounded = true
     /// SVG's default fill rule is nonzero. Even-odd cuts holes, as in a QR code's corner squares.
     var evenOdd = false
+    /// Applied to the shape and its outline when it's drawn, as an SVG `transform`.
     var transform: CGAffineTransform = .identity
 
+    /// A path from SVG path data.
     static func path(_ data: String, fill: Color? = nil, stroke: Color? = nil, width: CGFloat = 0, dash: [CGFloat] = [], rounded: Bool = true, evenOdd: Bool = false) -> VectorShape {
         VectorShape(geometry: .path(Path(svg: data)), fill: fill, stroke: stroke, lineWidth: width, dash: dash, rounded: rounded, evenOdd: evenOdd)
     }
 
+    /// A rectangle, as SVG's `rect`.
     static func rect(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat, radius: CGFloat = 0, fill: Color? = nil, stroke: Color? = nil, lineWidth: CGFloat = 0) -> VectorShape {
         VectorShape(geometry: .rect(CGRect(x: x, y: y, width: width, height: height), radius: radius), fill: fill, stroke: stroke, lineWidth: lineWidth)
     }
 
+    /// A circle, as SVG's `circle`.
     static func circle(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, fill: Color? = nil, stroke: Color? = nil, width: CGFloat = 0) -> VectorShape {
         VectorShape(geometry: .circle(center: CGPoint(x: x, y: y), radius: radius), fill: fill, stroke: stroke, lineWidth: width)
     }
@@ -85,9 +103,12 @@ struct VectorShape {
 
 /// A drawing made of shapes in a fixed coordinate space, scaled to fit its frame.
 struct VectorDrawing {
+    /// The drawing's coordinate space: its SVG viewBox.
     var size: CGSize
+    /// Drawn in order, so later shapes sit on top.
     var shapes: [VectorShape]
 
+    /// A drawing whose coordinates run from zero to `width` across and zero to `height` down.
     init(width: CGFloat, height: CGFloat, shapes: [VectorShape]) {
         size = CGSize(width: width, height: height)
         self.shapes = shapes
@@ -99,7 +120,7 @@ struct VectorDrawing {
     }
 }
 
-/// Draws a `VectorDrawing`, keeping its proportions. Decorative unless given a label.
+/// Draws a ``VectorDrawing``, keeping its proportions. Decorative unless given a label.
 struct VectorImage: View {
     let drawing: VectorDrawing
 

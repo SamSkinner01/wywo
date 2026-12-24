@@ -11,8 +11,11 @@ struct ReturnFlow: View {
     let pending: Journey.Return
     @State private var page: Page = SampleData.startsOnStamp ? .stamp : .letter
 
+    /// The return's two pages, in order.
     enum Page {
+        /// The time back and the letter.
         case letter
+        /// Press and hold to stamp the day.
         case stamp
     }
 
@@ -163,8 +166,10 @@ struct LetterFront<Below: View>: View {
     let traveler: Traveler
     let visit: PlaceVisit?
     let place: Place?
+    /// The date line, already formatted.
     let date: String
     let letter: String
+    /// Shown under the letter, such as the goal question and its answers.
     @ViewBuilder var below: Below
 
     var body: some View {
@@ -209,9 +214,12 @@ struct LetterFront<Below: View>: View {
 /// it's just the letter.
 struct TurningCard<Front: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The place on the back. Nil: no back, and nothing to turn.
     let place: Place?
     let frontColor: Color
+    /// True while the back is showing.
     @Binding var turned: Bool
+    /// The letter side.
     @ViewBuilder let front: Front
     @AccessibilityFocusState private var focus: Side?
 
@@ -220,6 +228,7 @@ struct TurningCard<Front: View>: View {
         case postcard
     }
 
+    /// Runs a change with the card's turn: a spring, or a short ease when Reduce Motion is on.
     static func animate(_ reduceMotion: Bool, _ change: () -> Void) {
         withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : .spring(duration: 0.6, bounce: 0.15), change)
     }
@@ -388,7 +397,9 @@ struct StampPage: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let day: DayKey
+    /// How long the trip was out, printed on the stamp.
     let length: TimeInterval
+    /// Called by "See my passport" once the day is stamped.
     let done: () -> Void
     @State private var stamped = false
     @State private var landed = false
@@ -479,9 +490,11 @@ struct StampPage: View {
 struct HoldToStampButton: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
+    /// Called once the hold is complete, or by the VoiceOver action.
     let action: () -> Void
     @State private var pressing = false
 
+    /// How long to hold, in seconds.
     static let holdTime: TimeInterval = 0.7
 
     var body: some View {
@@ -527,6 +540,7 @@ enum Thunk {
         return AudioServicesCreateSystemSoundID(url as CFURL, &id) == noErr ? id : nil
     }()
 
+    /// Plays a heavy haptic and, if its file loaded, the thunk sound.
     @MainActor
     static func play() {
         let haptic = UIImpactFeedbackGenerator(style: .heavy)

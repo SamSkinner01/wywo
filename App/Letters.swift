@@ -4,6 +4,7 @@ import Foundation
 /// What the travelers say. Place letters come from `places.json`; every other line is here.
 /// Lines marked DRAFT aren't in the designs or the places sheet, and wait for the supervisor.
 enum Letters {
+    /// A traveler's name: "Penny", "Walt" or "Dot".
     static func name(_ traveler: Traveler) -> String {
         switch traveler {
         case .penny: String(localized: "Penny")
@@ -21,6 +22,7 @@ enum Letters {
         }
     }
 
+    /// A traveler's line on "Who goes out when you do?"
     static func blurb(_ traveler: Traveler) -> String {
         switch traveler {
         case .penny: String(localized: "Goes far. Counts every step. Will tell you the number.")
@@ -31,7 +33,11 @@ enum Letters {
 
     // MARK: Return letters
 
-    /// The day's first finished trip.
+    /// The written letter for the day's first finished trip: the place's own letter from this traveler, or a line
+    /// for a return visit or an everyday stamp.
+    ///
+    /// A place without a letter from this traveler gets a draft line that names it. A place that isn't in the
+    /// catalog gets ``Letters/laterLine(_:)``.
     static func letter(for visit: PlaceVisit, place: Place?, traveler: Traveler) -> String {
         switch visit.kind {
         case .place:
@@ -73,6 +79,7 @@ enum Letters {
         }
     }
 
+    /// What an everyday stamp's place is called: café, park bench, or post office for any other ID.
     static func everydayName(_ id: String) -> String {
         switch id {
         case "cafe": String(localized: "café")
@@ -81,6 +88,7 @@ enum Letters {
         }
     }
 
+    /// The stamp drawing for an everyday place, by its ID. See ``Drawings/icons``.
     static func everydayDrawing(_ id: String) -> String {
         switch id {
         case "cafe": "cup"
@@ -116,6 +124,7 @@ enum Letters {
 
     // MARK: Stamps
 
+    /// The line under a stamp still to press: who brought it back, and from where.
     static func stampWaiting(_ traveler: Traveler, from placeName: String) -> String {
         String(localized: "\(name(traveler)) brought this one back from \(placeName).")
     }
@@ -140,10 +149,12 @@ enum Letters {
 
     // MARK: Notices
 
+    /// The morning notice's title: who stamped yesterday.
     static func noticeTitle(_ traveler: Traveler) -> String {
         String(localized: "\(name(traveler)) stamped yesterday")
     }
 
+    /// The morning notice's text, with the streak in days.
     static func noticeBody(_ traveler: Traveler, streak: Int) -> String {
         switch traveler {
         case .penny: String(AttributedString(localized: "You fell asleep, so I did it. It's a bit crooked. That's ^[\(streak) day](inflect: true).").characters)
