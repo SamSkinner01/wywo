@@ -216,8 +216,10 @@ private struct MonthPager: View {
     let months: [DayKey]
     let open: (DayKey) -> Void
 
-    /// The space between months. The rest of the side margin is the strip of the next month that shows.
-    private static let gap: CGFloat = 8
+    /// The space between months, wide enough to keep them apart while swiping.
+    private static let gap: CGFloat = 16
+    /// A month's margin from the screen's edges. What's left of it past `gap` is the strip of the next month.
+    private static let margin: CGFloat = Metrics.sidePadding + 4
 
     var body: some View {
         ScrollView(.horizontal) {
@@ -233,7 +235,7 @@ private struct MonthPager: View {
         .defaultScrollAnchor(.trailing)
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-        .safeAreaPadding(.horizontal, Metrics.sidePadding)
+        .safeAreaPadding(.horizontal, Self.margin)
         // As tall as the month shown: some months need six weeks, some four or five.
         .frame(height: model.monthHeight(selection))
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: selection)
