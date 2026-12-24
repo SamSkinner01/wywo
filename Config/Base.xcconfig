@@ -5,8 +5,9 @@
 //   BUNDLE_ID_PREFIX = com.yourname.wywo
 // The App Group and every extension's bundle ID follow from BUNDLE_ID_PREFIX.
 
-// The app's name as people see it. Working title: change it here only.
-APP_DISPLAY_NAME = While You Were Out
+// The app's name under its icon, in notifications and in Screen Time's prompt. Short, because about 12
+// letters fit on the home screen. The full name, "While You Were Out", is the App Store name. Change it here only.
+APP_DISPLAY_NAME = While Out
 
 BUNDLE_ID_PREFIX = com.example.wywo
 APP_GROUP_ID = group.$(BUNDLE_ID_PREFIX)
