@@ -15,29 +15,38 @@ struct PassportCalendarTests {
         #expect(PassportCalendar.months(firstTrip: today, today: today) == [DayKey(year: 2026, month: 12, day: 1)])
     }
 
-    @Test func theFirstMonthStartsOnTheFirstTripsDay() {
-        let november = PassportCalendar.days(in: DayKey(year: 2026, month: 11, day: 1), firstTrip: firstTrip, today: today)
-        #expect(november.map(\.day) == Array(22...30))
+    /// Day numbers per week, 0 for a blank.
+    private func numbers(_ weeks: [[DayKey?]]) -> [[Int]] {
+        weeks.map { $0.map { $0?.day ?? 0 } }
     }
 
-    @Test func thisMonthShowsTheDaysStillToCome() {
-        let december = PassportCalendar.days(in: DayKey(year: 2026, month: 12, day: 1), firstTrip: firstTrip, today: today)
-        #expect(december.map(\.day) == Array(1...31))
+    @Test func aMonthIsEveryDayInWeeks() {
+        // December 1, 2026 is a Tuesday.
+        #expect(numbers(PassportCalendar.weeks(in: DayKey(year: 2026, month: 12, day: 1), firstWeekday: 1)) == [
+            [0, 0, 1, 2, 3, 4, 5],
+            [6, 7, 8, 9, 10, 11, 12],
+            [13, 14, 15, 16, 17, 18, 19],
+            [20, 21, 22, 23, 24, 25, 26],
+            [27, 28, 29, 30, 31, 0, 0],
+        ])
     }
 
-    @Test func aMonthInBetweenIsWhole() {
-        let later = DayKey(year: 2027, month: 3, day: 5)
-        #expect(PassportCalendar.days(in: DayKey(year: 2026, month: 12, day: 1), firstTrip: firstTrip, today: later).count == 31)
-        #expect(PassportCalendar.days(in: DayKey(year: 2027, month: 2, day: 1), firstTrip: firstTrip, today: later).count == 28)
+    @Test func weeksStartOnTheUsersFirstWeekday() {
+        // November 1, 2026 is a Sunday.
+        let november = DayKey(year: 2026, month: 11, day: 1)
+        #expect(numbers(PassportCalendar.weeks(in: november, firstWeekday: 1)).first == [1, 2, 3, 4, 5, 6, 7])
+        #expect(numbers(PassportCalendar.weeks(in: november, firstWeekday: 1)).last == [29, 30, 0, 0, 0, 0, 0])
+        let mondayFirst = numbers(PassportCalendar.weeks(in: november, firstWeekday: 2))
+        #expect(mondayFirst.first == [0, 0, 0, 0, 0, 0, 1])
+        #expect(mondayFirst.last == [30, 0, 0, 0, 0, 0, 0])
+        #expect(mondayFirst.count == 6)
     }
 
-    @Test func aFirstTripTodayStartsTheMonthToday() {
-        #expect(PassportCalendar.days(in: today.monthStart, firstTrip: today, today: today).map(\.day) == Array(23...31))
-    }
-
-    @Test func monthsOutsideShowNothing() {
-        #expect(PassportCalendar.days(in: DayKey(year: 2026, month: 10, day: 1), firstTrip: firstTrip, today: today).isEmpty)
-        #expect(PassportCalendar.days(in: DayKey(year: 2027, month: 1, day: 1), firstTrip: firstTrip, today: today).isEmpty)
-        #expect(PassportCalendar.days(in: DayKey(year: 2025, month: 12, day: 1), firstTrip: firstTrip, today: today).isEmpty)
+    @Test func aFebruaryThatStartsOnTheFirstWeekdayFillsFourRows() {
+        // February 1, 2026 is a Sunday.
+        let weeks = PassportCalendar.weeks(in: DayKey(year: 2026, month: 2, day: 14), firstWeekday: 1)
+        #expect(weeks.count == 4)
+        #expect(weeks.allSatisfy { $0.allSatisfy { $0 != nil } })
+        #expect(weeks.last?.last == DayKey(year: 2026, month: 2, day: 28))
     }
 }

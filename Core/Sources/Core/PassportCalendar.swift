@@ -1,5 +1,4 @@
-/// Which months and days the passport shows. Nothing before the first trip, so the first month starts on its day.
-/// This month shows all its days, the ones still to come as well.
+/// Which months the passport shows, and how a month is laid out: every day of it, in calendar weeks.
 public enum PassportCalendar {
     /// The first day of every month from the first trip's through today's, oldest first.
     public static func months(firstTrip: DayKey, today: DayKey) -> [DayKey] {
@@ -12,16 +11,19 @@ public enum PassportCalendar {
         return months
     }
 
-    /// The days of `month` from the first trip's day to the month's end, in order. Empty for a month before the
-    /// first trip's or after today's.
-    public static func days(in month: DayKey, firstTrip: DayKey, today: DayKey) -> [DayKey] {
-        guard month.monthStart <= today.monthStart else { return [] }
-        var days: [DayKey] = []
-        var day = max(month.monthStart, min(firstTrip, today))
-        while day.month == month.month, day.year == month.year {
-            days.append(day)
-            day = day.adding(days: 1)
+    /// Every day of `month` in calendar weeks, 7 to a row starting on `firstWeekday` (1 is Sunday, 2 is Monday,
+    /// as in `Calendar.firstWeekday`). Nil before the month's first day and after its last.
+    public static func weeks(in month: DayKey, firstWeekday: Int) -> [[DayKey?]] {
+        let first = month.monthStart
+        var weeks: [[DayKey?]] = []
+        var start = first.weekStart(firstWeekday: firstWeekday)
+        while start <= first || start.month == first.month && start.year == first.year {
+            weeks.append((0..<7).map { offset in
+                let day = start.adding(days: offset)
+                return day.month == first.month && day.year == first.year ? day : nil
+            })
+            start = start.adding(days: 7)
         }
-        return days
+        return weeks
     }
 }
