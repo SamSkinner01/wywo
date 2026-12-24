@@ -261,85 +261,56 @@ private struct MonthPager: View {
 }
 
 /// Every day of a month: its stamp, a rest day, or a dashed ring.
-/// A month as a calendar: the days of the week across the top, a row per week, each day under its weekday with
-/// its number. Only days from the first trip through today; the rest of a week is left blank.
+/// A month's days from the first trip through today, three to a row, each with its date above its stamp.
 private struct MonthGrid: View {
     @Environment(AppModel.self) private var model
     let month: DayKey
     let open: (DayKey) -> Void
 
-    static let stampSize: CGFloat = 44
-    static let numberHeight: CGFloat = 20
-    static let cellHeight = numberHeight + 2 + stampSize
-    static let rowSpacing: CGFloat = 8
-    static let headerHeight: CGFloat = 18
-    static let padding = EdgeInsets(top: 10, leading: 6, bottom: 12, trailing: 6)
+    static let columns = 3
+    static let stampSize: CGFloat = 96
+    static let dateHeight: CGFloat = 22
+    static let cellHeight = dateHeight + 4 + stampSize
+    static let rowSpacing: CGFloat = 14
+    static let padding = EdgeInsets(top: 12, leading: 8, bottom: 14, trailing: 8)
 
-    /// The height of a month with this many weeks.
-    static func height(weeks: Int) -> CGFloat {
-        let rows = CGFloat(max(1, weeks))
-        return headerHeight + rowSpacing + rows * cellHeight + (rows - 1) * rowSpacing
-            + padding.top + padding.bottom + 2 * Metrics.thickLine
-    }
-
-    /// "S M T W T F S", starting on the user's first weekday.
-    static var weekdaySymbols: [String] {
-        let calendar = Calendar.current
-        let symbols = calendar.veryShortStandaloneWeekdaySymbols
-        let first = max(0, min(symbols.count - 1, calendar.firstWeekday - 1))
-        return Array(symbols[first...] + symbols[..<first])
+    /// The height of a month with this many days.
+    static func height(days: Int) -> CGFloat {
+        let rows = CGFloat(max(1, (days + columns - 1) / columns))
+        return rows * cellHeight + (rows - 1) * rowSpacing + padding.top + padding.bottom + 2 * Metrics.thickLine
     }
 
     var body: some View {
         let journey = model.journey
         let rests = Set(journey.streak.restDays)
-        let weeks = model.passportWeeks(in: month)
-        Grid(horizontalSpacing: 2, verticalSpacing: Self.rowSpacing) {
-            GridRow {
-                ForEach(Array(Self.weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
-                    Text(verbatim: symbol)
-                        .font(.textStrong(13))
-                        .foregroundStyle(Color.muted)
-                        .frame(maxWidth: .infinity, minHeight: Self.headerHeight)
-                }
-            }
-            // Each day's own label says its weekday.
-            .accessibilityHidden(true)
-            ForEach(weeks.indices, id: \.self) { row in
-                GridRow {
-                    ForEach(0..<7, id: \.self) { column in
-                        if let day = weeks[row][column] {
-                            StampCell(
-                                day: day, journey: journey, isRest: rests.contains(day), isToday: day == journey.today,
-                                open: journey.visit(for: day) == nil ? nil : { open(day) }
-                            )
-                        } else {
-                            Color.clear.frame(height: Self.cellHeight)
-                        }
-                    }
-                }
+        let days = model.passportDays(in: month)
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: Self.columns), spacing: Self.rowSpacing) {
+            ForEach(days, id: \.self) { day in
+                StampCell(
+                    day: day, journey: journey, isRest: rests.contains(day), isToday: day == journey.today,
+                    open: journey.visit(for: day) == nil ? nil : { open(day) }
+                )
             }
         }
         .padding(Self.padding)
-        .frame(height: Self.height(weeks: weeks.count), alignment: .top)
+        .frame(height: Self.height(days: days.count), alignment: .top)
         .background(Color.white, in: RoundedRectangle(cornerRadius: Metrics.corner))
         .overlay(RoundedRectangle(cornerRadius: Metrics.corner).strokeBorder(Color.ink, lineWidth: Metrics.thickLine))
     }
 }
 
 extension AppModel {
-    /// A month of the passport as calendar weeks: days from the first trip through today. See `PassportCalendar`.
-    func passportWeeks(in month: DayKey) -> [[DayKey?]] {
-        PassportCalendar.weeks(in: month, firstTrip: journey.firstTripDay, today: journey.today,
-                               firstWeekday: Calendar.current.firstWeekday)
+    /// The days a month of the passport shows: from the first trip's day through today. See `PassportCalendar`.
+    func passportDays(in month: DayKey) -> [DayKey] {
+        PassportCalendar.days(in: month, firstTrip: journey.firstTripDay, today: journey.today)
     }
 
     fileprivate func monthHeight(_ month: DayKey) -> CGFloat {
-        MonthGrid.height(weeks: passportWeeks(in: month).count)
+        MonthGrid.height(days: passportDays(in: month).count)
     }
 }
 
-/// One day: its number, and under it its stamp, a rest day or an empty ring.
+/// One day: its date ("Sun 22"), and under it its stamp, a rest day or an empty ring.
 struct StampCell: View {
     let day: DayKey
     let journey: Journey
@@ -349,11 +320,14 @@ struct StampCell: View {
     var open: (() -> Void)?
 
     var body: some View {
-        let cell = VStack(spacing: 2) {
-            Text(verbatim: day.day.formatted())
-                .font(.textStrong(13))
+        let cell = VStack(spacing: 4) {
+            Text(verbatim: day.start(in: .current)?.formatted(.dateTime.weekday(.abbreviated).day()) ?? day.day.formatted())
+                .font(.textStrong(14))
                 .foregroundStyle(isToday ? Color.white : Color.ink)
-                .frame(width: MonthGrid.numberHeight + 6, height: MonthGrid.numberHeight)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, 8)
+                .frame(height: MonthGrid.dateHeight)
                 .background { if isToday { Capsule().fill(Color.ink) } }
             StampView(art: art, extraTurn: journey.stamps[day]?.by == .traveler ? 12 : 0)
                 .frame(width: MonthGrid.stampSize, height: MonthGrid.stampSize)
