@@ -52,6 +52,8 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         // Apple gives a system default to anything left nil, which can be a dark blur and a gray icon.
         // An extra-light blur over opaque paper, and an ink envelope drawn in its own color, keep the
         // screen looking like the app's, in light and dark mode.
+        // Since iOS 26 both buttons are capsules only as wide as "Stay out", about 75 points of
+        // text, and a longer label wraps onto two left-aligned lines. Keep both labels that short.
         return ShieldConfiguration(
             backgroundBlurStyle: .extraLight,
             backgroundColor: Palette.paper,
@@ -60,7 +62,7 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             subtitle: .init(text: subtitle, color: Palette.ink),
             primaryButtonLabel: .init(text: String(localized: "Stay out"), color: .white),
             primaryButtonBackgroundColor: Palette.ink,
-            secondaryButtonLabel: .init(text: String(localized: "Get back in early"), color: Palette.ink)
+            secondaryButtonLabel: .init(text: String(localized: "Back in"), color: Palette.ink)
         )
     }
 }
