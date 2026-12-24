@@ -91,6 +91,6 @@ See <doc:trip-log>, or [the trip log](<doc:trip-log>).
 
 DocC's full syntax is in [Apple's DocC documentation](https://www.swift.org/documentation/docc/).
 
-## The user guide
+## The product page and user guide
 
-The user guide in `docs/site/user/` is a single hand-written page with screenshots from <doc:sample-screens>. Update it when what users see changes.
+The product page and its “Need help?” guide are one hand-written page in `docs/site/user/`, with screenshots from <doc:sample-screens>. Update it when what users see changes, and keep the product page's claims true (see `docs/site/README.md`).

@@ -14,6 +14,7 @@ Where the app differs from the handoff's spec, the product owner decided it. Don
 | Go out | 20 minutes, 1 hour or 2 hours. | A “Back at” time; at least 20 minutes. | 2026-12-23 |
 | 5-minute wait | Leaving the app cancels it (proposed). | Keeps counting when the user leaves; “Never mind, stay out” resets it; no notification when it's up. | 2026-12-23 |
 | Tags and codes | Paired ones end any trip. | Any by default; a trip can choose which. | 2026-12-23 |
+| Price | An open question; no paid plan. | Free. | 2026-12-23 |
 | Name | Working title. | App Store: While You Were Out. Home screen: While Out. | 2026-12-23 |
 | Icon | Not specified. | Walt on a postage stamp. | 2026-12-23 |
 | Photos | Public domain, CC0 or CC BY. | Same, plus one approved CC BY-SA photo (Jambiani). | 2026-12-23 |

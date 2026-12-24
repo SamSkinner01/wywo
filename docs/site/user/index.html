@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>While You Were Out user guide</title>
-<meta name="claude:search" content="The user guide for the iPhone app While You Were Out (While Out on the home screen): how to set it up, go out, get back in early, read letters and press stamps in your passport. Illustrated with screenshots of every screen in the app's blue, yellow and red poster style. A help center, manual or how-to for the app.">
+<title>While You Were Out</title>
+<meta name="claude:search" content="The product page for While You Were Out (While Out on the home screen), a free iPhone app blocker: while you're off your phone a traveler goes somewhere real and writes you a letter, and you stamp a passport. It compares the app with a typical app blocker, and a Need help page explains every screen. Blue, yellow and red poster style with app screenshots; a landing page and help center.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;600&family=Shantell+Sans:wght@400&display=swap" rel="stylesheet">
@@ -12,43 +12,113 @@
 :root{color-scheme:light dark;
   --ink:#1B2C8F;--sun:#F7C52B;--red:#D9341F;--paper:#EDF0F4;
   --bg:light-dark(#EDF0F4,#0c1340);--text:light-dark(#1B2C8F,#e8ebf6);--head:light-dark(#1B2C8F,#F7C52B);
-  --card:light-dark(#ffffff,#16205c);--line:light-dark(#C3CAE3,#2d3a86);--soft:light-dark(#4a5699,#b7bfe4)}
+  --card:light-dark(#ffffff,#16205c);--line:light-dark(#C3CAE3,#2d3a86);--soft:light-dark(#4a5699,#b7bfe4);
+  --us:light-dark(#fff4c7,#24307a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:1.02;margin:0}
+h1:focus{outline:none}
 h2{font-size:clamp(36px,5vw,52px);color:var(--head);margin-bottom:12px}
 h3{font-size:26px;color:var(--head);margin:28px 0 6px}
 p{margin:0 0 14px;max-width:66ch}
 a{color:inherit}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 img{max-width:100%;height:auto;display:block}
 code{font:15px ui-monospace,Menlo,monospace}
 .band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:20px;max-width:36ch;margin:18px 0 22px}
+/* Top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:clamp(24px,4vw,56px)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:600;text-decoration:none;font-size:18px}
+.brand img{width:44px;height:44px;border-radius:11px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:6px;font-weight:600;text-decoration:none}
+.btn.sun{background:var(--sun);color:#1B2C8F}
+.btn.line{border:2px solid currentColor}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 /* Hero */
 .hero{background:var(--ink);color:#fff;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
-.hero h1{font-size:clamp(52px,8vw,104px);color:#fff}
+.hero .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(56px,9vw,112px);color:#fff}
 .hero h1 span{color:var(--sun)}
-.hero .lede{font-size:20px;max-width:34ch;margin:18px 0 22px}
-.hero .icon{display:flex;gap:14px;align-items:center;font-weight:600}
-.hero .icon img{width:84px;border-radius:20px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 22px}
+.badges li{border:2px solid var(--sun);color:var(--sun);border-radius:999px;padding:3px 14px;font-weight:600}
+.small{font-size:15px;opacity:.85;margin-top:14px}
 .fan{position:relative;height:clamp(360px,46vw,600px)}
 .fan img{position:absolute;width:44%;border-radius:22px;border:4px solid #0b145c;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
 .fan img:nth-child(1){left:0;top:10%;transform:rotate(-6deg)}
 .fan img:nth-child(2){left:28%;top:0;z-index:2}
 .fan img:nth-child(3){left:56%;top:10%;transform:rotate(6deg)}
-/* Section links */
+/* Key figures */
+.figures{background:var(--sun);color:#1B2C8F}
+.figures .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,3vw,40px)}
+.figures b{display:block;font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:clamp(64px,9vw,112px);line-height:.95}
+.figures p{margin:6px 0 0;font-weight:600}
+/* Steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:20px}
+.steps figure{margin:0}
+.steps img{border-radius:16px;border:3px solid var(--ink)}
+.steps b{display:block;font-family:"Big Shoulders Display",sans-serif;font-size:24px;text-transform:uppercase;color:var(--head);margin:12px 0 2px}
+/* Features */
+.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding-block:clamp(32px,4vw,56px);border-top:2px solid var(--line)}
+.feature:first-of-type{border-top:0}
+.feature:nth-of-type(even) .pics{order:-1}
+.feature h3{font-size:clamp(34px,4.4vw,48px);margin:0 0 14px}
+.pics{display:flex;gap:16px;justify-content:center}
+.pics img{width:min(240px,40vw);border-radius:20px;border:3px solid var(--ink)}
+.pics img:nth-child(2){margin-top:40px}
+blockquote{margin:6px 0 18px;padding:14px 18px;background:var(--card);border-left:6px solid var(--sun);border-radius:6px;max-width:60ch}
+blockquote p{margin:0 0 4px;font-family:"Shantell Sans",cursive;font-size:20px}
+blockquote footer{font-size:15px;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:8px}
+.cards div{background:var(--card);border:2px solid var(--line);border-radius:6px;padding:18px}
+.cards b{display:block;font-size:19px;margin-bottom:4px}
+.cards p{margin:0;color:var(--soft)}
+/* Privacy band */
+.private{background:var(--ink);color:#fff}
+.private h2{color:var(--sun)}
+.private .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);margin-top:18px}
+.private b{display:block;font-size:20px;margin-bottom:4px;color:#fff}
+.private p{color:#d6dbf3}
+/* Comparison */
+.scroll{overflow-x:auto}
+table.compare{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:2px solid var(--line);border-radius:6px;margin-top:18px}
+.compare th,.compare td{text-align:start;padding:14px 18px;border-bottom:2px solid var(--line);vertical-align:top}
+.compare tr:last-child td,.compare tr:last-child th{border-bottom:0}
+.compare thead th{font-family:"Big Shoulders Display",sans-serif;font-weight:900;text-transform:uppercase;font-size:22px;color:var(--head)}
+.compare tbody th{font-weight:600}
+.compare .us{background:var(--us);font-weight:600}
+.compare thead .us{color:var(--head)}
+.fine{font-size:14px;color:var(--soft);margin-top:14px;max-width:80ch}
+/* Travelers and places */
+.trio{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.who{display:grid;gap:14px;margin-top:14px}
+.who div{background:var(--card);border:2px solid var(--line);border-radius:6px;padding:16px 18px}
+.who b{font-family:"Big Shoulders Display",sans-serif;font-weight:900;text-transform:uppercase;font-size:28px;color:var(--head);display:block;line-height:1.1}
+.who p{margin:2px 0 0}
+.trio img{width:min(280px,70vw);margin:0 auto;border-radius:20px;border:3px solid var(--ink)}
+ul.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:18px 0 0;max-width:none}
+ul.chips li{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:5px 14px;font-weight:600;margin:0}
+ul.chips span{font-weight:400;color:var(--soft);margin-inline-start:4px}
+/* Closing band */
+.get{background:var(--red);color:#fff}
+.get h2{color:#fff}
+.get .btn.sun{margin-top:6px}
+/* Help page */
+.helphead{background:var(--ink);color:#fff}
+.helphead h1{font-size:clamp(56px,9vw,104px);color:#fff}
+.helphead h1 span{color:var(--sun)}
+.helphead .split{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.helphead .icon{display:flex;gap:14px;align-items:center;font-weight:600}
+.helphead .icon img{width:84px;border-radius:20px}
 nav.scroll{position:sticky;top:0;z-index:5;background:var(--sun);color:#1B2C8F;display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);font-weight:600;font-size:15px;scrollbar-width:none}
 nav.scroll a{flex:none;text-decoration:none;padding:8px 12px;border-radius:6px}
 nav.scroll a:hover,nav.scroll a:focus-visible{background:#1B2C8F;color:#fff;outline:none}
 @media(max-width:900px){nav.scroll{position:static}}
-/* Steps */
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:20px}
-.steps figure{margin:0}
-.steps b{display:block;font-family:"Big Shoulders Display",sans-serif;font-size:24px;text-transform:uppercase;color:var(--head);margin:12px 0 2px}
-/* Screens beside text */
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,48px);align-items:start;margin-top:8px}
 .shots{display:flex;gap:16px;flex-wrap:wrap}
 .shot{margin:0;width:min(250px,42vw)}
@@ -56,12 +126,10 @@ nav.scroll a:hover,nav.scroll a:focus-visible{background:#1B2C8F;color:#fff;outl
 .shot figcaption{font-size:14px;color:var(--soft);margin-top:6px}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px;margin-top:18px}
 .gallery .shot{width:auto}
-/* Glossary */
 dl.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:18px 0 0}
 dl.words div{background:var(--card);border:2px solid var(--line);border-radius:6px;padding:14px 16px}
 dt{font-weight:600;font-size:18px}
 dd{margin:2px 0 0;color:var(--soft)}
-/* Notes */
 .note{background:var(--sun);color:#1B2C8F;border-radius:6px;padding:16px 18px;margin:16px 0;max-width:66ch}
 .note b{font-weight:600}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
@@ -69,7 +137,6 @@ dd{margin:2px 0 0;color:var(--soft)}
 .rules b{display:block;font-size:18px}
 ul{padding-left:22px;max-width:66ch}li{margin-bottom:6px}
 .letter{font-family:"Shantell Sans",cursive}
-/* The blocked screen, drawn */
 .shield{width:min(250px,42vw);aspect-ratio:1206/2622;background:#EDF0F4;color:#1B2C8F;border:3px solid var(--ink);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;gap:8px}
 .shield svg{width:44px;height:44px}
 .shield strong{font-size:20px}
@@ -77,35 +144,230 @@ ul{padding-left:22px;max-width:66ch}li{margin-bottom:6px}
 .shield .b1{margin-top:auto;width:100%;background:#1B2C8F;color:#fff;border-radius:10px;padding:10px;font-weight:600;font-size:15px}
 .shield .b2{font-weight:600;font-size:15px;padding:6px}
 .alt{background:var(--card)}
-footer{background:var(--ink);color:#fff}
+body>footer,#help>footer,#home>footer{background:var(--ink);color:#fff}
 footer p{max-width:none}
+@media(max-width:900px){
+  .figures .wrap,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .private .cols{grid-template-columns:minmax(0,1fr)}
+}
 @media(max-width:760px){
-  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero .split,.feature,.trio{grid-template-columns:minmax(0,1fr)}
+  .feature:nth-of-type(even) .pics{order:0}
   .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .row{grid-template-columns:minmax(0,1fr)}
 }
-@media(prefers-reduced-motion:no-preference){nav.scroll a{transition:background .15s}}
+@media(max-width:600px){
+  .cards{grid-template-columns:minmax(0,1fr)}
+  .compare{font-size:15px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}
+  .stack tr:last-child{border-bottom:0}
+  .stack th,.stack td{display:flow-root;border:0;padding:4px 16px 4px 8.5em;text-align:start}
+  .stack tbody th{padding-inline-start:16px;font-size:19px}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;font-weight:400;color:var(--soft)}
+  .stack .us{background:none}
+}
+@media(prefers-reduced-motion:no-preference){nav.scroll a,.btn{transition:background .15s}}
 </style>
 </head>
 <body>
 
-<header class="band hero">
+<div id="home">
+<header class="band hero" id="top">
   <div class="wrap">
-    <div>
-      <h1>While you<br>were <span>out</span></h1>
-      <p class="lede">Close the apps that keep pulling you back. While you're away, Penny, Walt or Dot goes somewhere real. Come back to your time, a letter and a stamp.</p>
-      <div class="icon"><img src="img/home-icon.webp" alt="The app icon, Walt the pigeon on a postage stamp, labelled While Out" width="330" height="320"><span>On your home screen it's called<br>“While Out”.</span></div>
+    <div class="top">
+      <a class="brand" href="#top"><img src="img/icon.webp" alt="" width="160" height="160">While You Were Out</a>
+      <a class="btn line" href="#help">Need help?</a>
     </div>
-    <div class="fan" aria-hidden="true">
-      <img src="img/out.webp" alt="" width="560" height="1217">
-      <img src="img/passport.webp" alt="" width="560" height="1217">
-      <img src="img/return-postcard.webp" alt="" width="560" height="1217">
+    <div class="split">
+      <div>
+        <h1 tabindex="-1">While you<br>were <span>out</span></h1>
+        <p class="lede">Close the apps that keep pulling you back. While you're away, Penny, Walt or Dot goes somewhere real. Come back to your time, a letter and a stamp.</p>
+        <ul class="badges" aria-label="In short"><li>Free</li><li>No account</li><li>No ads</li><li>Works offline</li></ul>
+        <div class="actions">
+          <a class="btn sun" href="#different">See what's different</a>
+          <a class="btn line" href="#how-it-works">How it works</a>
+        </div>
+        <p class="small">For iPhone with iOS 18 or later.</p>
+      </div>
+      <div class="fan" aria-hidden="true">
+        <img src="img/out.webp" alt="" width="560" height="1217">
+        <img src="img/passport.webp" alt="" width="560" height="1217">
+        <img src="img/return-postcard.webp" alt="" width="560" height="1217">
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band figures" aria-label="In numbers">
+  <div class="wrap">
+    <div><b>$0</b><p>Every feature, for everyone. No subscription.</p></div>
+    <div><b>0</b><p>Accounts, ads or servers. Nothing leaves your phone.</p></div>
+    <div><b>30</b><p>Real places on six continents, each with a photo and one true fact.</p></div>
+    <div><b>4</b><p>Ways back in, from one tap to a QR code in the garden shed.</p></div>
+  </div>
+</section>
+
+<section class="band" id="how-it-works">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p>Put your phone down for a while and the app closes the apps and websites you chose. A traveler goes out with you. You find out who when you go.</p>
+    <div class="steps">
+      <figure><img src="img/go-out.webp" alt="The Go out screen" width="560" height="1217" loading="lazy"><b>1. Go out</b>Pick a time to be back, or let a regular trip start on its own.</figure>
+      <figure><img src="img/out.webp" alt="The screen while you're out: Walt's out. So are you." width="560" height="1217" loading="lazy"><b>2. Apps close</b>Your chosen apps show a blocked screen until the trip ends.</figure>
+      <figure><img src="img/return-letter.webp" alt="Coming back: 2 hours back and a letter from Penny" width="560" height="1217" loading="lazy"><b>3. Come back</b>See how much time you got back and read a letter from the place.</figure>
+      <figure><img src="img/passport.webp" alt="The passport, a calendar of stamps" width="560" height="1217" loading="lazy"><b>4. Stamp it</b>The day's first finished trip earns a stamp in your passport.</figure>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="different">
+  <div class="wrap">
+    <h2>What most blockers don't do</h2>
+    <p>Plenty of apps can close your apps for an hour. This one makes the hour worth something.</p>
+
+    <article class="feature">
+      <div>
+        <h3>Staying away gets you something</h3>
+        <p>Most blockers show you a chart. This one sends a traveler. When a trip ends, you see how much time you got back and read a letter from wherever they went, in their own words.</p>
+        <blockquote><p>“I asked what was further south. They pointed at the sea and shrugged.”</p><footer>Penny, from Ushuaia</footer></blockquote>
+        <p>Turn the letter over for a photo of the real place, one true fact about it, and who took the photo.</p>
+      </div>
+      <div class="pics">
+        <img src="img/return-letter.webp" alt="A letter from Penny in Ushuaia, with 2 hours back" width="560" height="1217" loading="lazy">
+        <img src="img/return-postcard.webp" alt="The letter turned over: a photo of Ushuaia and a fact about it" width="560" height="1217" loading="lazy">
+      </div>
+    </article>
+
+    <article class="feature">
+      <div>
+        <h3>A passport that doesn't nag</h3>
+        <p>The day's first finished trip earns a stamp, and you press it yourself: hold the red button until it fills. Every place has its own stamp, and swiping back through the months shows where you've been.</p>
+        <ul>
+          <li><b>Rest days.</b> Miss one day a week and keep your streak.</li>
+          <li><b>Started mid-month?</b> Earlier days are faint, not missed.</li>
+          <li><b>Ended a trip early?</b> The time still counts. It just earns no stamp.</li>
+          <li><b>Forgot to stamp?</b> The traveler does it at 12:01 AM, a bit crooked.</li>
+        </ul>
+      </div>
+      <div class="pics">
+        <img src="img/passport-earlier.webp" alt="The passport in November: faint dates before the user started, then stamps" width="560" height="1217" loading="lazy">
+        <img src="img/return-stamp.webp" alt="12 days out in a row, with a red press-and-hold stamp button" width="560" height="1217" loading="lazy">
+      </div>
+    </article>
+
+    <article class="feature">
+      <div>
+        <h3>Getting back in can take a walk</h3>
+        <p>Each trip has its own way back in: one tap, a five-minute wait, an NFC tag or a QR code. No gadget to buy. Pair a cheap NFC sticker and stick it by the front door, or print a code and leave it in the car.</p>
+        <p>The five-minute wait works better than it sounds. Usually the urge passes, and leaving the app doesn't reset the countdown.</p>
+      </div>
+      <div class="pics">
+        <img src="img/back-tag.webp" alt="Getting back in: hold your phone to the tag called Desk" width="560" height="1217" loading="lazy">
+        <img src="img/tags.webp" alt="Tags and codes: Desk, Front door and Fridge" width="560" height="1217" loading="lazy">
+      </div>
+    </article>
+
+    <div class="cards">
+      <div><b>Regular trips</b><p>Work hours, bedtime, Sunday mornings. They start and end on their own, even past midnight.</p></div>
+      <div><b>Websites too</b><p>Close websites as well as apps, or whole categories at once.</p></div>
+      <div><b>Never trapped</b><p>Calls and emergency features never close. An emergency exit ends any trip, three times a month.</p></div>
+      <div><b>For everyone</b><p>Works with VoiceOver, larger text and Reduce Motion.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band private" id="privacy-first">
+  <div class="wrap">
+    <h2>Private, because there's no server</h2>
+    <p>There's no account and no server. Your trips, stamps and goals stay on your phone, and everything works offline.</p>
+    <div class="cols">
+      <div><b>It can't see your apps</b><p>Apple gives the app sealed tokens, not app names, so it never knows which apps you chose.</p></div>
+      <div><b>It doesn't watch you</b><p>It never reads your screen time. It only knows about its own trips.</p></div>
+      <div><b>Codes stay secret</b><p>Tags and QR codes are kept as fingerprints, never the codes themselves.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="compare">
+  <div class="wrap">
+    <h2>Next to a typical blocker</h2>
+    <p>Lots of blockers are good at closing apps. Here's where this one is different.</p>
+    <table class="compare stack">
+      <thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col" class="us">While You Were Out</th><th scope="col">Typical app blocker</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Price</th><td class="us" data-l="This app">Free, every feature</td><td data-l="Typical">Strict features often need a subscription</td></tr>
+        <tr><th scope="row">Account</th><td class="us" data-l="This app">None, ever</td><td data-l="Typical">Sometimes required</td></tr>
+        <tr><th scope="row">Your data</th><td class="us" data-l="This app">Stays on your phone; there's no server</td><td data-l="Typical">Sometimes synced to the company's servers</td></tr>
+        <tr><th scope="row">For staying away</th><td class="us" data-l="This app">A letter from a real place, and a stamp</td><td data-l="Typical">Charts, scores or a streak</td></tr>
+        <tr><th scope="row">Getting back in</th><td class="us" data-l="This app">Your pick, per trip: tap, wait, tag or QR code</td><td data-l="Typical">Often a tap or a timer</td></tr>
+        <tr><th scope="row">Tags</th><td class="us" data-l="This app">Any cheap NFC sticker, or a QR code you print</td><td data-l="Typical">Often a device sold separately</td></tr>
+        <tr><th scope="row">If you need out</th><td class="us" data-l="This app">Three emergency exits a month</td><td data-l="Typical">Varies</td></tr>
+      </tbody>
+    </table>
+    <p class="fine">“Typical” is our summary of popular iPhone app blockers in December 2026, and some of them do one or two of these things too. Features and prices change, so check each app's App Store page.</p>
+  </div>
+</section>
+
+<section class="band alt" id="travelers">
+  <div class="wrap trio">
+    <div>
+      <h2>Who goes out</h2>
+      <p>Nobody chooses. Each trip, one of the three goes, and you find out who when you go.</p>
+      <div class="who">
+        <div><b>Penny</b><p>A small envelope with legs. Earnest. Counts things.</p></div>
+        <div><b>Walt</b><p>A pigeon. Knows a shortcut, and it always goes past a bakery.</p></div>
+        <div><b>Dot</b><p>A snail. Slow and content.</p></div>
+      </div>
+    </div>
+    <img src="img/who.webp" alt="Who goes out when you do? Penny, Walt and Dot" width="560" height="1217" loading="lazy">
+  </div>
+</section>
+
+<section class="band" id="places">
+  <div class="wrap">
+    <h2>30 real places</h2>
+    <p>In your own shuffled order, one at a time. On your 100th day, your first place comes back, in gold.</p>
+    <ul class="chips"><li>Aitutaki<span>Cook Islands</span></li><li>Bled<span>Slovenia</span></li><li>Cape Hatteras<span>USA</span></li><li>El Chaltén<span>Argentina</span></li><li>Ella<span>Sri Lanka</span></li><li>Flåm<span>Norway</span></li><li>Giant's Causeway<span>Northern Ireland</span></li><li>Hallstatt<span>Austria</span></li><li>Hay-on-Wye<span>Wales</span></li><li>Jambiani<span>Tanzania</span></li><li>Jimbocho<span>Japan</span></li><li>Kuranda<span>Australia</span></li><li>Longyearbyen<span>Svalbard</span></li><li>Matera<span>Italy</span></li><li>Merzouga<span>Morocco</span></li><li>Monteverde<span>Costa Rica</span></li><li>Mostar<span>Bosnia</span></li><li>Namche<span>Nepal</span></li><li>Peggys Cove<span>Canada</span></li><li>Puno<span>Peru</span></li><li>Ronda<span>Spain</span></li><li>Sossusvlei<span>Namibia</span></li><li>Tekapo<span>New Zealand</span></li><li>Trieste<span>Italy</span></li><li>Tromsø<span>Norway</span></li><li>Ushuaia<span>Argentina</span></li><li>Uyuni<span>Bolivia</span></li><li>Whitby<span>England</span></li><li>Yakushima<span>Japan</span></li><li>Zermatt<span>Switzerland</span></li></ul>
+  </div>
+</section>
+
+<section class="band get" id="get">
+  <div class="wrap">
+    <h2>Free. No account. Go out.</h2>
+    <p>For iPhone with iOS 18 or later. Stuck on something? The guide covers every screen.</p>
+    <a class="btn sun" href="#help">Need help? Read the guide</a>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>While You Were Out. Screenshots show sample trips, places and tags. <a href="#help">Need help?</a></p>
+  </div>
+</footer>
+</div>
+
+<div id="help" hidden>
+<header class="band helphead">
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="#top"><img src="img/icon.webp" alt="" width="160" height="160">While You Were Out</a>
+      <a class="btn line" href="#top">About the app</a>
+    </div>
+    <div class="split">
+      <div>
+        <h1 tabindex="-1">Need <span>help?</span></h1>
+        <p class="lede">How everything works, screen by screen.</p>
+      </div>
+      <div class="icon"><img src="img/home-icon.webp" alt="The app icon, Walt the pigeon on a postage stamp, labelled While Out" width="330" height="320"><span>On your home screen it's called<br>“While Out”.</span></div>
     </div>
   </div>
 </header>
 
 <nav class="scroll" aria-label="Sections">
-  <a href="#how">How it works</a><a href="#words">Words</a><a href="#setup">Setting up</a><a href="#passport">Passport</a><a href="#go-out">Go out</a><a href="#regular">Regular trips</a><a href="#out">While you're out</a><a href="#early">Back early</a><a href="#back">Coming back</a><a href="#tags">Tags and codes</a><a href="#settings">Settings</a><a href="#privacy">Privacy</a><a href="#questions">Questions</a>
+  <a href="#how">How it works</a><a href="#words">Words</a><a href="#setup">Setting up</a><a href="#passport">Passport</a><a href="#go-out">Go out</a><a href="#regular">Regular trips</a><a href="#out">While you're out</a><a href="#early">Back early</a><a href="#back">Coming back</a><a href="#tags">Tags and codes</a><a href="#app-settings">Settings</a><a href="#privacy">Privacy</a><a href="#questions">Questions</a>
 </nav>
 
 <main>
@@ -339,7 +601,7 @@ footer p{max-width:none}
   </div>
 </section>
 
-<section class="band" id="settings">
+<section class="band" id="app-settings">
   <div class="wrap">
     <h2>Settings</h2>
     <div class="row">
@@ -397,8 +659,31 @@ footer p{max-width:none}
 
 <footer class="band">
   <div class="wrap">
-    <p>While You Were Out, for iPhone with iOS 18 or later. Screenshots show sample trips, places and tags.</p>
+    <p>While You Were Out, for iPhone with iOS 18 or later. Screenshots show sample trips, places and tags. <a href="#top">About the app</a></p>
   </div>
 </footer>
+</div>
+
+<script>
+{
+  const home = document.getElementById('home');
+  const help = document.getElementById('help');
+  let shown = null;
+  const route = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    const view = target && help.contains(target) ? help : home;
+    home.hidden = view !== home;
+    help.hidden = view !== help;
+    document.title = view === help ? 'Need help? · While You Were Out' : 'While You Were Out';
+    if (target && target !== help && target.id !== 'top') target.scrollIntoView();
+    else scrollTo(0, 0);
+    if (shown && shown !== view) view.querySelector('h1').focus({ preventScroll: true });
+    shown = view;
+  };
+  addEventListener('hashchange', route);
+  route();
+}
+</script>
 </body>
 </html>
