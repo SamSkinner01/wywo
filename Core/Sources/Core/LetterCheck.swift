@@ -4,26 +4,34 @@ import Foundation
 /// another place's name, a close repeat of a recent letter, or nothing at all. A letter with any problem
 /// isn't shown; the written one is.
 public enum LetterCheck {
+    /// The longest a letter may be, in characters.
     public static let maximumLength = 160
     /// How many used letters a new one is compared with.
     public static let recentKept = 20
     /// Share of word pairs above which two letters count as the same letter.
     static let closeness = 0.5
 
+    /// Something wrong with a letter.
     public enum Problem: Hashable, Sendable, CustomStringConvertible {
+        /// Nothing but whitespace.
         case empty
+        /// Over ``LetterCheck/maximumLength``, with the letter's length.
         case tooLong(characters: Int)
+        /// A number the fact doesn't have, as digits: "four thousand" gives "4000".
         case numberNotInFact(String)
         /// Weather or a record ("cold", "tallest") the fact doesn't give: a fact the data doesn't have.
         case claimNotInFact(String)
+        /// Another place's name or country, or a place name the tagger found.
         case namesAnotherPlace(String)
         /// A traveler's name: a letter is written as the traveler, in the first person, and unsigned.
         case namesTraveler(String)
         /// Something meant for the model, not the friend: a blank such as "[Friend's name]", markup,
         /// a list, or a "Postcard from…" title copied from the prompt.
         case leftover
+        /// A close repeat of the fact or of an earlier letter, which it carries.
         case repeats(String)
 
+        /// A short reason, in English.
         public var description: String {
             switch self {
             case .empty: "empty"
@@ -38,9 +46,13 @@ public enum LetterCheck {
         }
     }
 
+    /// What a letter is checked against.
     public struct Context: Sendable {
+        /// The place's fact. Numbers and claims in it are allowed.
         public var fact: String
+        /// The place's name.
         public var placeName: String
+        /// The place's country.
         public var country: String
         /// Names and countries of every other place.
         public var otherPlaces: [String]
@@ -51,6 +63,7 @@ public enum LetterCheck {
         /// The travelers' names.
         public var travelers: [String]
 
+        /// Creates a context. The travelers default to Penny, Walt and Dot.
         public init(
             fact: String,
             placeName: String,
@@ -131,6 +144,10 @@ public enum LetterCheck {
         return text
     }
 
+    /// Every problem with `letter`, or none if it may be shown. The letter is trimmed first.
+    ///
+    /// Only one ``LetterCheck/Problem/repeats(_:)`` is reported: the fact if a sentence mostly recites it,
+    /// otherwise the first earlier letter it's close to.
     public static func problems(in letter: String, context: Context) -> [Problem] {
         let letter = letter.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !letter.isEmpty else { return [.empty] }

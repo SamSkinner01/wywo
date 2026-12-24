@@ -2,9 +2,13 @@ import Foundation
 
 /// How a trip may be ended before its time. Chosen per trip.
 public enum UnlockRule: String, Hashable, Sendable, Codable, CaseIterable {
+    /// A tap ends it at once.
     case justTap
+    /// Ends after a five-minute countdown in the app.
     case waitFiveMinutes
+    /// Ends by holding the phone to a paired NFC tag.
     case nfcTag
+    /// Ends by scanning a paired QR code.
     case qrCode
 
     /// Each trip has one rule. An emergency exit is always allowed (its monthly limit is checked separately).
@@ -20,41 +24,58 @@ public enum UnlockRule: String, Hashable, Sendable, Codable, CaseIterable {
 
 /// How a trip was actually ended early.
 public enum EndMethod: String, Hashable, Sendable, Codable {
+    /// Ended with a tap, under ``UnlockRule/justTap``.
     case justTap
+    /// Ended after the five-minute wait.
     case waited
+    /// Ended by holding the phone to a paired NFC tag.
     case nfcTag
+    /// Ended by scanning a paired QR code.
     case qrCode
+    /// Ended with an emergency exit, which every rule allows. See ``EmergencyExits``.
     case emergency
 }
 
 /// Which process wrote an event. Kept for diagnosing missed starts and ends.
 public enum EventWriter: String, Hashable, Sendable, Codable {
+    /// The app.
     case app
+    /// The monitor extension.
     case monitor
 }
 
 /// One entry in the append-only trip log. Totals and streaks are derived from these, never stored alone.
 public struct TripEvent: Hashable, Sendable, Codable, Identifiable {
+    /// What happened.
     public enum Kind: String, Hashable, Sendable, Codable {
+        /// The trip started. Carries ``TripEvent/plannedEnd``.
         case started
+        /// The trip was ended before its planned end. Carries ``TripEvent/method``.
         case endedEarly
+        /// The trip ran to its end.
         case finished
     }
 
+    /// The event's own ID, which is also its file name in ``EventLog``.
     public let id: UUID
+    /// What happened.
     public let kind: Kind
+    /// The trip this run belongs to.
     public let tripID: UUID
-    /// Identifies one run of a trip. See `OccurrenceID`.
+    /// Identifies one run of a trip. See ``OccurrenceID``.
     public let occurrenceID: String
+    /// When it happened, by the writer's clock.
     public let at: Date
     /// The time zone the phone was in when this was written. A day belongs to the zone where the trip ended.
     public let timeZoneID: String
-    /// Set on `started`: when the trip is due to end.
+    /// When the trip is due to end. Set on ``TripEvent/Kind/started`` events.
     public let plannedEnd: Date?
-    /// Set on `endedEarly`.
+    /// How the trip was ended early. Set on ``TripEvent/Kind/endedEarly`` events.
     public let method: EndMethod?
+    /// Which process wrote it.
     public let writer: EventWriter
 
+    /// An event with these parts and, by default, a new ID.
     public init(
         id: UUID = UUID(),
         kind: Kind,
@@ -91,6 +112,7 @@ public struct TripEvent: Hashable, Sendable, Codable, Identifiable {
 
 /// Builds the identifier for one run of a trip.
 public enum OccurrenceID {
+    /// The longest identifier an event may carry.
     public static let maximumLength = 80
 
     /// A trip started by hand runs once, so its trip ID is enough.
@@ -106,19 +128,30 @@ public enum OccurrenceID {
 
 /// One run of a trip, as derived from the log.
 public struct TripRecord: Hashable, Sendable, Identifiable {
+    /// How the run ended, if it has.
     public enum Outcome: Hashable, Sendable {
+        /// Started and not ended yet.
         case inProgress
+        /// Finished at `at`, in the time zone `timeZoneID`.
         case finished(at: Date, timeZoneID: String)
+        /// Ended early by `method`, at `at`, in the time zone `timeZoneID`.
         case endedEarly(at: Date, timeZoneID: String, method: EndMethod)
     }
 
+    /// The same as ``TripRecord/occurrenceID``.
     public var id: String { occurrenceID }
+    /// Identifies this run. See ``OccurrenceID``.
     public let occurrenceID: String
+    /// The trip this is a run of.
     public let tripID: UUID
+    /// When it started: the earliest `started` event.
     public let start: Date
+    /// When it was due to end, from that event.
     public let plannedEnd: Date
+    /// How it ended, if it has.
     public let outcome: Outcome
 
+    /// When it ended, early or not. Nil while it's still running.
     public var endedAt: Date? {
         switch outcome {
         case .inProgress: nil
@@ -132,6 +165,7 @@ public struct TripRecord: Hashable, Sendable, Identifiable {
     }
 }
 
+/// Derives trip records and totals from the event log.
 public enum TripLog {
     /// Folds the log into one record per occurrence.
     ///
@@ -181,6 +215,7 @@ public enum TripLog {
 
 /// Emergency exits: always offered, limited per calendar month.
 public enum EmergencyExits {
+    /// How many exits each calendar month allows.
     public static let perMonth = 3
 
     /// Exits left in the month containing `now`, in the calendar's time zone.

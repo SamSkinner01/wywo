@@ -1,9 +1,13 @@
 import Foundation
 
+/// A point in a drawing, in the units of its path data.
 public struct Point2: Hashable, Sendable {
+    /// The horizontal position.
     public var x: Double
+    /// The vertical position.
     public var y: Double
 
+    /// The point at `x`, `y`.
     public init(_ x: Double, _ y: Double) {
         self.x = x
         self.y = y
@@ -12,10 +16,15 @@ public struct Point2: Hashable, Sendable {
 
 /// A path step in absolute coordinates. Arcs and shorthand curves are turned into these.
 public enum PathCommand: Hashable, Sendable {
+    /// Starts a new subpath at the point.
     case move(Point2)
+    /// A straight line to the point. H, V and arcs with a zero radius become these too.
     case line(Point2)
+    /// A quadratic curve. T becomes one too, with its control point filled in.
     case quad(control: Point2, to: Point2)
+    /// A cubic curve. S and arcs become these too.
     case cubic(control1: Point2, control2: Point2, to: Point2)
+    /// Closes the subpath, back to its start.
     case close
 }
 

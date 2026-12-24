@@ -5,22 +5,30 @@ import Foundation
 /// Several processes write (the app and the monitor extension), so nothing is ever edited in place.
 /// Each event gets its own file, written atomically, which makes appends safe without locks.
 public struct EventLog: Sendable {
+    /// The directory holding the event files.
     public let directory: URL
     private let writingOptions: Data.WritingOptions
 
-    /// - Parameter writingOptions: extra options such as a file protection class. `.atomic` is always added.
+    /// A log in `directory`, which is created on the first append.
+    ///
+    /// - Parameters:
+    ///   - directory: the shared directory the event files go in.
+    ///   - writingOptions: extra options such as a file protection class. `.atomic` is always added.
     public init(directory: URL, writingOptions: Data.WritingOptions = []) {
         self.directory = directory
         self.writingOptions = writingOptions.union(.atomic)
     }
 
+    /// Writes `event` to its own file, named by its ID, creating the directory if needed.
     public func append(_ event: TripEvent) throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let data = try Self.encoder.encode(event)
         try data.write(to: directory.appending(path: "\(event.id.uuidString).json"), options: writingOptions)
     }
 
+    /// What ``EventLog/readAll()`` found.
     public struct ReadResult: Sendable {
+        /// Every event that passed the checks, in no particular order.
         public let events: [TripEvent]
         /// Files that couldn't be read or failed validation. They are left alone.
         public let skipped: Int

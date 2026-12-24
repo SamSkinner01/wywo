@@ -4,13 +4,20 @@ import Foundation
 /// written examples, and the place's one checked fact (SPEC §7). The time back is never in it.
 /// English only, like the app so far.
 public struct LetterPrompt: Sendable, Equatable {
+    /// The instructions: who the traveler is and the rules for the postcard.
     public let instructions: String
+    /// The request: the examples, the place and its fact.
     public let prompt: String
     /// The written letters shown to the model. A generated letter mustn't copy one.
     public let examples: [String]
 
+    /// The most examples a prompt shows.
     public static let exampleCount = 5
 
+    /// The prompt for `traveler`'s letter from `place`.
+    ///
+    /// The examples are the traveler's written letters from other ready places in `catalog`, then lines
+    /// from the designs, picked the same way every time for this place. Never this place's own letter.
     public init(traveler: Traveler, place: Place, catalog: PlaceCatalog) {
         let name = Self.name(traveler)
         examples = Self.pickExamples(for: traveler, leavingOut: place, catalog: catalog)

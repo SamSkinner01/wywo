@@ -3,10 +3,12 @@
 public struct SplitMix64: RandomNumberGenerator, Sendable {
     private var state: UInt64
 
+    /// A generator that gives the same numbers every time for `seed`.
     public init(seed: UInt64) {
         state = seed
     }
 
+    /// The next number in the sequence.
     public mutating func next() -> UInt64 {
         state &+= 0x9E37_79B9_7F4A_7C15
         var z = state
@@ -27,6 +29,7 @@ public struct SplitMix64: RandomNumberGenerator, Sendable {
     }
 }
 
+/// Hashes, picks and shuffles that come out the same every time, built on ``SplitMix64``.
 public enum Seeded {
     /// 64-bit FNV-1a of the text's UTF-8 bytes.
     public static func hash(_ text: String) -> UInt64 {
@@ -45,7 +48,9 @@ public enum Seeded {
         return items[generator.next(below: items.count)]
     }
 
-    /// Fisher-Yates with `SplitMix64`, so the same seed always gives the same order.
+    /// `items` in a shuffled order that depends only on `seed`.
+    ///
+    /// Fisher-Yates with ``SplitMix64``, so the same seed always gives the same order.
     public static func shuffled<T>(_ items: [T], seed: UInt64) -> [T] {
         var result = items
         var generator = SplitMix64(seed: seed)

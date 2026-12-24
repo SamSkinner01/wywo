@@ -29,6 +29,7 @@ extension DayKey {
         return DayKey(noon, calendar: Self.civil) == self
     }
 
+    /// The day `days` later, or earlier if `days` is negative.
     public func adding(days: Int) -> DayKey {
         guard let noon = noonUTC, let moved = Self.civil.date(byAdding: .day, value: days, to: noon) else { return self }
         return DayKey(moved, calendar: Self.civil)
@@ -40,6 +41,7 @@ extension DayKey {
         return Self.civil.dateComponents([.day], from: from, to: to).day ?? 0
     }
 
+    /// The day of the week it falls on.
     public var weekday: Weekday {
         let number = noonUTC.map { Self.civil.component(.weekday, from: $0) } ?? 1
         return Weekday(number) ?? Weekday(1)!
@@ -62,13 +64,19 @@ extension DayKey {
 
 /// A day earned by finishing a trip. The first trip to finish that local day earns it.
 public struct EarnedDay: Hashable, Sendable {
+    /// The day earned.
     public let day: DayKey
+    /// The run that earned it.
     public let occurrenceID: String
+    /// The trip that run belongs to.
     public let tripID: UUID
+    /// When that run finished.
     public let finishedAt: Date
+    /// How long that run lasted.
     public let length: TimeInterval
 }
 
+/// Which local day a trip counts for, and which days are earned.
 public enum Days {
     /// `calendar` moved to another time zone. An unknown identifier keeps the calendar's own zone.
     public static func calendar(_ calendar: Calendar, inZone timeZoneID: String) -> Calendar {
@@ -78,13 +86,21 @@ public enum Days {
     }
 
     /// The day a trip belongs to: the local day it ended, in the time zone where it ended.
+    ///
     /// So a trip that crosses midnight counts for the day it ends, and changing time zones later
     /// never moves or removes the day.
+    ///
+    /// - Parameters:
+    ///   - date: when the trip ended.
+    ///   - timeZoneID: the time zone saved with the end, as in ``TripEvent/timeZoneID``.
+    ///   - calendar: the calendar to count days in. Its own time zone is used only if `timeZoneID` is unknown.
     public static func day(endingAt date: Date, timeZoneID: String, calendar: Calendar) -> DayKey {
         DayKey(date, calendar: Self.calendar(calendar, inZone: timeZoneID))
     }
 
     /// The local day a record's trip ended on, or nil while it's still running.
+    ///
+    /// The day is in the time zone saved with the end, not `calendar`'s.
     public static func day(of record: TripRecord, calendar: Calendar) -> DayKey? {
         switch record.outcome {
         case .inProgress: nil
@@ -102,6 +118,8 @@ public enum Days {
     }
 
     /// One entry per earned day, oldest first. Trips ended early earn nothing.
+    ///
+    /// Each trip's day is in the time zone where it ended, not `calendar`'s.
     public static func earned(_ records: [TripRecord], calendar: Calendar) -> [EarnedDay] {
         var best: [DayKey: EarnedDay] = [:]
         for record in records {
@@ -122,10 +140,12 @@ public enum Days {
 
 /// The number of earned days in a row.
 public struct Streak: Hashable, Sendable {
+    /// Earned days in a row. Rest days don't add to it.
     public let count: Int
     /// Missed days inside the streak that a rest day covered, oldest first.
     public let restDays: [DayKey]
 
+    /// A streak with these parts.
     public init(count: Int, restDays: [DayKey]) {
         self.count = count
         self.restDays = restDays
