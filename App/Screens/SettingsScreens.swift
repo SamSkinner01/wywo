@@ -3,7 +3,7 @@ import CoreImage.CIFilterBuiltins
 import SwiftUI
 import UIKit
 
-/// See design/Settings.dc.html. Friends and strangers' postcards come in milestones 5 and 6.
+/// See design/Settings.dc.html. Friends and strangers' postcards come after version 1 (docs/plans/v1.md).
 struct SettingsScreen: View {
     @Environment(AppModel.self) private var model
     let done: () -> Void
