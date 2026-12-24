@@ -94,9 +94,11 @@ final class Journey {
         earnedDay(for: day).map { Travelers.forTrip($0.occurrenceID, seed: profile.seed) } ?? .penny
     }
 
-    /// One of the user's goals, the same every time for this key. Nil if there are none.
+    /// One of the user's goals, the same every time for this key, as it reads mid-sentence ("sleep better").
+    /// Nil if there are none.
     func goal(for key: String) -> String? {
-        Seeded.element(of: profile.goals, key: "goal:\(key)", seed: profile.seed)
+        let goal = Seeded.element(of: profile.goals, key: "goal:\(key)", seed: profile.seed).map(GoalText.inSentence)
+        return goal?.isEmpty == false ? goal : nil
     }
 
 

@@ -125,6 +125,8 @@ struct GoalField: View {
 
     var body: some View {
         TextField(placeholder, text: $goal, axis: .vertical)
+            // It follows "I want to", so it starts mid-sentence.
+            .textInputAutocapitalization(.never)
             .font(.letter(21))
             .lineLimit(1...3)
             .foregroundStyle(Color.ink)

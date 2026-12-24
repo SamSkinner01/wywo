@@ -90,7 +90,7 @@ enum SampleData {
 
         var profile = Profile()
         profile.setupDone = screen != "setup"
-        profile.goals = ["learn guitar", "sleep better"]
+        profile.goals = ["Learn guitar", "Sleep better"]
         profile.seed = UInt64(max(1, UserDefaults.standard.integer(forKey: "sampleSeed")))
         profile.seenReturns = seen
         try? files.profile.save(profile)
