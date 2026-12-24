@@ -10,6 +10,15 @@ extension SampleData {
         #endif
     }
 
+    /// `-samplePage stamp` opens the return screen on its stamp page. Always false in release builds.
+    static var startsOnStamp: Bool {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "samplePage") == "stamp"
+        #else
+        false
+        #endif
+    }
+
     /// `-sampleOpenDay 2` opens the letter from two days ago over the passport. Nil in release builds.
     static var openDayOnLaunch: Int? {
         #if DEBUG
@@ -170,7 +179,7 @@ enum SampleData {
         try? files.profile.save(profile)
     }
 
-    /// `-sampleRoute settings`, `trips`, `trip`, `newTrip`, `tags`, `who`, `goal`, `credits`, `goOut` or `letters`.
+    /// `-sampleRoute settings`, `trips`, `trip`, `newTrip`, `tags`, `who`, `goal`, `credits`, `goOut`, `testing` or `letters`.
     @MainActor
     static var route: [SettingsRoute] {
         guard screen != nil else { return [] }
@@ -184,6 +193,7 @@ enum SampleData {
         case "goal": [.settings, .goal]
         case "credits": [.settings, .credits]
         case "goOut": [.goOut]
+        case "testing": [.settings, .testing]
         case "letters": [.settings, .testing, .letters]
         default: []
         }
