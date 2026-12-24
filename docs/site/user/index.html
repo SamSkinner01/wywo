@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>While You Were Out user guide</title>
+<meta name="claude:search" content="The user guide for the iPhone app While You Were Out (While Out on the home screen): how to set it up, go out, get back in early, read letters and press stamps in your passport. Illustrated with screenshots of every screen in the app's blue, yellow and red poster style. A help center, manual or how-to for the app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;600&family=Shantell+Sans:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --ink:#1B2C8F;--sun:#F7C52B;--red:#D9341F;--paper:#EDF0F4;
+  --bg:light-dark(#EDF0F4,#0c1340);--text:light-dark(#1B2C8F,#e8ebf6);--head:light-dark(#1B2C8F,#F7C52B);
+  --card:light-dark(#ffffff,#16205c);--line:light-dark(#C3CAE3,#2d3a86);--soft:light-dark(#4a5699,#b7bfe4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:1.02;margin:0}
+h2{font-size:clamp(36px,5vw,52px);color:var(--head);margin-bottom:12px}
+h3{font-size:26px;color:var(--head);margin:28px 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+a{color:inherit}
+img{max-width:100%;height:auto;display:block}
+code{font:15px ui-monospace,Menlo,monospace}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+/* Hero */
+.hero{background:var(--ink);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(52px,8vw,104px);color:#fff}
+.hero h1 span{color:var(--sun)}
+.hero .lede{font-size:20px;max-width:34ch;margin:18px 0 22px}
+.hero .icon{display:flex;gap:14px;align-items:center;font-weight:600}
+.hero .icon img{width:84px;border-radius:20px}
+.fan{position:relative;height:clamp(360px,46vw,600px)}
+.fan img{position:absolute;width:44%;border-radius:22px;border:4px solid #0b145c;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
+.fan img:nth-child(1){left:0;top:10%;transform:rotate(-6deg)}
+.fan img:nth-child(2){left:28%;top:0;z-index:2}
+.fan img:nth-child(3){left:56%;top:10%;transform:rotate(6deg)}
+/* Section links */
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--sun);color:#1B2C8F;display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);font-weight:600;font-size:15px;scrollbar-width:none}
+nav.scroll a{flex:none;text-decoration:none;padding:8px 12px;border-radius:6px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:#1B2C8F;color:#fff;outline:none}
+@media(max-width:900px){nav.scroll{position:static}}
+/* Steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:20px}
+.steps figure{margin:0}
+.steps b{display:block;font-family:"Big Shoulders Display",sans-serif;font-size:24px;text-transform:uppercase;color:var(--head);margin:12px 0 2px}
+/* Screens beside text */
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,48px);align-items:start;margin-top:8px}
+.shots{display:flex;gap:16px;flex-wrap:wrap}
+.shot{margin:0;width:min(250px,42vw)}
+.shot img{border-radius:20px;border:3px solid var(--ink)}
+.shot figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px;margin-top:18px}
+.gallery .shot{width:auto}
+/* Glossary */
+dl.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:18px 0 0}
+dl.words div{background:var(--card);border:2px solid var(--line);border-radius:6px;padding:14px 16px}
+dt{font-weight:600;font-size:18px}
+dd{margin:2px 0 0;color:var(--soft)}
+/* Notes */
+.note{background:var(--sun);color:#1B2C8F;border-radius:6px;padding:16px 18px;margin:16px 0;max-width:66ch}
+.note b{font-weight:600}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.rules div{background:var(--card);border:2px solid var(--line);border-radius:6px;padding:14px 16px}
+.rules b{display:block;font-size:18px}
+ul{padding-left:22px;max-width:66ch}li{margin-bottom:6px}
+.letter{font-family:"Shantell Sans",cursive}
+/* The blocked screen, drawn */
+.shield{width:min(250px,42vw);aspect-ratio:1206/2622;background:#EDF0F4;color:#1B2C8F;border:3px solid var(--ink);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;gap:8px}
+.shield svg{width:44px;height:44px}
+.shield strong{font-size:20px}
+.shield span{font-size:14px}
+.shield .b1{margin-top:auto;width:100%;background:#1B2C8F;color:#fff;border-radius:10px;padding:10px;font-weight:600;font-size:15px}
+.shield .b2{font-weight:600;font-size:15px;padding:6px}
+.alt{background:var(--card)}
+footer{background:var(--ink);color:#fff}
+footer p{max-width:none}
+@media(max-width:760px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:no-preference){nav.scroll a{transition:background .15s}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>While you<br>were <span>out</span></h1>
+      <p class="lede">Close the apps that keep pulling you back. While you're away, Penny, Walt or Dot goes somewhere real. Come back to your time, a letter and a stamp.</p>
+      <div class="icon"><img src="img/home-icon.webp" alt="The app icon, Walt the pigeon on a postage stamp, labelled While Out" width="330" height="320"><span>On your home screen it's called<br>“While Out”.</span></div>
+    </div>
+    <div class="fan" aria-hidden="true">
+      <img src="img/out.webp" alt="" width="560" height="1217">
+      <img src="img/passport.webp" alt="" width="560" height="1217">
+      <img src="img/return-postcard.webp" alt="" width="560" height="1217">
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#how">How it works</a><a href="#words">Words</a><a href="#setup">Setting up</a><a href="#passport">Passport</a><a href="#go-out">Go out</a><a href="#regular">Regular trips</a><a href="#out">While you're out</a><a href="#early">Back early</a><a href="#back">Coming back</a><a href="#tags">Tags and codes</a><a href="#settings">Settings</a><a href="#privacy">Privacy</a><a href="#questions">Questions</a>
+</nav>
+
+<main>
+<section class="band" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p>Each time you put your phone down for a while, the app closes the apps and websites you chose and sends a traveler off. You find out who when you go.</p>
+    <div class="steps">
+      <figure><img class="shot-img" src="img/go-out.webp" alt="The Go out screen" width="560" height="1217" loading="lazy" style="border-radius:16px;border:3px solid var(--ink)"><b>1. Go out</b>Pick a time to be back, or let a regular trip start on its own.</figure>
+      <figure><img src="img/out.webp" alt="The screen while you're out: Walt's out. So are you." width="560" height="1217" loading="lazy" style="border-radius:16px;border:3px solid var(--ink)"><b>2. Apps close</b>Your chosen apps show a blocked screen until the trip ends.</figure>
+      <figure><img src="img/return-letter.webp" alt="Coming back: 2 hours back and a letter from Penny" width="560" height="1217" loading="lazy" style="border-radius:16px;border:3px solid var(--ink)"><b>3. Come back</b>See how much time you got back and read a letter from the place.</figure>
+      <figure><img src="img/passport.webp" alt="The passport, a calendar of stamps" width="560" height="1217" loading="lazy" style="border-radius:16px;border:3px solid var(--ink)"><b>4. Stamp it</b>The day's first finished trip earns a stamp in your passport.</figure>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="words">
+  <div class="wrap">
+    <h2>Words you'll see</h2>
+    <p>The app uses a few words in its own way.</p>
+    <dl class="words">
+      <div><dt>Trip</dt><dd>A stretch of time when the apps and websites you chose are closed.</dd></div>
+      <div><dt>Going out</dt><dd>Starting a trip yourself, from the Go out button, until a time you pick.</dd></div>
+      <div><dt>Regular trip</dt><dd>A trip that starts and ends on its own, on the days and times you set, such as work hours.</dd></div>
+      <div><dt>Traveler</dt><dd>Penny the envelope, Walt the pigeon or Dot the snail. One goes out with each trip, at random.</dd></div>
+      <div><dt>Time back</dt><dd>How long your trips lasted, added up. Trips you ended early still count.</dd></div>
+      <div><dt>Letter</dt><dd>A short note from the traveler about where they went. Turn it over to see the real place.</dd></div>
+      <div><dt>Postcard</dt><dd>The back of the letter: a photo of the place, one true fact about it, and who took the photo.</dd></div>
+      <div><dt>Stamp</dt><dd>Earned once a day by the first trip that finishes that day. You press it yourself.</dd></div>
+      <div><dt>Passport</dt><dd>The home screen: a calendar of your stamps, one month at a time.</dd></div>
+      <div><dt>Days out in a row</dt><dd>Your streak: how many days in a row you've earned a stamp.</dd></div>
+      <div><dt>Rest day</dt><dd>One missed day a week that doesn't break your streak. It doesn't add to it either.</dd></div>
+      <div><dt>Ended early</dt><dd>A trip you got back in from before its time. Its time counts, but it earns no stamp.</dd></div>
+      <div><dt>Way back in</dt><dd>What you have to do to end a trip early: just tap, wait 5 minutes, tap a tag or scan a code.</dd></div>
+      <div><dt>Emergency exit</dt><dd>Ends any trip at once, whatever its way back in. Three a month.</dd></div>
+      <div><dt>Tag</dt><dd>An NFC sticker you stick somewhere, like by the front door. Holding your phone to it ends a trip.</dd></div>
+      <div><dt>QR code</dt><dd>A code the app makes for you to print and put somewhere far. Scanning it ends a trip.</dd></div>
+      <div><dt>Stamp for me</dt><dd>If you forget to stamp a day, the traveler stamps it at 12:01 AM. A bit crooked.</dd></div>
+      <div><dt>Goals</dt><dd>Up to three things you'd rather be doing. Travelers mention them now and then.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="band" id="setup">
+  <div class="wrap">
+    <h2>Setting up</h2>
+    <div class="row">
+      <div>
+        <p>The first time you open the app, it asks three things on one screen.</p>
+        <h3>I want to</h3>
+        <p>Type what you'd rather be doing, or tap a suggestion such as “sleep better” and change it. You can add up to three goals, or none.</p>
+        <h3>What keeps pulling you back?</h3>
+        <p>Tap <b>Choose</b> to pick apps, websites or whole categories with Apple's picker. The first time, iOS asks you to allow Screen Time access. The app needs it to close apps.</p>
+        <h3>When do you want to go out?</h3>
+        <p><b>When I say so</b> means you start trips yourself. <b>On a schedule</b> sets up your first regular trip, weekdays 9:00 AM to 5:00 PM unless you tap <b>Change</b>.</p>
+        <p>Tap <b>Next</b> to meet the travelers, then <b>Start</b>. The app asks to send notifications. Say yes: the blocked screen's button and the morning reminder both use them.</p>
+        <p>If you chose “When I say so”, Go out opens straight away, so you can take your first trip.</p>
+      </div>
+      <div class="shots">
+        <figure class="shot"><img src="img/setup.webp" alt="Setup: Why get off your phone? with goal, apps and when" width="560" height="1217" loading="lazy"><figcaption>Your goals, apps and when</figcaption></figure>
+        <figure class="shot"><img src="img/who.webp" alt="Who goes out when you do? Penny, Walt and Dot" width="560" height="1217" loading="lazy"><figcaption>Penny, Walt and Dot</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="passport">
+  <div class="wrap">
+    <h2>Your passport</h2>
+    <div class="row">
+      <div>
+        <p>The passport is the home screen. At the top: the month, your <b>days out in a row</b>, and your <b>hours back</b> since you started. The calendar icon opens your regular trips and the gear opens settings.</p>
+        <h3>Reading the calendar</h3>
+        <ul>
+          <li>A <b>stamp</b> marks a day you earned. Each place has its own.</li>
+          <li>An <b>empty dashed ring</b> is a day without a stamp, past or still to come.</li>
+          <li>A <b>faint date with no ring</b> is a day before you started. Nothing was missed.</li>
+          <li>A <b>REST</b> stamp is a rest day keeping your streak going.</li>
+          <li>Today's date sits in a dark pill.</li>
+        </ul>
+        <h3>Other months</h3>
+        <p>Swipe sideways. When there's another month to see, its edge peeks in at the side of the screen. No edge means there's nothing further that way.</p>
+        <h3>Read a letter again</h3>
+        <p>Tap any stamp to read the letter from that day, and turn it over for the postcard.</p>
+      </div>
+      <div class="shots">
+        <figure class="shot"><img src="img/passport.webp" alt="December, with stamps, a rest day and empty rings" width="560" height="1217" loading="lazy"><figcaption>This month</figcaption></figure>
+        <figure class="shot"><img src="img/passport-earlier.webp" alt="November, with faint days before the user started" width="560" height="1217" loading="lazy"><figcaption>Started on the 22nd</figcaption></figure>
+        <figure class="shot"><img src="img/day-letter.webp" alt="A letter from Kuranda, opened from the passport" width="560" height="1217" loading="lazy"><figcaption>A tapped stamp</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="go-out">
+  <div class="wrap">
+    <h2>Going out now</h2>
+    <div class="row">
+      <div>
+        <p>Tap <b>Go out</b> under the calendar.</p>
+        <ul>
+          <li><b>What closes</b>: the apps and websites to close. The app remembers them for next time.</li>
+          <li><b>Back at</b>: when the trip ends. Tap the time to turn the wheel. The line under it says how long that is. A time earlier than now means tomorrow.</li>
+          <li><b>To get back in early</b>: how hard it is to end the trip before then. See <a href="#early">Getting back early</a>.</li>
+        </ul>
+        <p>Then tap <b>Go out</b> at the bottom.</p>
+        <div class="note"><b>A trip is at least 20 minutes.</b> Only one trip started this way runs at a time; regular trips can run alongside it.</div>
+      </div>
+      <div class="shots">
+        <figure class="shot"><img src="img/go-out.webp" alt="Go out: what closes, back at, and the ways back in" width="560" height="1217" loading="lazy"><figcaption>Go out</figcaption></figure>
+        <figure class="shot"><img src="img/time-sheet.webp" alt="The Back at wheel" width="560" height="1217" loading="lazy"><figcaption>Picking the time</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="regular">
+  <div class="wrap">
+    <h2>Regular trips</h2>
+    <div class="row">
+      <div>
+        <p>Tap the calendar icon on the passport. Each card shows a trip's days, times and way back in. Tap a card to change it, or use its switch to pause it. <b>Add a trip</b> makes a new one.</p>
+        <h3>What a trip has</h3>
+        <ul>
+          <li>A name, its own apps and websites, the days it runs, and when it starts (<b>Out at</b>) and ends (<b>Back at</b>).</li>
+          <li>A trip can run past midnight. The editor says “Ends the next morning.”</li>
+          <li>One way back in. If you've paired two or more tags or codes, you can choose which ones end it.</li>
+        </ul>
+        <h3>Changing and deleting</h3>
+        <p>Delete is at the bottom of a trip's screen. A deleted trip won't run again, and what it already earned stays in your passport.</p>
+        <div class="note"><b>A running trip can't be changed, paused or deleted.</b> Otherwise that would be a way back in. Wait until it ends, or get back in early.</div>
+        <p>Up to 19 regular trips can be switched on. Each can close up to 50 apps and 50 websites; choose a whole category for more. If two trips overlap, everything either one closes stays closed until its own trip ends.</p>
+      </div>
+      <div class="shots">
+        <figure class="shot"><img src="img/trips.webp" alt="Regular trips: Work hours, weekdays 9 to 5" width="560" height="1217" loading="lazy"><figcaption>Your regular trips</figcaption></figure>
+        <figure class="shot"><img src="img/trip.webp" alt="Editing Work hours: name, apps, days, times" width="560" height="1217" loading="lazy"><figcaption>Changing a trip</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="out">
+  <div class="wrap">
+    <h2>While you're out</h2>
+    <div class="row">
+      <div>
+        <p>While a trip runs, the app shows who's out, when you'll be back and, if you set goals, one of them. The passport waits until the trip ends.</p>
+        <h3>The blocked screen</h3>
+        <p>Open a closed app and iOS shows the app's blocked screen instead: it says what's closed and until when. <b>Stay out</b> closes it. <b>Get back in early</b> takes you to the app's Get back in screen. Depending on your iOS version, the app opens straight away or you get a notification to tap.</p>
+        <p>Phone calls and emergency features are never closed.</p>
+      </div>
+      <div class="shots">
+        <figure class="shot"><img src="img/out.webp" alt="Walt's out. So are you. Closed until 10:24 PM." width="560" height="1217" loading="lazy"><figcaption>In the app</figcaption></figure>
+        <figure class="shot">
+          <div class="shield" role="img" aria-label="Drawing of the blocked screen: You're out. Instagram is closed until 10:24 PM. Buttons: Stay out, Get back in early.">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1B2C8F" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>
+            <strong>You're out.</strong><span>Instagram is closed until 10:24 PM.</span>
+            <div class="b1">Stay out</div><div class="b2">Get back in early</div>
+          </div>
+          <figcaption>On a closed app (drawn, example app)</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="early">
+  <div class="wrap">
+    <h2>Getting back early</h2>
+    <p>Tap <b>Call Walt home early</b> (or Penny, or Dot) on the screen above, or the blocked screen's button. What happens next depends on the trip's way back in.</p>
+    <div class="rules">
+      <div><b>Just tap</b>One tap and you're back.</div>
+      <div><b>Wait 5 minutes</b>Start the countdown, then tap once it's done. Leaving the app doesn't stop it. If you don't come back, the trip just goes on.</div>
+      <div><b>Tap an NFC tag</b>Hold your phone to the paired tag, wherever you stuck it.</div>
+      <div><b>Scan a QR code</b>Scan the paired code you put somewhere far.</div>
+    </div>
+    <p><b>Never mind, stay out</b> takes you back and cancels a 5-minute countdown. <b>Emergency exit</b> ends any trip at once, even without your tag. You get three a month.</p>
+    <div class="note">A trip ended early still adds to your time back. It doesn't earn a stamp, and nobody minds.</div>
+    <div class="gallery">
+      <figure class="shot"><img src="img/back-tap.webp" alt="Get back in now, one tap" width="560" height="1217" loading="lazy"><figcaption>Just tap</figcaption></figure>
+      <figure class="shot"><img src="img/back-wait.webp" alt="Start the 5 minute wait" width="560" height="1217" loading="lazy"><figcaption>Wait 5 minutes</figcaption></figure>
+      <figure class="shot"><img src="img/back-tag.webp" alt="Hold your phone to Desk, scan my tag" width="560" height="1217" loading="lazy"><figcaption>NFC tag</figcaption></figure>
+      <figure class="shot"><img src="img/back-code.webp" alt="Scan the QR code you put away" width="560" height="1217" loading="lazy"><figcaption>QR code</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="back">
+  <div class="wrap">
+    <h2>Coming back</h2>
+    <p>When a trip ends, the app shows what you got.</p>
+    <h3>The day's first finished trip</h3>
+    <p>Your time back and a letter from a new place, in the traveler's words: <span class="letter">“I asked what was further south. They pointed at the sea and shrugged.”</span> Tap <b>Turn it over</b> for the postcard, then <b>Stamp today</b>. Press and hold the red button until it fills. Letting go early does nothing. With VoiceOver, the button's action stamps at once.</p>
+    <div class="gallery">
+      <figure class="shot"><img src="img/return-letter.webp" alt="2 hours back, a letter from Penny in Ushuaia" width="560" height="1217" loading="lazy"><figcaption>The letter</figcaption></figure>
+      <figure class="shot"><img src="img/return-postcard.webp" alt="The postcard: a photo of Ushuaia and a fact" width="560" height="1217" loading="lazy"><figcaption>Turned over</figcaption></figure>
+      <figure class="shot"><img src="img/return-stamp.webp" alt="12 days out in a row, press and hold to stamp" width="560" height="1217" loading="lazy"><figcaption>Press and hold</figcaption></figure>
+    </div>
+    <h3>Later trips, and early ones</h3>
+    <p>Later trips that day bring a short note and the time back, but no new place: the day's place never changes once you've seen it. A trip ended early brings a kind line and no stamp.</p>
+    <h3>If you forget to stamp</h3>
+    <p>With <b>Stamp for me</b> on, the traveler stamps the day at 12:01 AM, slightly crooked and signed. You'll see it next time you open the app. A notification at 8:00 AM tells you, or at the end of a trip if one's running then.</p>
+    <div class="gallery">
+      <figure class="shot"><img src="img/later.webp" alt="45 minutes back, a note from Dot" width="560" height="1217" loading="lazy"><figcaption>A later trip</figcaption></figure>
+      <figure class="shot"><img src="img/early.webp" alt="39 minutes back, home early" width="560" height="1217" loading="lazy"><figcaption>Ended early</figcaption></figure>
+      <figure class="shot"><img src="img/traveler.webp" alt="Walt stamped it at 12:01" width="560" height="1217" loading="lazy"><figcaption>Stamped for you</figcaption></figure>
+    </div>
+    <h3>Places</h3>
+    <p>You visit 30 real places in your own shuffled order, each once. On your 100th day, your first place comes back once, as a gold return visit. After that come everyday stamps, like a café or a park bench, until more places arrive in an update. Now and then a traveler asks whether you got to one of your goals. “Not today” is a fine answer.</p>
+  </div>
+</section>
+
+<section class="band alt" id="tags">
+  <div class="wrap">
+    <h2>Tags and codes</h2>
+    <div class="row">
+      <div>
+        <p>A tag or code makes getting back in early take a walk. Open <b>Settings</b>, then <b>Tags and codes</b>.</p>
+        <h3>Pair a tag</h3>
+        <p>Tap <b>Pair a tag</b> and hold your phone to an NFC sticker. The app writes a random code to it and names it, say “Front door”. You need an iPhone that reads NFC tags.</p>
+        <h3>Make a QR code</h3>
+        <p>Tap <b>Make a QR code</b>, then <b>Print, save or share</b>, and tap <b>I've kept it, pair it</b>. Put it somewhere far, like the car or the garden shed.</p>
+        <h3>Which trips use which</h3>
+        <p>A trip that uses tags takes any paired tag, unless you choose some for it in the trip's screen. Codes work the same way. <b>Rename</b> and <b>Forget</b> sit beside each one. If you forget the only tag a trip chose, that trip takes any tag again.</p>
+        <p>Your phone keeps only a fingerprint of each code, never the code itself. While a trip that uses tags or codes is running, you can't pair or forget them.</p>
+      </div>
+      <div class="shots">
+        <figure class="shot"><img src="img/tags.webp" alt="Tags and codes: Desk, Front door and Fridge" width="560" height="1217" loading="lazy"><figcaption>Paired tags and codes</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="settings">
+  <div class="wrap">
+    <h2>Settings</h2>
+    <div class="row">
+      <div>
+        <ul>
+          <li><b>Your goals</b>: up to three, all optional.</li>
+          <li><b>Tags and codes</b>: pair, rename or forget them.</li>
+          <li><b>Who goes out</b>: meet Penny, Walt and Dot. Nobody chooses; it's random each trip.</li>
+          <li><b>Rest days</b>: miss one day a week and keep your streak. The week starts on your phone's first day of the week.</li>
+          <li><b>Stamp thunk</b>: the sound and buzz when you stamp.</li>
+          <li><b>Stamp for me</b>: the traveler's 12:01 AM stamp. Off, a forgotten day stays earned but blank, and still counts for your streak.</li>
+          <li><b>Screen Time access</b> and <b>Notifications</b> appear here if they're off, with a tap to turn them on.</li>
+          <li><b>Credits</b>: who took each photo, where each fact came from, and the fonts.</li>
+        </ul>
+      </div>
+      <div class="shots">
+        <figure class="shot"><img src="img/settings.webp" alt="Settings list" width="560" height="1217" loading="lazy"><figcaption>Settings</figcaption></figure>
+        <figure class="shot"><img src="img/goals.webp" alt="Your goals: learn guitar, sleep better" width="560" height="1217" loading="lazy"><figcaption>Your goals</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="privacy">
+  <div class="wrap">
+    <h2>Privacy</h2>
+    <ul>
+      <li>No account, no sign-in. Everything works offline.</li>
+      <li>Your trips, stamps and goals stay on your phone.</li>
+      <li>The app never learns which apps you chose. Apple gives it sealed tokens, not names.</li>
+      <li>It doesn't read your screen time. It only knows about its own trips.</li>
+      <li>Tags and codes are stored as fingerprints, not the codes themselves.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="questions">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <h3>Why doesn't Go out start?</h3>
+    <p>Choose at least one app or website first. If Screen Time access is off, the app asks you to turn it on.</p>
+    <h3>I tapped “Get back in early” and nothing opened.</h3>
+    <p>On some iOS versions the blocked screen can't open other apps, so a notification appears instead. If notifications are off, turn them on in Settings.</p>
+    <h3>What counts as a day?</h3>
+    <p>A trip counts for the day it finishes, in the time zone you're in when it finishes. A trip from 11 PM to 1 AM counts for the second day. Changing time zones never removes a day you earned.</p>
+    <h3>What happens if I miss a day?</h3>
+    <p>With rest days on, one missed day a week is covered. A second missed day that week ends the streak. Your stamps always stay.</p>
+    <h3>I started this app mid-month. Did I miss all those days?</h3>
+    <p>No. Days before you started show as faint dates without rings.</p>
+    <h3>Can I pick who goes out?</h3>
+    <p>No. Each trip gets one of the three at random, and you find out when you go.</p>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>While You Were Out, for iPhone with iOS 18 or later. Screenshots show sample trips, places and tags.</p>
+  </div>
+</footer>
+</body>
+</html>
