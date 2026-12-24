@@ -3,16 +3,16 @@ import Testing
 
 @Suite("Passport calendar")
 struct PassportCalendarTests {
-    let firstTrip = DayKey(year: 2026, month: 11, day: 22)
+    let start = DayKey(year: 2026, month: 11, day: 22)
     let today = DayKey(year: 2026, month: 12, day: 23)
 
-    @Test func monthsRunFromTheFirstTripsToTodays() {
-        #expect(PassportCalendar.months(firstTrip: firstTrip, today: today) == [
+    @Test func monthsRunFromTheStartToToday() {
+        #expect(PassportCalendar.months(from: start, today: today) == [
             DayKey(year: 2026, month: 11, day: 1), DayKey(year: 2026, month: 12, day: 1),
         ])
-        let acrossTheYear = PassportCalendar.months(firstTrip: firstTrip, today: DayKey(year: 2027, month: 2, day: 3))
+        let acrossTheYear = PassportCalendar.months(from: start, today: DayKey(year: 2027, month: 2, day: 3))
         #expect(acrossTheYear.map(\.month) == [11, 12, 1, 2])
-        #expect(PassportCalendar.months(firstTrip: today, today: today) == [DayKey(year: 2026, month: 12, day: 1)])
+        #expect(PassportCalendar.months(from: today, today: today) == [DayKey(year: 2026, month: 12, day: 1)])
     }
 
     /// Day numbers per week, 0 for a blank.

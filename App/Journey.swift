@@ -63,8 +63,12 @@ final class Journey {
     // MARK: Derived
 
     var earnedDays: Set<DayKey> { Set(earned.map(\.day)) }
-    /// Where the passport starts: the first day a trip earned, or today before there is one.
-    var firstTripDay: DayKey { earned.map(\.day).min() ?? today }
+    /// Where the passport starts: the day the user set the app up, or an earlier trip's day if there is one.
+    /// Days before it aren't missed days.
+    var startDay: DayKey {
+        let firstTrip = earned.map(\.day).min() ?? today
+        return min(profile.startedOn ?? firstTrip, firstTrip)
+    }
     var readyIDs: Set<String> { Set(catalog.ready.map(\.id)) }
 
     func visit(for day: DayKey) -> PlaceVisit? { visits.first { $0.day == day } }
@@ -136,6 +140,11 @@ final class Journey {
         }
 
         earned = Days.earned(records, calendar: calendar)
+        if profile.setupDone, profile.startedOn == nil {
+            // Set up before the start day was kept: the first trip's day stands in for it.
+            profile.startedOn = earned.map(\.day).min() ?? today
+            changed = true
+        }
         var stamps = Stamping.resolve(files.stamps.all())
         var visits = Itinerary.resolve(files.visits.all())
         if profile.setupDone {
@@ -255,6 +264,7 @@ final class Journey {
     func finishSetup(goals: [String], endedTrips: [String]) {
         edit {
             $0.setupDone = true
+            $0.startedOn = $0.startedOn ?? today
             $0.goals = Profile.cleanGoals(goals)
             $0.seenReturns = Self.trimmed($0.seenReturns + endedTrips)
         }

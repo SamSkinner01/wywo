@@ -5,6 +5,8 @@ import UserNotifications
 /// The user's choices and the app's small saved values. Written by the app; the monitor reads it.
 struct Profile: Codable, Equatable {
     var setupDone = false
+    /// The day setup finished. The passport shows days before it as not started yet, rather than missed.
+    var startedOn: DayKey?
     /// "I want to…", as typed: up to `goalsKept`, maybe none. Nobody chooses a traveler: see `Travelers`.
     var goals: [String] = []
     /// One missed day per calendar week keeps the streak.
@@ -46,6 +48,8 @@ struct Profile: Codable, Equatable {
         // Every field has a default, so a file from an older build still reads.
         let c = try decoder.container(keyedBy: CodingKeys.self)
         setupDone = try c.decodeIfPresent(Bool.self, forKey: .setupDone) ?? false
+        // Added after milestone 4. Filled in for older setups by `Journey`.
+        startedOn = try c.decodeIfPresent(DayKey.self, forKey: .startedOn)
         if let goals = try? c.decodeIfPresent([String].self, forKey: .goals) {
             self.goals = Self.cleanGoals(goals)
         } else {

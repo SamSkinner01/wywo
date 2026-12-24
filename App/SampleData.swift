@@ -158,6 +158,8 @@ enum SampleData {
 
         var profile = Profile()
         profile.setupDone = screen != "setup"
+        // Set up the day of the first sample trip, so the days before it show as not started.
+        profile.startedOn = screen == "setup" ? nil : today.adding(days: -31)
         profile.goals = ["Learn guitar", "Sleep better"]
         profile.seed = UInt64(max(1, UserDefaults.standard.integer(forKey: "sampleSeed")))
         if let id = placeOnLaunch {

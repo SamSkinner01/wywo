@@ -158,7 +158,7 @@ private struct PassportScreen: View {
 
     /// Every month from the first trip's to this one, like a calendar.
     private var months: [DayKey] {
-        PassportCalendar.months(firstTrip: journey.firstTripDay, today: journey.today)
+        PassportCalendar.months(from: journey.startDay, today: journey.today)
     }
 
     private func monthName(_ month: DayKey) -> String {
@@ -348,15 +348,22 @@ struct StampCell: View {
     /// Opens the day's letter. Nil for days without one.
     var open: (() -> Void)?
 
+    /// Before the user started: just a faint number, so a late start doesn't look like a month of missed days.
+    private var beforeStart: Bool { day < journey.startDay }
+
     var body: some View {
         let cell = VStack(spacing: 2) {
             Text(verbatim: day.day.formatted())
                 .font(.textStrong(13))
-                .foregroundStyle(isToday ? Color.white : Color.ink)
+                .foregroundStyle(isToday ? Color.white : beforeStart ? Color.faint : Color.ink)
                 .frame(minWidth: MonthGrid.numberHeight + 6, minHeight: MonthGrid.numberHeight)
                 .background { if isToday { Capsule().fill(Color.ink) } }
-            StampView(art: art, extraTurn: journey.stamps[day]?.by == .traveler ? 12 : 0)
-                .frame(width: MonthGrid.stampSize, height: MonthGrid.stampSize)
+            if beforeStart {
+                Color.clear.frame(width: MonthGrid.stampSize, height: MonthGrid.stampSize)
+            } else {
+                StampView(art: art, extraTurn: journey.stamps[day]?.by == .traveler ? 12 : 0)
+                    .frame(width: MonthGrid.stampSize, height: MonthGrid.stampSize)
+            }
         }
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
@@ -392,8 +399,9 @@ struct StampCell: View {
         }
         if journey.earnedDays.contains(day) { return Text("\(date), earned, not stamped") }
         if isRest { return Text("\(date), rest day") }
-        // Days still to come, and days before the first trip, weren't missed.
-        if day > journey.today || day < journey.firstTripDay { return Text(verbatim: date) }
+        if beforeStart { return Text("\(date), before you started") }
+        // Days still to come weren't missed.
+        if day > journey.today { return Text(verbatim: date) }
         return Text("\(date), not stamped")
     }
 }

@@ -1,9 +1,9 @@
 /// Which months the passport shows, and how a month is laid out: every day of it, in calendar weeks.
 public enum PassportCalendar {
-    /// The first day of every month from the first trip's through today's, oldest first.
-    public static func months(firstTrip: DayKey, today: DayKey) -> [DayKey] {
+    /// The first day of every month from `start`'s (the day the user started) through today's, oldest first.
+    public static func months(from start: DayKey, today: DayKey) -> [DayKey] {
         var months: [DayKey] = []
-        var month = min(firstTrip, today).monthStart
+        var month = min(start, today).monthStart
         while month <= today.monthStart {
             months.append(month)
             month = month.adding(days: 32).monthStart
