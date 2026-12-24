@@ -158,14 +158,7 @@ private struct PassportScreen: View {
 
     /// Every month from the first trip's to this one, like a calendar.
     private var months: [DayKey] {
-        let latest = journey.today.monthStart
-        var month = journey.earned.map(\.day).min()?.monthStart ?? latest
-        var months: [DayKey] = []
-        while month <= latest {
-            months.append(month)
-            month = month.adding(days: 32).monthStart
-        }
-        return months
+        PassportCalendar.months(firstTrip: journey.firstTripDay, today: journey.today)
     }
 
     private func monthName(_ month: DayKey) -> String {
@@ -217,6 +210,7 @@ private struct HeaderIcon: View {
 /// of the month beside this one shows in the margin: that strip is the only sign there's more to swipe to.
 /// In the first month there's none.
 private struct MonthPager: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var selection: DayKey
     let months: [DayKey]
@@ -240,7 +234,9 @@ private struct MonthPager: View {
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .safeAreaPadding(.horizontal, Metrics.sidePadding)
-        .frame(height: MonthGrid.height)
+        // As tall as the month shown, which grows a day at a time: no scrolling until the month gets that far.
+        .frame(height: model.monthHeight(selection))
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: selection)
         // Out to the screen's edges, past the page's side margins.
         .padding(.horizontal, -Metrics.sidePadding)
     }
@@ -250,7 +246,6 @@ private struct MonthPager: View {
     private func page(_ month: DayKey) -> some View {
         let shown = month == selection
         return MonthGrid(month: month, open: open)
-            .frame(maxHeight: .infinity, alignment: .top)
             .allowsHitTesting(shown)
             .overlay {
                 if !shown {
@@ -271,18 +266,21 @@ private struct MonthGrid: View {
     let month: DayKey
     let open: (DayKey) -> Void
 
-    /// Tall enough for 31 days, so every month's page is the same height.
-    static let height: CGFloat = 8 * 88 + 7 * 12 + 2 * 14 + 2 * Metrics.thickLine
+    static let columns = 4
+
+    /// The height of a grid with this many days.
+    static func height(days: Int) -> CGFloat {
+        let rows = CGFloat(max(1, (days + columns - 1) / columns))
+        return rows * 88 + (rows - 1) * 12 + 2 * 14 + 2 * Metrics.thickLine
+    }
 
     var body: some View {
         let journey = model.journey
-        // The whole month, like a calendar. Days before the first trip are faded, not shown as missed.
-        let first = journey.earned.map(\.day).min() ?? journey.today
         let rests = Set(journey.streak.restDays)
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 12) {
-            ForEach(daysIn(month), id: \.self) { day in
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: Self.columns), spacing: 12) {
+            ForEach(model.passportDays(in: month), id: \.self) { day in
                 StampCell(
-                    day: day, journey: journey, isRest: rests.contains(day), beforeFirstTrip: day < first,
+                    day: day, journey: journey, isRest: rests.contains(day),
                     open: journey.visit(for: day) == nil ? nil : { open(day) }
                 )
                 .frame(height: 88)
@@ -290,18 +288,20 @@ private struct MonthGrid: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 14)
+        .frame(height: Self.height(days: model.passportDays(in: month).count), alignment: .top)
         .background(Color.white, in: RoundedRectangle(cornerRadius: Metrics.corner))
         .overlay(RoundedRectangle(cornerRadius: Metrics.corner).strokeBorder(Color.ink, lineWidth: Metrics.thickLine))
     }
+}
 
-    private func daysIn(_ month: DayKey) -> [DayKey] {
-        var days: [DayKey] = []
-        var day = month
-        while day.month == month.month {
-            days.append(day)
-            day = day.adding(days: 1)
-        }
-        return days
+extension AppModel {
+    /// The days a month of the passport shows: from the first trip's day through today. See `PassportCalendar`.
+    func passportDays(in month: DayKey) -> [DayKey] {
+        PassportCalendar.days(in: month, firstTrip: journey.firstTripDay, today: journey.today)
+    }
+
+    fileprivate func monthHeight(_ month: DayKey) -> CGFloat {
+        MonthGrid.height(days: passportDays(in: month).count)
     }
 }
 
@@ -309,14 +309,12 @@ struct StampCell: View {
     let day: DayKey
     let journey: Journey
     let isRest: Bool
-    var beforeFirstTrip = false
     /// Opens the day's letter. Nil for days without one.
     var open: (() -> Void)?
 
     var body: some View {
         let stamp = StampView(art: art, extraTurn: journey.stamps[day]?.by == .traveler ? 12 : 0)
             .frame(width: 86, height: 86)
-            .opacity(beforeFirstTrip ? 0.3 : 1)
         if let open {
             Button(action: open) { stamp }
                 .buttonStyle(.plain)
@@ -349,7 +347,6 @@ struct StampCell: View {
         }
         if journey.earnedDays.contains(day) { return Text("\(date), earned, not stamped") }
         if isRest { return Text("\(date), rest day") }
-        if beforeFirstTrip { return Text("\(date), before your first trip") }
         return Text("\(date), not stamped")
     }
 }

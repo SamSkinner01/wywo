@@ -63,6 +63,8 @@ final class Journey {
     // MARK: Derived
 
     var earnedDays: Set<DayKey> { Set(earned.map(\.day)) }
+    /// Where the passport starts: the first day a trip earned, or today before there is one.
+    var firstTripDay: DayKey { earned.map(\.day).min() ?? today }
     var readyIDs: Set<String> { Set(catalog.ready.map(\.id)) }
 
     func visit(for day: DayKey) -> PlaceVisit? { visits.first { $0.day == day } }
