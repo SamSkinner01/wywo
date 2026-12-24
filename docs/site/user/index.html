@@ -55,7 +55,7 @@ code{font:15px ui-monospace,Menlo,monospace}
 .fan img:nth-child(3){left:56%;top:10%;transform:rotate(6deg)}
 /* Key figures */
 .figures{background:var(--sun);color:#1B2C8F}
-.figures .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,3vw,40px)}
+.figures .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px)}
 .figures b{display:block;font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:clamp(64px,9vw,112px);line-height:.95}
 .figures p{margin:6px 0 0;font-weight:600}
 /* Steps */
@@ -101,9 +101,10 @@ table.compare{width:100%;border-collapse:separate;border-spacing:0;background:va
 .who b{font-family:"Big Shoulders Display",sans-serif;font-weight:900;text-transform:uppercase;font-size:28px;color:var(--head);display:block;line-height:1.1}
 .who p{margin:2px 0 0}
 .trio img{width:min(280px,70vw);margin:0 auto;border-radius:20px;border:3px solid var(--ink)}
-ul.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:18px 0 0;max-width:none}
-ul.chips li{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:5px 14px;font-weight:600;margin:0}
-ul.chips span{font-weight:400;color:var(--soft);margin-inline-start:4px}
+ol.route{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:14px;counter-reset:r;max-width:none}
+ol.route li{counter-increment:r;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;margin:0}
+ol.route li::before{content:counter(r);display:grid;place-items:center;height:44px;border-radius:6px;background:var(--sun);color:#1B2C8F;font:900 30px/1 "Big Shoulders Display",sans-serif}
+.trio.flip img{order:-1}
 /* Closing band */
 .get{background:var(--red);color:#fff}
 .get h2{color:#fff}
@@ -147,17 +148,19 @@ ul{padding-left:22px;max-width:66ch}li{margin-bottom:6px}
 body>footer,#help>footer,#home>footer{background:var(--ink);color:#fff}
 footer p{max-width:none}
 @media(max-width:900px){
-  .figures .wrap,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .private .cols{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:760px){
   .hero .split,.feature,.trio{grid-template-columns:minmax(0,1fr)}
-  .feature:nth-of-type(even) .pics{order:0}
+  .feature:nth-of-type(even) .pics,.trio.flip img{order:0}
   .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .row{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:600px){
-  .cards{grid-template-columns:minmax(0,1fr)}
+  .cards,.figures .wrap{grid-template-columns:minmax(0,1fr)}
+  .figures .wrap>div{display:flex;gap:16px;align-items:center}
+  .figures b{flex:none;min-width:2.2ch}
   .compare{font-size:15px}
   .stack thead{display:none}
   .stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}
@@ -204,7 +207,6 @@ footer p{max-width:none}
   <div class="wrap">
     <div><b>$0</b><p>Every feature, for everyone. No subscription.</p></div>
     <div><b>0</b><p>Accounts, ads or servers. Nothing leaves your phone.</p></div>
-    <div><b>30</b><p>Real places on six continents, each with a photo and one true fact.</p></div>
     <div><b>4</b><p>Ways back in, from one tap to a QR code in the garden shed.</p></div>
   </div>
 </section>
@@ -326,10 +328,20 @@ footer p{max-width:none}
 </section>
 
 <section class="band" id="places">
-  <div class="wrap">
-    <h2>30 real places</h2>
-    <p>In your own shuffled order, one at a time. On your 100th day, your first place comes back, in gold.</p>
-    <ul class="chips"><li>Aitutaki<span>Cook Islands</span></li><li>Bled<span>Slovenia</span></li><li>Cape Hatteras<span>USA</span></li><li>El Chaltén<span>Argentina</span></li><li>Ella<span>Sri Lanka</span></li><li>Flåm<span>Norway</span></li><li>Giant's Causeway<span>Northern Ireland</span></li><li>Hallstatt<span>Austria</span></li><li>Hay-on-Wye<span>Wales</span></li><li>Jambiani<span>Tanzania</span></li><li>Jimbocho<span>Japan</span></li><li>Kuranda<span>Australia</span></li><li>Longyearbyen<span>Svalbard</span></li><li>Matera<span>Italy</span></li><li>Merzouga<span>Morocco</span></li><li>Monteverde<span>Costa Rica</span></li><li>Mostar<span>Bosnia</span></li><li>Namche<span>Nepal</span></li><li>Peggys Cove<span>Canada</span></li><li>Puno<span>Peru</span></li><li>Ronda<span>Spain</span></li><li>Sossusvlei<span>Namibia</span></li><li>Tekapo<span>New Zealand</span></li><li>Trieste<span>Italy</span></li><li>Tromsø<span>Norway</span></li><li>Ushuaia<span>Argentina</span></li><li>Uyuni<span>Bolivia</span></li><li>Whitby<span>England</span></li><li>Yakushima<span>Japan</span></li><li>Zermatt<span>Switzerland</span></li></ul>
+  <div class="wrap trio flip">
+    <div>
+      <h2>Where they go</h2>
+      <p>Every place is real, and you only find out where when you come back. Here's how it works.</p>
+      <ol class="route">
+        <li><span><b>Your own route.</b> Places come in an order shuffled just for you, each one once, so no two passports fill up the same way.</span></li>
+        <li><span><b>One place a day.</b> The day's first finished trip brings that day's place. Later trips bring a short note instead, so the day keeps its place.</span></li>
+        <li><span><b>A real postcard.</b> Turn the letter over for a photo of the place, credited to whoever took it, and one true fact about it.</span></li>
+        <li><span><b>A stamp of its own.</b> Every place has its own stamp. Its shape, ink and tilt are drawn for you, so someone else's stamp for the same place will likely look different.</span></li>
+        <li><span><b>Look back any time.</b> Tap a stamp in your passport to read that day's letter again.</span></li>
+        <li><span><b>More on the way.</b> New places arrive with updates and join the end of your route. On your 100th day, your first place comes back once, in gold.</span></li>
+      </ol>
+    </div>
+    <img src="img/day-letter.webp" alt="A letter from Kuranda, opened by tapping its stamp in the passport" width="560" height="1217" loading="lazy">
   </div>
 </section>
 
@@ -576,7 +588,7 @@ footer p{max-width:none}
       <figure class="shot"><img src="img/traveler.webp" alt="Walt stamped it at 12:01" width="560" height="1217" loading="lazy"><figcaption>Stamped for you</figcaption></figure>
     </div>
     <h3>Places</h3>
-    <p>You visit 30 real places in your own shuffled order, each once. On your 100th day, your first place comes back once, as a gold return visit. After that come everyday stamps, like a café or a park bench, until more places arrive in an update. Now and then a traveler asks whether you got to one of your goals. “Not today” is a fine answer.</p>
+    <p>You visit real places in your own shuffled order, each once. On your 100th day, your first place comes back once, as a gold return visit. After that come everyday stamps, like a café or a park bench, until more places arrive in an update. Now and then a traveler asks whether you got to one of your goals. “Not today” is a fine answer.</p>
   </div>
 </section>
 
