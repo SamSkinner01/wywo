@@ -114,20 +114,11 @@ private struct PassportScreen: View {
                     .font(.textStrong(16))
             }
         } actions: {
-            if let out = model.currentOut {
-                Button {
-                    model.showOut()
-                } label: {
-                    Text("\(Letters.name(journey.traveler(for: out))) is out until \(out.plannedEnd.formatted(date: .omitted, time: .shortened))")
-                }
-                .buttonStyle(PrimaryButtonStyle())
+            // Never shown during a trip: the "out" screen covers the passport until it ends.
+            NavigationLink(value: SettingsRoute.goOut) {
+                Text("Go out")
             }
-            if !model.isManualTripRunning {
-                NavigationLink(value: SettingsRoute.goOut) {
-                    Text("Go out")
-                }
-                .buttonStyle(PrimaryButtonStyle(background: model.currentOut == nil ? .ink : .white, foreground: model.currentOut == nil ? .white : .ink))
-            }
+            .buttonStyle(PrimaryButtonStyle())
         }
     }
 

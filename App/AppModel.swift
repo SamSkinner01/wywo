@@ -94,8 +94,6 @@ final class AppModel {
     var endEarlyRequest: EndEarlyRequest?
     /// Set when setup ends with "When I say so": the passport opens "Go out" once.
     var goOutRequested = false
-    /// Trips whose "out" screen the user closed with "Stay out". Forgotten when the app restarts.
-    private var outDismissed: Set<String> = []
     /// What "Go out" blocks. Remembered between launches.
     var manualSelection: FamilyActivitySelection {
         didSet { saveManualSelection() }
@@ -167,7 +165,8 @@ final class AppModel {
         if let request = endEarlyRequest, isRunning(request.id) { return .getBackIn(request.id) }
         if let pending = journey.pendingReturn { return .returnTrip(pending.id) }
         if let day = journey.pendingTravelerStamp { return .travelerStamp(day) }
-        if let out = currentOut, !outDismissed.contains(out.occurrenceID) { return .out(out.occurrenceID) }
+        // While a trip runs, the app is only the "out" screen: the stamps wait until it ends.
+        if let out = currentOut { return .out(out.occurrenceID) }
         return nil
     }
 
@@ -177,13 +176,8 @@ final class AppModel {
         case .getBackIn: endEarlyRequest = nil
         case .returnTrip: journey.finishReturn()
         case .travelerStamp: journey.finishTravelerStamp()
-        case .out(let id): outDismissed.insert(id)
+        case .out: break // It stays until the trip ends.
         }
-    }
-
-    /// Opens the "out" screen again after "Stay out".
-    func showOut() {
-        if let out = currentOut { outDismissed.remove(out.occurrenceID) }
     }
 
     // MARK: Refresh
@@ -383,7 +377,6 @@ final class AppModel {
         guard addAndRegister(trip, engine: engine) else { return false }
         engine.intervalStarted(tripID: trip.id, now: now, calendar: .current)
         refresh()
-        showOut()
         return true
     }
 

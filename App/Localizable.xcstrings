@@ -50,16 +50,6 @@
         }
       }
     },
-    "%@ is out until %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ is out until %2$@"
-          }
-        }
-      }
-    },
     "%@ setting off along the coast" : {
 
     },
@@ -665,9 +655,6 @@
 
     },
     "Start the 5 minute wait" : {
-
-    },
-    "Stay out" : {
 
     },
     "Stick it by the front door" : {

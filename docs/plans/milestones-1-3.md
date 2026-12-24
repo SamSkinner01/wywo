@@ -51,6 +51,10 @@ How the random pick works:
   earned the day without reading the whole log. The app's own notice still names them. The monitor's line
   is a DRAFT.
 
+- **While a trip runs, the app is only the "out" screen** (supervisor, 2026-12-23). The passport and its
+  stamps come back when the trip ends. The design's "Stay out" button, which went back to the passport, is
+  gone; "Call <traveler> home early" stays, and leads to the trip's own way back in.
+
 ## Decisions made while building (please confirm)
 
 1. The passport is the home screen. The design has no "go out" button, so the passport gets one, which

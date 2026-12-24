@@ -43,8 +43,6 @@ struct OutScreen: View {
         .foregroundStyle(Color.ink)
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 6) {
-                Button("Stay out") { model.coverClosed(.out(record.occurrenceID)) }
-                    .buttonStyle(PrimaryButtonStyle())
                 Button {
                     model.endEarlyRequest = EndEarlyRequest(id: record.tripID)
                 } label: {
