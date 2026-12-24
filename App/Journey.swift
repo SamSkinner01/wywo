@@ -50,7 +50,7 @@ final class Journey {
         profile = files?.profile.load() ?? Profile()
     }
 
-    private static func loadCatalog() -> PlaceCatalog {
+    nonisolated static func loadCatalog() -> PlaceCatalog {
         guard let url = Bundle.main.url(forResource: "places", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let catalog = try? PlaceCatalog(json: data) else {

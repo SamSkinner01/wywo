@@ -28,6 +28,16 @@ extension SampleData {
         #endif
     }
 
+    /// `-samplePlace bled` sends the sample's latest day to that place, to see its letter and postcard.
+    /// Nil in release builds.
+    static var placeOnLaunch: String? {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "samplePlace")
+        #else
+        nil
+        #endif
+    }
+
     /// `-samplePage flip` turns the letter over by itself shortly after the return opens, to record it.
     /// Always false in release builds.
     static var turnsOverByItself: Bool {
@@ -66,6 +76,7 @@ enum SampleData {
         let zone = TimeZone.current.identifier
         let today = DayKey(now, calendar: calendar)
         var seen: [String] = []
+        var earnedDays: Set<DayKey> = []
 
         func trip(endingOn day: DayKey, hours: Double, endHour: Int = 11, early: Bool = false, stamped: Bool = true) {
             guard let start = day.start(in: calendar),
@@ -82,6 +93,7 @@ enum SampleData {
             try? files.eventLog.append(TripEvent(kind: .started, tripID: id, occurrenceID: occurrence, at: start, timeZoneID: zone, plannedEnd: end, writer: .app))
             try? files.eventLog.append(TripEvent(kind: early ? .endedEarly : .finished, tripID: id, occurrenceID: occurrence, at: end, timeZoneID: zone, method: early ? .justTap : nil, writer: .app))
             if markSeen { seen.append(occurrence) }
+            if !early { earnedDays.insert(DayKey(end, calendar: calendar)) }
         }
 
         // Twelve days out, with a rest day five days ago.
@@ -124,6 +136,10 @@ enum SampleData {
         profile.setupDone = screen != "setup"
         profile.goals = ["Learn guitar", "Sleep better"]
         profile.seed = UInt64(max(1, UserDefaults.standard.integer(forKey: "sampleSeed")))
+        if let id = placeOnLaunch {
+            let others = Journey.loadCatalog().ready.map(\.id).filter { $0 != id }
+            profile.placeOrder = Array(others.prefix(max(0, earnedDays.count - 1))) + [id]
+        }
         profile.seenReturns = seen
         try? files.profile.save(profile)
     }
