@@ -79,6 +79,13 @@ struct PassportFlow: View {
 private struct PassportScreen: View {
     @Environment(AppModel.self) private var model
     @State private var month: DayKey?
+    /// The day whose letter is open, from a tap on its stamp.
+    @State private var openDay: OpenDay?
+
+    private struct OpenDay: Identifiable {
+        let day: DayKey
+        var id: DayKey { day }
+    }
 
     private var journey: Journey { model.journey }
     private var shownMonth: DayKey { month ?? journey.today.monthStart }
@@ -97,9 +104,8 @@ private struct PassportScreen: View {
                 Stat(value: Text("^[\(journey.streak.count) day](inflect: true)"), caption: Text("out in a row"))
                 Stat(value: Text(verbatim: DurationText.total(model.timeBack)), caption: Text("back since you started"))
             }
-            MonthGrid(month: shownMonth)
-            MonthSwitcher(month: shownMonth, earliest: journey.earned.first?.day.monthStart ?? journey.today.monthStart, latest: journey.today.monthStart) {
-                month = $0
+            MonthPager(selection: Binding(get: { shownMonth }, set: { month = $0 }), months: months) { day in
+                openDay = OpenDay(day: day)
             }
             if let rest = journey.streak.restDays.last(where: { $0.monthStart == shownMonth }) {
                 Text("You rested on the \(ordinal(rest.day)). Rest days don't break the streak.")
@@ -120,6 +126,25 @@ private struct PassportScreen: View {
             }
             .buttonStyle(PrimaryButtonStyle())
         }
+        .sheet(item: $openDay) { open in
+            DayLetterSheet(day: open.day)
+        }
+        .onAppear {
+            if let back = SampleData.openDayOnLaunch { openDay = OpenDay(day: journey.today.adding(days: -back)) }
+            if let back = SampleData.monthsBackOnLaunch { month = journey.today.monthStart.adding(days: -1 - 31 * (back - 1)).monthStart }
+        }
+    }
+
+    /// Every month from the first trip's to this one, like a calendar.
+    private var months: [DayKey] {
+        let latest = journey.today.monthStart
+        var month = journey.earned.map(\.day).min()?.monthStart ?? latest
+        var months: [DayKey] = []
+        while month <= latest {
+            months.append(month)
+            month = month.adding(days: 32).monthStart
+        }
+        return months
     }
 
     private func monthName(_ month: DayKey) -> String {
@@ -148,27 +173,40 @@ private struct Stat: View {
     }
 }
 
-private struct MonthSwitcher: View {
-    let month: DayKey
-    let earliest: DayKey
-    let latest: DayKey
-    let change: (DayKey) -> Void
+/// Months side by side: swipe between them, or use Earlier and Later.
+private struct MonthPager: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Binding var selection: DayKey
+    let months: [DayKey]
+    let open: (DayKey) -> Void
 
     var body: some View {
-        let previous = month.adding(days: -1).monthStart
-        let next = month.adding(days: 32).monthStart
-        if previous >= earliest || month < latest {
-            HStack {
-                if previous >= earliest {
-                    Button { change(previous) } label: { Text("Earlier") }
-                        .buttonStyle(LinkButtonStyle())
-                }
-                if month < latest {
-                    Button { change(next) } label: { Text("Later") }
-                        .buttonStyle(LinkButtonStyle())
+        VStack(alignment: .leading, spacing: 12) {
+            TabView(selection: $selection) {
+                ForEach(months, id: \.self) { month in
+                    MonthGrid(month: month, open: open)
+                        .frame(maxHeight: .infinity, alignment: .top)
+                        .tag(month)
                 }
             }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .frame(height: MonthGrid.height)
+            if months.count > 1 {
+                HStack {
+                    Button { move(by: -1) } label: { Text("Earlier") }
+                        .disabled(selection == months.first)
+                    Spacer()
+                    Button { move(by: 1) } label: { Text("Later") }
+                        .disabled(selection == months.last)
+                }
+                .buttonStyle(LinkButtonStyle())
+            }
         }
+    }
+
+    private func move(by step: Int) {
+        guard let index = months.firstIndex(of: selection), months.indices.contains(index + step) else { return }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { selection = months[index + step] }
     }
 }
 
@@ -176,17 +214,23 @@ private struct MonthSwitcher: View {
 private struct MonthGrid: View {
     @Environment(AppModel.self) private var model
     let month: DayKey
+    let open: (DayKey) -> Void
+
+    /// Tall enough for 31 days, so every month's page is the same height.
+    static let height: CGFloat = 8 * 88 + 7 * 12 + 2 * 14 + 2 * Metrics.thickLine
 
     var body: some View {
         let journey = model.journey
-        // Days before the first trip aren't shown, so a first month doesn't open on a row of empty days.
+        // The whole month, like a calendar. Days before the first trip are faded, not shown as missed.
         let first = journey.earned.map(\.day).min() ?? journey.today
-        let days = daysIn(month).filter { $0 >= first }
         let rests = Set(journey.streak.restDays)
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 12) {
-            ForEach(days, id: \.self) { day in
-                StampCell(day: day, journey: journey, isRest: rests.contains(day))
-                    .frame(height: 88)
+            ForEach(daysIn(month), id: \.self) { day in
+                StampCell(
+                    day: day, journey: journey, isRest: rests.contains(day), beforeFirstTrip: day < first,
+                    open: journey.visit(for: day) == nil ? nil : { open(day) }
+                )
+                .frame(height: 88)
             }
         }
         .padding(.horizontal, 10)
@@ -210,12 +254,24 @@ struct StampCell: View {
     let day: DayKey
     let journey: Journey
     let isRest: Bool
+    var beforeFirstTrip = false
+    /// Opens the day's letter. Nil for days without one.
+    var open: (() -> Void)?
 
     var body: some View {
-        StampView(art: art, extraTurn: journey.stamps[day]?.by == .traveler ? 12 : 0)
+        let stamp = StampView(art: art, extraTurn: journey.stamps[day]?.by == .traveler ? 12 : 0)
             .frame(width: 86, height: 86)
-            .accessibilityElement()
-            .accessibilityLabel(label)
+            .opacity(beforeFirstTrip ? 0.3 : 1)
+        if let open {
+            Button(action: open) { stamp }
+                .buttonStyle(.plain)
+                .accessibilityLabel(label)
+                .accessibilityHint(Text("Shows that day's letter."))
+        } else {
+            stamp
+                .accessibilityElement()
+                .accessibilityLabel(label)
+        }
     }
 
     private var art: StampArt {
@@ -238,6 +294,7 @@ struct StampCell: View {
         }
         if journey.earnedDays.contains(day) { return Text("\(date), earned, not stamped") }
         if isRest { return Text("\(date), rest day") }
+        if beforeFirstTrip { return Text("\(date), before your first trip") }
         return Text("\(date), not stamped")
     }
 }

@@ -119,6 +119,9 @@
         }
       }
     },
+    "%@, before your first trip" : {
+
+    },
     "%@, earned, not stamped" : {
 
     },
@@ -625,6 +628,9 @@
 
     },
     "Settings" : {
+
+    },
+    "Shows that day's letter." : {
 
     },
     "Skipped ^[%lld file](inflect: true) that couldn't be read." : {

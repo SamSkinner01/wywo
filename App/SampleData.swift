@@ -10,6 +10,24 @@ extension SampleData {
         #endif
     }
 
+    /// `-sampleOpenDay 2` opens the letter from two days ago over the passport. Nil in release builds.
+    static var openDayOnLaunch: Int? {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "sampleOpenDay").flatMap(Int.init)
+        #else
+        nil
+        #endif
+    }
+
+    /// `-sampleMonthBack 1` opens the passport on last month. Nil in release builds.
+    static var monthsBackOnLaunch: Int? {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "sampleMonthBack").flatMap(Int.init)
+        #else
+        nil
+        #endif
+    }
+
     /// `-samplePage flip` turns the letter over by itself shortly after the return opens, to record it.
     /// Always false in release builds.
     static var turnsOverByItself: Bool {
@@ -69,6 +87,10 @@ enum SampleData {
         // Twelve days out, with a rest day five days ago.
         for offset in 1...13 where offset != 6 {
             trip(endingOn: today.adding(days: -offset), hours: offset % 3 == 0 ? 3 : 2, stamped: !(screen == "traveler" && offset == 1))
+        }
+        // A few days about a month back, so there's an earlier month to swipe to.
+        for offset in 28...31 {
+            trip(endingOn: today.adding(days: -offset), hours: 2, stamped: true)
         }
 
         switch screen {

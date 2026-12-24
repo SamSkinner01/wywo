@@ -70,12 +70,6 @@ private struct LetterPage: View {
     @State private var answer: Bool?
     /// Showing the postcard side: the real place.
     @State private var turned = SampleData.startsOnPostcard
-    @AccessibilityFocusState private var focus: Side?
-
-    enum Side: Hashable {
-        case letter
-        case postcard
-    }
 
     private var journey: Journey { model.journey }
     private var traveler: Traveler { pending.traveler }
@@ -91,16 +85,18 @@ private struct LetterPage: View {
                 Heading(Text("\(DurationText.back(length)) back"), size: traveler == .penny ? 84 : 62, color: colors.heading)
             }
             .accessibilityElement(children: .combine)
-            twoSidedCard(colors: colors)
-                .rotationEffect(.degrees(turned ? 1.5 : -1.5))
-                .padding(.vertical, 6)
-                .task {
-                    guard SampleData.turnsOverByItself else { return }
-                    try? await Task.sleep(for: .seconds(2))
-                    turn(to: true)
-                    try? await Task.sleep(for: .seconds(2.5))
-                    turn(to: false)
-                }
+            TurningCard(place: place, frontColor: colors.card, turned: $turned) {
+                letterSide(colors: colors)
+            }
+            .rotationEffect(.degrees(turned ? 1.5 : -1.5))
+            .padding(.vertical, 6)
+            .task {
+                guard SampleData.turnsOverByItself else { return }
+                try? await Task.sleep(for: .seconds(2))
+                TurningCard<EmptyView>.animate(reduceMotion) { turned = true }
+                try? await Task.sleep(for: .seconds(2.5))
+                TurningCard<EmptyView>.animate(reduceMotion) { turned = false }
+            }
         } actions: {
             Text("\(DurationText.total(model.timeBack)) back since you started.")
                 .font(.text(17))
@@ -116,52 +112,8 @@ private struct LetterPage: View {
         }
     }
 
-    /// The letter, and on its back the real place. Both sides take the taller one's height, like a card.
-    @ViewBuilder
-    private func twoSidedCard(colors: LetterColors) -> some View {
-        if let place {
-            ZStack(alignment: .top) {
-                letterSide(colors: colors)
-                    .frame(maxHeight: .infinity, alignment: .top)
-                    .background(colors.card, in: RoundedRectangle(cornerRadius: 4))
-                    .modifier(CardSide(angle: turned ? 180 : 0, isBack: false, reduceMotion: reduceMotion))
-                PostcardSide(place: place, turnBack: { turn(to: false) })
-                    .accessibilityFocused($focus, equals: .postcard)
-                    .frame(maxHeight: .infinity, alignment: .top)
-                    .background(Color.paper, in: RoundedRectangle(cornerRadius: 4))
-                    .modifier(CardSide(angle: turned ? 180 : 0, isBack: true, reduceMotion: reduceMotion))
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        } else {
-            letterSide(colors: colors)
-                .background(colors.card, in: RoundedRectangle(cornerRadius: 4))
-        }
-    }
-
-    private func turn(to postcard: Bool) {
-        withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : .spring(duration: 0.6, bounce: 0.15)) {
-            turned = postcard
-        }
-        // VoiceOver moves to the side that's now showing.
-        focus = postcard ? .postcard : .letter
-    }
-
     private func letterSide(colors: LetterColors) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 0) {
-                    traveler == .penny ? Text("From \(Letters.name(traveler))") : Text("From \(Letters.fullName(traveler))")
-                    if let place {
-                        Text(verbatim: "\(place.name), \(place.country)")
-                    }
-                    Text(verbatim: dateText)
-                }
-                .font(.text(15))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                corner
-            }
-            Text(verbatim: letter)
-                .font(.letter(21))
+        LetterFront(traveler: traveler, visit: visit, place: place, date: dateText, letter: letter) {
             if let question {
                 Text(verbatim: question)
                     .font(.letter(21))
@@ -174,28 +126,11 @@ private struct LetterPage: View {
                         .accessibilityAddTraits(answer == false ? .isSelected : [])
                 }
             }
-            if place != nil {
-                Button("Turn it over to see the real place") { turn(to: true) }
-                    .buttonStyle(LinkButtonStyle())
-                    .font(.textStrong(16))
-                    .accessibilityFocused($focus, equals: .letter)
-            }
         }
-        .foregroundStyle(Color.ink)
-        .padding(EdgeInsets(top: 20, leading: 22, bottom: 20, trailing: 22))
     }
 
-    @ViewBuilder
-    private var corner: some View {
-        if traveler == .penny, case .firstOfDay(let visit) = pending.kind {
-            StampView(art: StampArtwork.art(for: visit, journey: journey, line: nil))
-                .frame(width: 74, height: 74)
-                .accessibilityHidden(true)
-        } else {
-            TravelerImage(traveler: traveler)
-                .frame(width: 126, height: 94)
-                .accessibilityHidden(true)
-        }
+    private var visit: PlaceVisit? {
+        if case .firstOfDay(let visit) = pending.kind { visit } else { nil }
     }
 
     private var place: Place? {
@@ -219,6 +154,147 @@ private struct LetterPage: View {
 
     private var dateText: String {
         pending.day.start(in: .current)?.formatted(.dateTime.month(.abbreviated).day()) ?? ""
+    }
+}
+
+/// The letter side of a card: who it's from, where and when, the letter, and whatever goes below it.
+struct LetterFront<Below: View>: View {
+    @Environment(AppModel.self) private var model
+    let traveler: Traveler
+    let visit: PlaceVisit?
+    let place: Place?
+    let date: String
+    let letter: String
+    @ViewBuilder var below: Below
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
+                    traveler == .penny ? Text("From \(Letters.name(traveler))") : Text("From \(Letters.fullName(traveler))")
+                    if let place {
+                        Text(verbatim: "\(place.name), \(place.country)")
+                    }
+                    Text(verbatim: date)
+                }
+                .font(.text(15))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                corner
+            }
+            Text(verbatim: letter)
+                .font(.letter(21))
+                .fixedSize(horizontal: false, vertical: true)
+            below
+        }
+        .foregroundStyle(Color.ink)
+        .padding(EdgeInsets(top: 20, leading: 22, bottom: 20, trailing: 22))
+    }
+
+    @ViewBuilder
+    private var corner: some View {
+        if traveler == .penny, let visit {
+            StampView(art: StampArtwork.art(for: visit, journey: model.journey, line: nil))
+                .frame(width: 74, height: 74)
+                .accessibilityHidden(true)
+        } else {
+            TravelerImage(traveler: traveler)
+                .frame(width: 126, height: 94)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// A letter that turns over on its vertical axis to show the real place on its back. Both sides take the
+/// taller one's height, like a card, with "Turn it over" at the foot of the letter side. Without a place
+/// it's just the letter.
+struct TurningCard<Front: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let place: Place?
+    let frontColor: Color
+    @Binding var turned: Bool
+    @ViewBuilder let front: Front
+    @AccessibilityFocusState private var focus: Side?
+
+    private enum Side: Hashable {
+        case letter
+        case postcard
+    }
+
+    static func animate(_ reduceMotion: Bool, _ change: () -> Void) {
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : .spring(duration: 0.6, bounce: 0.15), change)
+    }
+
+    var body: some View {
+        if let place {
+            ZStack(alignment: .top) {
+                VStack(spacing: 0) {
+                    front
+                    Spacer(minLength: 0)
+                    Button("Turn it over to see the real place") { turn(to: true) }
+                        .buttonStyle(LinkButtonStyle())
+                        .font(.textStrong(16))
+                        .padding(EdgeInsets(top: 0, leading: 22, bottom: 20, trailing: 22))
+                }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityFocused($focus, equals: .letter)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .background(frontColor, in: RoundedRectangle(cornerRadius: 4))
+                    .modifier(CardSide(angle: turned ? 180 : 0, isBack: false, reduceMotion: reduceMotion))
+                PostcardSide(place: place) { turn(to: false) }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityFocused($focus, equals: .postcard)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .background(Color.paper, in: RoundedRectangle(cornerRadius: 4))
+                    .modifier(CardSide(angle: turned ? 180 : 0, isBack: true, reduceMotion: reduceMotion))
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+            front
+                .background(frontColor, in: RoundedRectangle(cornerRadius: 4))
+        }
+    }
+
+    private func turn(to postcard: Bool) {
+        Self.animate(reduceMotion) { turned = postcard }
+        // VoiceOver moves to the side that's now showing.
+        focus = postcard ? .postcard : .letter
+    }
+}
+
+/// A day's letter again, from its stamp in the passport: the same card, without the question.
+struct DayLetterSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let day: DayKey
+    @State private var turned = false
+
+    var body: some View {
+        let journey = model.journey
+        let traveler = journey.traveler(forDay: day)
+        let colors = LetterColors(traveler)
+        let visit = journey.visit(for: day)
+        let place = visit.flatMap { $0.kind == .everyday ? nil : journey.place($0.placeID) }
+        Poster(background: colors.background) {
+            Heading(Text(verbatim: longDate), size: 54, color: colors.heading)
+            if let visit, let letter = journey.letter(forDay: day) {
+                TurningCard(place: place, frontColor: colors.card, turned: $turned) {
+                    LetterFront(traveler: traveler, visit: visit, place: place, date: shortDate, letter: letter) {}
+                }
+                .rotationEffect(.degrees(turned ? 1.5 : -1.5))
+                .padding(.vertical, 6)
+            }
+        } actions: {
+            Button("Done") { dismiss() }
+                .buttonStyle(PrimaryButtonStyle(background: colors.buttonBackground, foreground: colors.buttonText))
+        }
+    }
+
+    private var longDate: String {
+        day.start(in: .current)?.formatted(.dateTime.month(.wide).day()) ?? ""
+    }
+
+    private var shortDate: String {
+        day.start(in: .current)?.formatted(.dateTime.month(.abbreviated).day()) ?? ""
     }
 }
 

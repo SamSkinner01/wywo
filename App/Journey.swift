@@ -94,6 +94,13 @@ final class Journey {
         earnedDay(for: day).map { Travelers.forTrip($0.occurrenceID, seed: profile.seed) } ?? .penny
     }
 
+    /// The letter a day's visit brought, to read again from the passport: the generated one if it had one,
+    /// otherwise the written one.
+    func letter(forDay day: DayKey) -> String? {
+        guard let visit = visit(for: day) else { return nil }
+        return writer.claimedLetter(for: day) ?? Letters.letter(for: visit, place: place(visit.placeID), traveler: traveler(forDay: day))
+    }
+
     /// One of the user's goals, the same every time for this key, as it reads mid-sentence ("sleep better").
     /// Nil if there are none.
     func goal(for key: String) -> String? {

@@ -76,6 +76,11 @@ final class LetterWriter {
         return made.letter
     }
 
+    /// The generated letter a day already used, if any. Doesn't take a new one.
+    func claimedLetter(for day: DayKey) -> String? {
+        Self.enabled ? store.claimed[day.description] : nil
+    }
+
     /// Writes letters for these places, for all three travelers, one at a time. Whoever goes out is only
     /// known when the trip starts. Does nothing while it's already writing, or without a model.
     func fillAhead(_ places: [Place], catalog: PlaceCatalog) {
