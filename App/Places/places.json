@@ -43,8 +43,8 @@
       },
       "letters": {
         "penny": "I went in for one book. I now need a bigger suitcase.",
-        "walt": null,
-        "dot": null
+        "walt": "Used bookstores everywhere. I read half a cookbook standing up, then took my shortcut past the bakery to check the recipe.",
+        "dot": "I started at the first used bookstore. I'm still in it. It's a very good one."
       }
     },
     {
@@ -66,8 +66,8 @@
       },
       "letters": {
         "penny": "There is sand in my envelope. There will always be sand in my envelope.",
-        "walt": null,
-        "dot": null
+        "walt": "Tried a shortcut over the dunes. They all look the same. I'm following the smell of bread.",
+        "dot": "Reached the first dune. I'm going up it slowly. The sand is soft. No hurry."
       }
     },
     {
@@ -89,8 +89,8 @@
       },
       "letters": {
         "penny": "I went to One Foot Island. I have two. Nobody checked.",
-        "walt": null,
-        "dot": null
+        "walt": "Landed on One Foot Island and stood on one foot, to be polite. The shortcut back goes past a bakery. I hope.",
+        "dot": "One Foot Island. I have one foot too. I felt very welcome."
       }
     },
     {
@@ -112,8 +112,8 @@
       },
       "letters": {
         "penny": "I met a tree that may be 4,900 years old. It did not ask about my phone.",
-        "walt": null,
-        "dot": null
+        "walt": "Met a cedar that's 4,900 years old, give or take 2,300. Never been to a bakery. I told it about my shortcut.",
+        "dot": "The cedar is about 4,900 years old. I told it I'm slow. It said that's fine."
       }
     },
     {
@@ -135,8 +135,8 @@
       },
       "letters": {
         "penny": "I asked what was further south. They pointed at the sea and shrugged.",
-        "walt": null,
-        "dot": null
+        "walt": "They call it the southernmost city in the world. My shortcut overshot. I came back for the bakery.",
+        "dot": "I made it to the southernmost city in the world. I turned around, slowly. Now everything is north."
       }
     },
     {
@@ -158,8 +158,8 @@
       },
       "letters": {
         "penny": "About 40,000 stones. I started counting. I have regrets.",
-        "walt": null,
-        "dot": null
+        "walt": "Forty thousand columns and not one is a shortcut. I hopped along the tops. The bakery's on the way back.",
+        "dot": "I'm on the first column. About 40,000 to go. I'm in no hurry."
       }
     },
     {
@@ -181,8 +181,8 @@
       },
       "letters": {
         "penny": "The church is on an island. I am paper. We discussed options.",
-        "walt": null,
-        "dot": null
+        "walt": "The church is on an island in the lake. I flew straight there. Best shortcut I've ever taken. Then the long way round, past the bakery.",
+        "dot": "I can see the church on its island. The lake is in the way. I'm admiring it from here."
       }
     },
     {
@@ -204,8 +204,8 @@
       },
       "letters": {
         "penny": "This town was founded in 1985. The mountains said they were here first.",
-        "walt": null,
-        "dot": null
+        "walt": "This town was founded in 1985 and it already has a shortcut to the bakery. Good work.",
+        "dot": "The town has only been here since 1985. I told it there's no rush to grow up."
       }
     },
     {
@@ -227,8 +227,8 @@
       },
       "letters": {
         "penny": "The lighthouse has eight sides. I checked twice, so sixteen.",
-        "walt": null,
-        "dot": null
+        "walt": "Flew round the lighthouse looking for a way in. Eight sides, no shortcut. Went to the bakery instead.",
+        "dot": "Eight sides on this lighthouse. I've been round one of them. It's a very nice side."
       }
     },
     {
@@ -250,8 +250,8 @@
       },
       "letters": {
         "penny": "I stayed in a cave. No signal. Lovely.",
-        "walt": null,
-        "dot": null
+        "walt": "Took a shortcut through the cave houses. People lived in them until the 1950s. The shortcut ends at a bakery. They all do.",
+        "dot": "Cave houses, lived in until the 1950s. I've lived in my shell all along. We had a lot to talk about."
       }
     },
     {
@@ -273,8 +273,8 @@
       },
       "letters": {
         "penny": "The bridge is 98 meters high. I looked down once. That was enough.",
-        "walt": null,
-        "dot": null
+        "walt": "Flew under a bridge 98 meters high. Pigeons know shortcuts people don't. The bakery's on the other side.",
+        "dot": "I'm crossing the bridge. It's 98 meters high, so I'm keeping to the middle. Halfway by tomorrow, I think."
       }
     },
     {
@@ -296,8 +296,8 @@
       },
       "letters": {
         "penny": "78 degrees north. Even my stamp was shivering.",
-        "walt": null,
-        "dot": null
+        "walt": "Made it to 78 degrees north. That shortcut was a long one. I'm looking for a bakery. I'll let you know.",
+        "dot": "Up here at 78 degrees north. It took a while. Everything does. Worth it."
       }
     },
     {
@@ -319,8 +319,8 @@
       },
       "letters": {
         "penny": "I visited an island made of reeds. It moved. I pretended not to notice.",
-        "walt": null,
-        "dot": null
+        "walt": "About 120 islands, all floating, all reeds. I landed on one and it moved. Back to the bakery, where the floor stays put.",
+        "dot": "The islands here are made of reeds and they float. I'm on one. It moves faster than I do."
       }
     },
     {
@@ -342,8 +342,8 @@
       },
       "letters": {
         "penny": "A small church, a big lake. I sat down for a minute. It was an hour.",
-        "walt": null,
-        "dot": null
+        "walt": "A little church right on the lake shore. I sat on the roof for the view, then took the shortcut. You know where it goes.",
+        "dot": "The church is right on the lake shore. I sat by the door. People came and went. I stayed."
       }
     },
     {
@@ -365,8 +365,8 @@
       },
       "letters": {
         "penny": "3,440 meters up. I took it slowly. I have very short legs.",
-        "walt": null,
-        "dot": null
+        "walt": "The shortcut to 3,440 meters went straight up the side. It also went past a bakery, which helped.",
+        "dot": "I came up to 3,440 meters the slow way. It's the only way I have, and I like it."
       }
     },
     {
@@ -388,8 +388,8 @@
       },
       "letters": {
         "penny": "I found where trains go to retire. Very peaceful. Nobody was late.",
-        "walt": null,
-        "dot": null
+        "walt": "Old locomotives, going nowhere. I showed them my shortcut past the bakery. No takers.",
+        "dot": "Old locomotives, all resting. I fit right in. None of us is in a hurry."
       }
     },
     {
@@ -411,8 +411,8 @@
       },
       "letters": {
         "penny": "Twenty tunnels. I waved in all of them. Nobody could see.",
-        "walt": null,
-        "dot": null
+        "walt": "Twenty tunnels on one railway. I flew over the top, got there first and had time for the bakery.",
+        "dot": "I'm in tunnel one of 20. It's dark and quiet in here. I like it."
       }
     },
     {
@@ -582,8 +582,11 @@
       "country": "Switzerland",
       "status": "incomplete",
       "drawing": "peak",
-      "fact": null,
-      "factSource": null,
+      "fact": "Fuel-burning cars aren't allowed in town, so their smoke can't hide the Matterhorn.",
+      "factSource": {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Zermatt"
+      },
       "photo": null,
       "letters": {
         "penny": null,
@@ -597,8 +600,11 @@
       "country": "Italy",
       "status": "incomplete",
       "drawing": "cup",
-      "fact": null,
-      "factSource": null,
+      "fact": "Its port supplies more than 40% of Italy's coffee.",
+      "factSource": {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Trieste"
+      },
       "photo": null,
       "letters": {
         "penny": null,
@@ -612,8 +618,11 @@
       "country": "Costa Rica",
       "status": "incomplete",
       "drawing": "forest",
-      "fact": null,
-      "factSource": null,
+      "fact": "The cloud forest reserve nearby has 400 kinds of birds.",
+      "factSource": {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Monteverde_Cloud_Forest_Reserve"
+      },
       "photo": null,
       "letters": {
         "penny": null,
@@ -627,8 +636,11 @@
       "country": "Australia",
       "status": "incomplete",
       "drawing": "train",
-      "fact": null,
-      "factSource": null,
+      "fact": "The railway up to the town has 15 hand-made tunnels and 37 bridges.",
+      "factSource": {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Kuranda_Scenic_Railway"
+      },
       "photo": null,
       "letters": {
         "penny": null,
@@ -642,8 +654,11 @@
       "country": "Tanzania",
       "status": "incomplete",
       "drawing": "palm",
-      "fact": null,
-      "factSource": null,
+      "fact": "About 50 people farm seaweed here, most of them women.",
+      "factSource": {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Jambiani"
+      },
       "photo": null,
       "letters": {
         "penny": null,
