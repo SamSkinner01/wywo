@@ -112,6 +112,7 @@ These pages include internal declarations, because an app has no public API. Rul
 - ``SettingsRoute``
 - ``SettingsWhoScreen``
 - ``SettingsRowLabel``
+- ``Website``
 - ``TagsScreen``
 - ``CreditsScreen``
 

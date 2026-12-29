@@ -257,6 +257,8 @@ extension Poster where Actions == EmptyView {
 struct SettingsRowLabel: View {
     let title: Text
     let detail: Text?
+    /// The mark at the end: a chevron for a screen in the app, an arrow for a web page.
+    var symbol = "chevron.right"
 
     var body: some View {
         HStack(spacing: 16) {
@@ -265,7 +267,7 @@ struct SettingsRowLabel: View {
                 if let detail { detail.font(.text(15)) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "chevron.right")
+            Image(systemName: symbol)
                 .font(.system(size: 15, weight: .bold))
                 .accessibilityHidden(true)
         }

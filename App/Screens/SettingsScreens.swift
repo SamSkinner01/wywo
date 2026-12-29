@@ -4,9 +4,9 @@ import SwiftUI
 import UIKit
 import VisionKit
 
-/// The settings list: goals, tags and codes, who goes out, the three switches, "Show me around", credits, and
-/// For testing in debug and TestFlight builds. Rows for Screen Time access and notifications appear only while
-/// they're off.
+/// The settings list: goals, tags and codes, who goes out, the three switches, "Show me around", credits, links to
+/// the support page and the privacy policy, and For testing in debug and TestFlight builds. Rows for Screen Time
+/// access and notifications appear only while they're off.
 ///
 /// See design/Settings.dc.html. Regular trips moved to the passport (supervisor, 2026-12-23). Friends and
 /// strangers' postcards come after version 1 (docs/plans/v1.md).
@@ -71,6 +71,17 @@ struct SettingsScreen: View {
                 .buttonStyle(.plain)
                 RowDivider()
                 row(.credits, title: Text("Credits"), detail: Text("Photos, facts and fonts"))
+                RowDivider()
+                // App Review asks for a way to reach us, and the privacy policy, inside the app.
+                Link(destination: Website.support) {
+                    SettingsRowLabel(title: Text("Help and support"), detail: Text(verbatim: "support@whileyouwereout.app"), symbol: "arrow.up.right")
+                }
+                .buttonStyle(.plain)
+                RowDivider()
+                Link(destination: Website.privacy) {
+                    SettingsRowLabel(title: Text("Privacy policy"), detail: Text("What stays on your phone"), symbol: "arrow.up.right")
+                }
+                .buttonStyle(.plain)
                 RowDivider()
                 // Debug and TestFlight builds only. App Store builds never show it.
                 if model.showsTesting {
