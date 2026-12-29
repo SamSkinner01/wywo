@@ -1,10 +1,12 @@
 #!/bin/zsh
 # Renders the App Store screenshots from shots.html with headless Chrome, at the two iPhone sizes App Store
 # Connect takes, and flattens them (App Store Connect refuses an alpha channel). Then the social posts and the
-# link preview from ../social/posts.html. Run capture.sh first.
+# link preview from ../social/posts.html, and the App Store's product page header and search results image from
+# ../creative/creative.html. Run capture.sh first.
 #
 #   marketing/screenshots/render.sh   → build/marketing/screenshots/{6.3,6.9}/01-out.png …
 #                                       build/marketing/social/post-out.png …, link.png
+#                                       build/marketing/creative/header.png, search.png
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -42,3 +44,8 @@ for post in out letter walk; do
   render social/posts.html post=$post 1080,1350 $social/post-$post.png
 done
 render social/posts.html post=link 1200,630 $social/link.png
+
+creative=build/marketing/creative
+mkdir -p $creative
+render creative/creative.html asset=header 3840,1646 $creative/header.png
+render creative/creative.html asset=search 3840,2560 $creative/search.png

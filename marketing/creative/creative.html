@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!--
+  App Store creative assets: the product page header and the search results image. render.sh opens this page once
+  per asset (?asset=header …) at the asset's size. Sizes and art safe areas are Apple's, from "Creative assets
+  specifications" in App Store Connect Help (read 2026-12-29). Add &safe to outline the safe area while checking.
+  The travelers are the app's own drawings, from the handoff's Who design. No text: the App Store shows the name.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Creative assets</title>
+<style>
+  html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #F7C52B; }
+  svg { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<svg id="art" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- A paper edge round each traveler, like a sticker, so their ink outlines show against the sea. -->
+    <filter id="edge" x="-10%" y="-10%" width="120%" height="120%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="5" result="grown"/>
+      <feFlood flood-color="#EDF0F4"/>
+      <feComposite in2="grown" operator="in" result="paper"/>
+      <feMerge><feMergeNode in="paper"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <g id="penny"><g stroke="#1B2C8F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M62 104L50 132H38M98 104L112 128L124 124"/><rect x="24" y="26" width="112" height="78" rx="6" fill="#FFFFFF" transform="rotate(-4 80 65)"/><path d="M24 34L82 68L132 26M134 72L158 86"/><rect x="142" y="88" width="40" height="30" rx="4" fill="#D9341F"/><path d="M154 88V80H170V88"/></g><circle cx="68" cy="80" r="4.5" fill="#1B2C8F"/><circle cx="96" cy="78" r="4.5" fill="#1B2C8F"/><path d="M76 88Q83 94 90 87" fill="none" stroke="#1B2C8F" stroke-width="4" stroke-linecap="round"/></g>
+    <g id="walt"><g stroke="#1B2C8F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M84 122V140H98M108 122V140H122"/><path d="M14 112L46 84C54 64 78 58 100 62C106 36 122 24 140 26C158 28 166 44 162 60C156 78 158 88 150 102C140 120 118 126 92 124C72 122 58 112 14 112Z" fill="#FFFFFF"/><path d="M162 46L184 54L161 60Z" fill="#D9341F"/><path d="M52 90C76 72 108 76 118 90C106 110 78 112 52 90Z" fill="#1B2C8F"/><path d="M118 28Q136 2 158 26Z" fill="#D9341F"/><path d="M112 29H170"/></g><circle cx="144" cy="46" r="4.5" fill="#1B2C8F"/></g>
+    <g id="dot"><g stroke="#1B2C8F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M160 88L154 56M172 88L182 58"/><path d="M12 136C26 134 28 118 44 116H128C146 116 150 102 150 92C152 80 180 78 182 94C186 118 178 136 156 136Z" fill="#FFFFFF"/><circle cx="86" cy="76" r="46" fill="#D9341F"/><path d="M86 76C86 68 98 68 98 78C98 92 74 92 74 74C74 54 110 54 110 80C110 106 62 106 62 74" stroke="#FFFFFF"/><path d="M160 106Q167 112 174 105" stroke-width="4"/></g><circle cx="154" cy="54" r="6.500" fill="#1B2C8F"/><circle cx="182" cy="56" r="6.500" fill="#1B2C8F"/></g>
+  </defs>
+</svg>
+<script>
+{
+  // Canvas size and art safe area of each placement, in pixels.
+  const assets = {
+    header: { w: 3840, h: 1646, safe: { x: 1097, y: 493, w: 1646, h: 661 } },
+    search: { w: 3840, h: 2560, safe: { x: 836, y: 765, w: 2168, h: 1030 } },
+  };
+  const query = new URLSearchParams(location.search);
+  const { w, h, safe } = assets[query.get("asset") || "header"];
+  const svg = document.getElementById("art");
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.setAttribute("preserveAspectRatio", "none");
+
+  // The three travelers walk across the safe area, filling its width; each drawing is 196 × 146.
+  const gap = safe.w * 0.05;
+  const scale = (safe.w - 2 * gap) / (3 * 196);
+  const tall = 146 * scale;
+  const feet = safe.y + safe.h * 0.95;  // their feet, near the bottom of the safe area
+  const sea = feet - tall * 0.45;   // top of the sea band, behind their middles
+  const hill = feet - tall * 0.12;  // the top of the hill they walk along, so their feet are on it
+
+  // Yellow dashes on the sea, as on the app's Out screen, across the whole width.
+  const dashes = [];
+  for (let x = -40, row = 0; x < w; x += 300, row++) {
+    const y = sea + tall * (row % 2 ? 0.2 : 0.1);
+    dashes.push(`<path d="M${x} ${y}H${x + (row % 3 ? 170 : 110)}" stroke="#F7C52B" stroke-width="${tall * 0.035}" stroke-linecap="round"/>`);
+  }
+  const sun = { r: safe.h * 0.15, x: safe.x + safe.w * 0.9, y: safe.y + safe.h * 0.16 };
+  const walkers = ["penny", "walt", "dot"].map((id, i) =>
+    `<use href="#${id}" filter="url(#edge)" transform="translate(${safe.x + i * (196 * scale + gap)} ${feet - tall}) scale(${scale})"/>`).join("");
+
+  svg.insertAdjacentHTML("beforeend", `
+    <rect width="${w}" height="${h}" fill="#F7C52B"/>
+    <circle cx="${sun.x}" cy="${sun.y}" r="${sun.r}" fill="#D9341F"/>
+    <rect y="${sea}" width="${w}" height="${h - sea}" fill="#1B2C8F"/>
+    ${dashes.join("")}
+    <path d="M0 ${h} V${hill + tall * 0.35} C${w * 0.22} ${hill + tall * 0.02} ${w * 0.38} ${hill} ${w / 2} ${hill}
+             C${w * 0.62} ${hill} ${w * 0.8} ${hill + tall * 0.02} ${w} ${hill + tall * 0.3} V${h} Z" fill="#EDF0F4"/>
+    ${walkers}
+    ${query.has("safe") ? `<rect x="${safe.x}" y="${safe.y}" width="${safe.w}" height="${safe.h}" fill="none" stroke="#D9341F" stroke-width="8" stroke-dasharray="40 20"/>` : ""}
+  `);
+}
+</script>
+</body>
+</html>
