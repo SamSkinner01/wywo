@@ -86,7 +86,7 @@ struct PassportFlow: View {
     }
 }
 
-/// "Resume Work hours until 5:00 PM": picks a regular trip up again after an emergency exit. Styled by the screen.
+/// "Resume Work hours until 5:00 PM": picks a regular trip up again after it ended early. Styled by the screen.
 struct ResumeButton: View {
     @Environment(AppModel.self) private var model
     let trip: TripConfig
@@ -160,7 +160,7 @@ private struct PassportScreen: View {
             }
         } actions: {
             // Never shown during a trip: the "out" screen covers the passport until it ends.
-            // After an emergency exit, picking that trip up again comes first, until its scheduled end.
+            // After a regular trip ends early, picking it up again comes first, until its scheduled end.
             if let resume = model.resumable(now: .now).first, let trip = model.trip(resume.tripID) {
                 ResumeButton(trip: trip, end: resume.end)
                     .buttonStyle(PrimaryButtonStyle())

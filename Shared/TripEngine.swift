@@ -129,7 +129,7 @@ struct TripEngine {
         return true
     }
 
-    /// Picks a regular trip up again after an emergency exit: blocks again, and logs a new run that ends at
+    /// Picks a regular trip up again after it ended early: blocks again, and logs a new run that ends at
     /// `resume.end`. The monitor ends it with the trip's interval, as usual.
     ///
     /// Returns false if the trip is off, isn't regular, or its latest run isn't the ended one being picked up.

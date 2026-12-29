@@ -52,18 +52,18 @@ A tag or code holds a 32-byte random token from ``/Core/UnlockSecret/makeToken()
 
 ``/WYWO/TripEngine/endEarly(tripID:kind:method:now:timeZone:)`` clears the trip's store, appends an `endedEarly` event with the ``/Core/EndMethod``, and closes the run state. The trip's time still counts toward time back, but it earns no stamp.
 
-## Resuming after an emergency exit
+## Resuming a trip ended early
 
-A regular trip ended by an emergency exit can be resumed until its scheduled end. Trips started by hand can't.
+A regular trip ended early can be resumed until its scheduled end, however it ended: by its own way back in or by an emergency exit. Trips started by hand can't.
 
-1. ``/Core/Resuming/resumable(_:tripID:schedule:now:calendar:)`` decides. The trip's latest run must have ended with `.emergency`, its scheduled occurrence must still be under way, and at least ``/Core/Resuming/minimumLeft`` must be left: 20 minutes, the shortest trip, so every stamp still takes that long.
+1. ``/Core/Resuming/resumable(_:tripID:schedule:now:calendar:)`` decides. The trip's latest run must have ended early, with any ``/Core/EndMethod``, its scheduled occurrence must still be under way, and at least ``/Core/Resuming/minimumLeft`` must be left: 20 minutes, the shortest trip, so every stamp still takes that long.
 2. ``/WYWO/AppModel/resumable(now:)`` lists what can be resumed, for ``/WYWO/ResumeButton`` on the passport and on the ended-early letter.
 3. ``/WYWO/AppModel/resume(_:)`` calls ``/WYWO/TripEngine/resume(_:now:timeZone:)``. It applies the trip's store again, opens a run state and appends `started` for a new run, `<original>+1`, ending at the scheduled end. The trip's daily activity is still registered, so the monitor ends it as usual.
 
 What follows from a new run:
 
-- The exited run stays ended early, and its exit still counts toward the three.
-- The new run is an ordinary run. If it finishes it earns the day, with the letter and stamp. It can be ended early again, and an emergency exit from it can be resumed again, as `<original>+2`.
+- The ended run stays ended early. If an emergency exit ended it, that exit still counts toward the three.
+- The new run is an ordinary run. If it finishes it earns the day, with the letter and stamp. It can be ended early again, and resumed again, as `<original>+2`.
 - ``/Core/TripRunMachine/onStart(current:occurrenceID:)`` treats `<original>+n` as the original, so a catch-up start re-applies the block instead of beginning again.
 - ``/Core/Travelers/forTrip(_:seed:)`` uses the original's ID, so the same traveler goes back out.
 

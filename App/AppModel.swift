@@ -664,7 +664,7 @@ final class AppModel {
         refresh(catchUp: true)
     }
 
-    /// Regular trips that an emergency exit ended and that can be picked up again at `now`, soonest end first.
+    /// Regular trips that ended early, in any way, and can be picked up again at `now`, soonest end first.
     /// None without Screen Time access, which picking up needs.
     func resumable(now: Date) -> [Resuming.Resume] {
         #if DEBUG
@@ -679,7 +679,7 @@ final class AppModel {
         .sorted { $0.end < $1.end }
     }
 
-    /// Picks a regular trip up again after an emergency exit, until its scheduled end. If its "came back early"
+    /// Picks a regular trip up again after it ended early, until its scheduled end. If its "came back early"
     /// letter is still showing, that closes, and the "out" screen takes over.
     func resume(_ tripID: UUID) {
         guard let engine, let resume = resumable(now: .now).first(where: { $0.tripID == tripID }) else {
