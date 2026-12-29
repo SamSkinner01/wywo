@@ -20,9 +20,13 @@ final class NFCTagSession: NSObject, NFCTagReaderSessionDelegate, @unchecked Sen
         case readOnly
         /// The tag can't hold the token.
         case tooSmall
-        /// Connecting to the tag, or writing it, failed.
-        case failed
+        /// Connecting to the tag, reading it or writing it failed, even after trying again. `detail` is Core NFC's
+        /// error, for the For testing screen; it holds no token.
+        case failed(detail: String)
     }
+
+    /// How many more times a read or write that lost the tag is tried, without closing the sheet.
+    private static let retries = 3
 
     private enum Mode {
         case check(@Sendable (Data) -> UnlockSecret.Verdict)
@@ -48,6 +52,8 @@ final class NFCTagSession: NSObject, NFCTagReaderSessionDelegate, @unchecked Sen
     // Guarded by `lock`. The session holds its delegate weakly, so `run()` keeps `self` alive until it finishes.
     private var continuation: CheckedContinuation<Void, any Error>?
     private var session: NFCTagReaderSession?
+    /// Tries after losing the tag so far.
+    private var retried = 0
 
     private init(mode: Mode, prompt: String) {
         self.mode = mode
@@ -117,8 +123,8 @@ final class NFCTagSession: NSObject, NFCTagReaderSessionDelegate, @unchecked Sen
         }
         let found = FoundTag(session: session, tag: ndefTag)
         session.connect(to: tag) { error in
-            guard error == nil else {
-                self.fail(found.session, .failed, message: String(localized: "Couldn't read the tag. Try again."))
+            if let error {
+                self.retryOrFail(found.session, error, message: String(localized: "Couldn't read the tag. Try again."))
                 return
             }
             self.handle(found)
@@ -127,13 +133,22 @@ final class NFCTagSession: NSObject, NFCTagReaderSessionDelegate, @unchecked Sen
 
     private func handle(_ found: FoundTag) {
         found.tag.queryNDEFStatus { status, capacity, error in
-            guard error == nil, status != .notSupported else {
+            if let error {
+                self.retryOrFail(found.session, error, message: String(localized: "Couldn't read the tag. Try again."))
+                return
+            }
+            guard status != .notSupported else {
                 self.fail(found.session, .wrongTag, message: String(localized: "This tag can't be used."))
                 return
             }
             switch self.mode {
             case .check(let check):
-                found.tag.readNDEF { message, _ in
+                found.tag.readNDEF { message, error in
+                    // An empty tag reads as an error too: it just isn't paired.
+                    if let error, Self.code(of: error) != .ndefReaderSessionErrorZeroLengthMessage {
+                        self.retryOrFail(found.session, error, message: String(localized: "Couldn't read the tag. Try again."))
+                        return
+                    }
                     switch message.flatMap(Self.token(in:)).map(check) ?? .notPaired {
                     case .accepted:
                         self.succeed(found.session, message: String(localized: "Welcome back."))
@@ -153,15 +168,68 @@ final class NFCTagSession: NSObject, NFCTagReaderSessionDelegate, @unchecked Sen
                     self.fail(found.session, .tooSmall, message: String(localized: "This tag is too small."))
                     return
                 }
+                found.session.alertMessage = String(localized: "Pairing. Hold still.")
                 found.tag.writeNDEF(message) { error in
-                    if error == nil {
+                    guard let error else {
                         self.succeed(found.session, message: String(localized: "Tag paired."))
-                    } else {
-                        self.fail(found.session, .failed, message: String(localized: "Couldn't write the tag. Try again."))
+                        return
+                    }
+                    switch Self.code(of: error) {
+                    case .ndefReaderSessionErrorTagNotWritable:
+                        self.fail(found.session, .readOnly, message: String(localized: "This tag is locked and can't be written."))
+                    case .ndefReaderSessionErrorTagSizeTooSmall:
+                        self.fail(found.session, .tooSmall, message: String(localized: "This tag is too small."))
+                    default:
+                        self.retryOrFail(found.session, error, message: String(localized: "Couldn't write the tag. Hold your phone still on it and try again."))
                     }
                 }
             }
         }
+    }
+
+    /// If the tag was lost (moved away, or a weak connection), asks the user to hold still and looks for it again,
+    /// up to ``retries`` times. Otherwise closes the sheet with `message`.
+    private func retryOrFail(_ session: NFCTagReaderSession, _ error: any Error, message: String) {
+        let detail = Self.describe(error)
+        let again = lock.withLock {
+            guard Self.isLostTag(Self.code(of: error)), retried < Self.retries else { return false }
+            retried += 1
+            return true
+        }
+        Log.trips.error("NFC \(again ? "retrying" : "failed", privacy: .public): \(detail, privacy: .public)")
+        if again {
+            session.alertMessage = String(localized: "Lost the tag. Hold your phone still on it.")
+            session.restartPolling()
+        } else {
+            fail(session, .failed(detail: detail), message: message)
+        }
+    }
+
+    /// Errors that mean the tag left the field or answered badly mid-command, which trying again often fixes.
+    /// Core NFC reports a write cut short as a tag update failure.
+    private static func isLostTag(_ code: NFCReaderError.Code?) -> Bool {
+        switch code {
+        case .readerTransceiveErrorTagConnectionLost, .readerTransceiveErrorRetryExceeded,
+             .readerTransceiveErrorTagResponseError, .readerTransceiveErrorTagNotConnected,
+             .ndefReaderSessionErrorTagUpdateFailure:
+            true
+        default:
+            false
+        }
+    }
+
+    private static func code(of error: any Error) -> NFCReaderError.Code? {
+        (error as? NFCReaderError)?.code
+    }
+
+    /// Core NFC's error and the one under it, such as "NFCError 401: Stack Error (… 'Connection Closed')".
+    static func describe(_ error: any Error) -> String {
+        let error = error as NSError
+        var text = "\(error.domain) \(error.code): \(error.localizedDescription)"
+        if let under = error.userInfo[NSUnderlyingErrorKey] as? NSError {
+            text += " (\(under.domain) \(under.code): \(under.localizedDescription))"
+        }
+        return text
     }
 
     /// Core NFC calls every delegate method and tag completion handler on the session's one serial queue,

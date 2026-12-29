@@ -50,6 +50,12 @@
         }
       }
     },
+    "%@ ends with a QR code, and this is your last one. Change how it ends, or switch it off, first." : {
+
+    },
+    "%@ ends with a tag, and this is your last one. Change how it ends, or switch it off, first." : {
+
+    },
     "%@ in %@" : {
       "localizations" : {
         "en" : {
@@ -301,7 +307,7 @@
     "Couldn't read the tag. Try again." : {
 
     },
-    "Couldn't write the tag. Try again." : {
+    "Couldn't write the tag. Hold your phone still on it and try again." : {
 
     },
     "Credits" : {
@@ -478,16 +484,25 @@
     "Knows a shortcut. It always goes past the bakery." : {
 
     },
+    "Last NFC problem" : {
+
+    },
     "Later month" : {
 
     },
     "Left yesterday. Nearly at the gate. Having a lovely time." : {
 
     },
+    "Lost the tag. Hold your phone still on it." : {
+
+    },
     "Made it to %@. Found the bakery first. Priorities." : {
 
     },
     "Make a QR code" : {
+
+    },
+    "Make a QR code first, in Settings under Tags and codes. Or pick another way back in." : {
 
     },
     "Miss one day a week, keep your streak" : {
@@ -517,10 +532,13 @@
     "Next" : {
 
     },
+    "No QR code is paired yet, so a trip can't use one." : {
+
+    },
     "No QR code is paired yet, so only an emergency exit can end it." : {
 
     },
-    "No QR code is paired yet. Make one in Settings, under Tags and codes." : {
+    "No QR code is paired, so only an emergency exit can end it." : {
 
     },
     "No model on this phone." : {
@@ -532,13 +550,16 @@
     "No regular trips yet. Add one to go out on a schedule." : {
 
     },
+    "No tag is paired yet, so a trip can't use one." : {
+
+    },
     "No tag is paired yet, so only an emergency exit can end it." : {
 
     },
-    "No tag is paired yet. Pair one in Settings, under Tags and codes." : {
+    "No tag is paired yet. Use an emergency exit, or pair a tag after this trip." : {
 
     },
-    "No tag is paired yet. Use an emergency exit, or pair a tag after this trip." : {
+    "No tag is paired, so only an emergency exit can end it." : {
 
     },
     "None paired" : {
@@ -592,6 +613,12 @@
     "Pair a tag" : {
 
     },
+    "Pair a tag first, in Settings under Tags and codes. Or pick another way back in." : {
+
+    },
+    "Pairing. Hold still." : {
+
+    },
     "Penny" : {
 
     },
@@ -618,6 +645,9 @@
       }
     },
     "Photos, facts and fonts" : {
+
+    },
+    "Pick another way back in for now. You can pair a tag or make a QR code in Settings once you're set up." : {
 
     },
     "Places" : {
@@ -955,6 +985,9 @@
 
     },
     "You can delete this trip after it ends." : {
+
+    },
+    "You can pair one in Settings once you're set up. For now, pick another way back in." : {
 
     },
     "You can switch this trip off after it ends." : {

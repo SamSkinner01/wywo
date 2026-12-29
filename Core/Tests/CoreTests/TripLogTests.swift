@@ -156,6 +156,20 @@ struct EmergencyExitTests {
         #expect(EmergencyExits.remaining(used, now: now, calendar: ny) == 0)
     }
 
+    @Test func aTagOrCodeRuleNeedsOneOfItsKindPaired() {
+        for rule in [UnlockRule.justTap, .waitFiveMinutes] {
+            #expect(rule.isUsable(pairedTags: 0, pairedCodes: 0))
+            #expect(!rule.needsPairing)
+        }
+        #expect(UnlockRule.nfcTag.needsPairing && UnlockRule.qrCode.needsPairing)
+        #expect(!UnlockRule.nfcTag.isUsable(pairedTags: 0, pairedCodes: 0))
+        #expect(!UnlockRule.nfcTag.isUsable(pairedTags: 0, pairedCodes: 2))
+        #expect(UnlockRule.nfcTag.isUsable(pairedTags: 1, pairedCodes: 0))
+        #expect(!UnlockRule.qrCode.isUsable(pairedTags: 0, pairedCodes: 0))
+        #expect(!UnlockRule.qrCode.isUsable(pairedTags: 2, pairedCodes: 0))
+        #expect(UnlockRule.qrCode.isUsable(pairedTags: 0, pairedCodes: 1))
+    }
+
     @Test func eachRuleAllowsOnlyItsOwnWayBackPlusEmergency() {
         #expect(UnlockRule.nfcTag.allows(.nfcTag))
         #expect(!UnlockRule.nfcTag.allows(.justTap))

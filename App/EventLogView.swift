@@ -22,6 +22,13 @@ struct EventLogView: View {
                 Text("Debug builds only. Exits are still logged, so they count toward the month again once this is off.")
             }
             #endif
+            if let problem = model.lastNFCProblem {
+                Section("Last NFC problem") {
+                    Text(verbatim: problem)
+                        .font(.caption.monospaced())
+                        .textSelection(.enabled)
+                }
+            }
             Section("Registered with the system") {
                 if model.registered.isEmpty {
                     Text("Nothing registered.").foregroundStyle(.secondary)

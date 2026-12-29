@@ -51,6 +51,16 @@ private struct TripCard: View {
                         }
                         Text(verbatim: SelectionText.closed(trip.selection, websites: trip.websites))
                         Text(verbatim: UnlockRuleText.backIn(trip.unlockRule, chosen: model.chosenKeys(for: trip)))
+                        if !model.canUse(trip.unlockRule) {
+                            Group {
+                                if trip.unlockRule == .qrCode {
+                                    Text("No QR code is paired, so only an emergency exit can end it.")
+                                } else {
+                                    Text("No tag is paired, so only an emergency exit can end it.")
+                                }
+                            }
+                            .font(.textStrong(16))
+                        }
                         if model.isRunning(trip.id) {
                             Text("Out now").font(.textStrong(16))
                         }
@@ -92,13 +102,16 @@ struct TripEditor: View {
     let title: Text?
     /// False in setup, where the apps are chosen on the first screen.
     let showsApps: Bool
+    /// False in setup, where Tags and codes can't be reached yet.
+    let canPair: Bool
     /// Returns true if the draft was saved, so the editor can close.
     let save: (TripDraft) -> Bool
 
-    init(draft: TripDraft, title: Text? = nil, showsApps: Bool = true, save: @escaping (TripDraft) -> Bool) {
+    init(draft: TripDraft, title: Text? = nil, showsApps: Bool = true, canPair: Bool = true, save: @escaping (TripDraft) -> Bool) {
         _draft = State(initialValue: draft)
         self.title = title
         self.showsApps = showsApps
+        self.canPair = canPair
         self.save = save
     }
 
@@ -142,6 +155,7 @@ struct TripEditor: View {
             VStack(alignment: .leading, spacing: 8) {
                 FieldLabel("To get back in early")
                 UnlockRulePicker(rule: $draft.unlockRule)
+                UnpairedRuleNote(rule: draft.unlockRule, canPair: canPair)
             }
             .onChange(of: draft.unlockRule) { draft.unlockKeys = [] }
             // Only worth asking with two or more. With one, a trip takes it, and any paired later.
@@ -181,6 +195,42 @@ struct TripEditor: View {
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(isRunning)
+        }
+    }
+}
+
+/// Under the way-back-in picker, when the chosen rule needs a tag or QR code and none is paired: says a trip can't
+/// use it yet, with a link to Tags and codes where the screen can go there.
+struct UnpairedRuleNote: View {
+    @Environment(AppModel.self) private var model
+    let rule: UnlockRule
+    /// False in setup, where Tags and codes can't be reached yet.
+    var canPair = true
+
+    var body: some View {
+        if !model.canUse(rule) {
+            VStack(alignment: .leading, spacing: 2) {
+                Group {
+                    if rule == .qrCode {
+                        Text("No QR code is paired yet, so a trip can't use one.")
+                    } else {
+                        Text("No tag is paired yet, so a trip can't use one.")
+                    }
+                }
+                .font(.textStrong(16))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if canPair {
+                    NavigationLink(value: SettingsRoute.tags) {
+                        if rule == .qrCode { Text("Make a QR code") } else { Text("Pair a tag") }
+                    }
+                    .buttonStyle(LinkButtonStyle())
+                    .fixedSize()
+                } else {
+                    Text("You can pair one in Settings once you're set up. For now, pick another way back in.")
+                        .font(.text(16))
+                }
+            }
+            .padding(.top, 4)
         }
     }
 }

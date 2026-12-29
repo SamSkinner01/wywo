@@ -66,6 +66,16 @@ extension SampleData {
         #endif
     }
 
+    /// `-sampleScroll bottom` opens every page scrolled to its end, to see what's below the fold.
+    /// Always false in release builds.
+    static var scrollsToBottom: Bool {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "sampleScroll") == "bottom"
+        #else
+        false
+        #endif
+    }
+
     /// `-samplePage flip` turns the letter over by itself shortly after the return opens, to record it.
     /// Always false in release builds.
     static var turnsOverByItself: Bool {

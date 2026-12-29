@@ -518,14 +518,7 @@ private struct GoOutScreen: View {
             VStack(alignment: .leading, spacing: 8) {
                 FieldLabel("To get back in early")
                 UnlockRulePicker(rule: $model.manualUnlockRule)
-            }
-            if model.manualUnlockRule == .nfcTag, model.pairedTagCount == 0 {
-                Text("No tag is paired yet. Pair one in Settings, under Tags and codes.")
-                    .font(.textStrong(16))
-            }
-            if model.manualUnlockRule == .qrCode, model.pairedCodeCount == 0 {
-                Text("No QR code is paired yet. Make one in Settings, under Tags and codes.")
-                    .font(.textStrong(16))
+                UnpairedRuleNote(rule: model.manualUnlockRule)
             }
         } actions: {
             Button {

@@ -25,6 +25,8 @@ In Xcode, add the same arguments under the scheme's Run options, Arguments Passe
 | `-sampleKeys YES` | Pairs pretend tags (Desk, Front door) and codes (Fridge, Car); sample trips choose Desk. |
 | `-samplePage postcard` | The return screen turned over to the postcard, or `stamp` for the stamp page, or `websites` to open the Websites sheet on a screen that has one. |
 | `-sampleWebsites YES` | Gives “Go out” three typed websites. Without it, “Go out” has none. |
+| `-sampleScroll bottom` | Opens every page scrolled to its end, to see what's below the fold. |
+| `-manualUnlockRule nfcTag` | The way back in “Go out” starts on. Any saved setting can be set this way for one launch. |
 | `-sampleMonthBack 1` | The passport on last month. |
 | `-sampleOpenDay 2` | The letter from two days ago, open over the passport. |
 | `-samplePlace bled` | Sends the latest day to that place, to see its letter and postcard. |

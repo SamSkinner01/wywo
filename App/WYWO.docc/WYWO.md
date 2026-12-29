@@ -81,6 +81,7 @@ These pages include internal declarations, because an app has no public API. Rul
 - ``DayPicker``
 - ``TimeField``
 - ``UnlockRulePicker``
+- ``UnpairedRuleNote``
 - ``UnlockKeyPicker``
 
 ### During and after a trip

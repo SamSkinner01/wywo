@@ -470,6 +470,10 @@ final class AppModel {
             message = Message(text: Self.overLimitText)
             return false
         }
+        guard canUse(manualUnlockRule) else {
+            message = Message(text: Self.pairFirstText(manualUnlockRule))
+            return false
+        }
         let now = Date.now
         guard end.timeIntervalSince(now) >= TimeInterval(RegularSchedule.minimumMinutes * 60) else {
             message = Message(text: String(localized: "A trip is at least 20 minutes."))
@@ -507,6 +511,10 @@ final class AppModel {
         }
         guard !Self.isOverLimit(draft.selection) else {
             message = Message(text: Self.overLimitText)
+            return false
+        }
+        guard canUse(draft.unlockRule) else {
+            message = Message(text: Self.pairFirstText(draft.unlockRule))
             return false
         }
         let trimmed = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -562,6 +570,10 @@ final class AppModel {
             }
             guard regularTrips.filter(\.isOn).count < Schedules.maximumActivities - 1 else {
                 message = Message(text: String(localized: "You have as many regular trips as the phone allows."))
+                return
+            }
+            guard canUse(trip.unlockRule) else {
+                message = Message(text: Self.pairFirstText(trip.unlockRule))
                 return
             }
         }
@@ -697,9 +709,20 @@ final class AppModel {
             endEarly(tripID, method: .nfcTag)
         } catch NFCTagSession.Failure.cancelled, NFCTagSession.Failure.wrongTag {
             // The scanning sheet already said what happened.
+        } catch let failure as NFCTagSession.Failure {
+            lastNFCProblem = Self.nfcProblem("Scanning", failure)
         } catch {
+            lastNFCProblem = "Scanning: " + NFCTagSession.describe(error)
             message = Message(text: Self.describe(error))
         }
+    }
+
+    /// The last NFC pairing or scan that failed, in Core NFC's words, for the For testing screen. Not saved.
+    private(set) var lastNFCProblem: String?
+
+    private static func nfcProblem(_ what: String, _ failure: NFCTagSession.Failure) -> String {
+        if case .failed(let detail) = failure { return "\(what): \(detail)" }
+        return "\(what): \(failure)"
     }
 
     /// True if at least one QR code is paired.
@@ -727,11 +750,15 @@ final class AppModel {
         do {
             try await NFCTagSession.write(token: token)
             key = try UnlockKeys(files: files).add(.tag, hash: UnlockSecret.hash(token))
+            lastNFCProblem = nil
         } catch NFCTagSession.Failure.cancelled {
             return nil
         } catch let failure as NFCTagSession.Failure {
+            // The scanning sheet already said what happened.
             Log.trips.error("Pairing failed: \(String(describing: failure), privacy: .public)")
+            lastNFCProblem = Self.nfcProblem("Pairing", failure)
         } catch {
+            lastNFCProblem = "Pairing: " + NFCTagSession.describe(error)
             message = Message(text: Self.describe(error))
         }
         refresh()
@@ -765,10 +792,42 @@ final class AppModel {
 
     /// Forgets a paired tag or code. Trips that chose it go on with the others they chose, or with any if it was
     /// their only one.
+    ///
+    /// Refused for the last tag, or the last code, while a regular trip that's on ends with one: that trip could
+    /// then only be ended by an emergency exit.
     func forget(_ key: PairedKey) {
         guard let files else { return }
+        let rule: UnlockRule = key.kind == .tag ? .nfcTag : .qrCode
+        let needing = tripsNeedingLast(key)
+        guard needing.isEmpty else {
+            let names = needing.map(\.name).formatted(.list(type: .and))
+            message = Message(text: rule == .nfcTag
+                ? String(localized: "\(names) ends with a tag, and this is your last one. Change how it ends, or switch it off, first.")
+                : String(localized: "\(names) ends with a QR code, and this is your last one. Change how it ends, or switch it off, first."))
+            return
+        }
         try? UnlockKeys(files: files).forget(key)
         refresh()
+    }
+
+    /// Regular trips that are on and would be left with nothing to end them if `key` were forgotten: it's the last
+    /// of its kind, and they end with that kind.
+    func tripsNeedingLast(_ key: PairedKey) -> [TripConfig] {
+        let rule: UnlockRule = key.kind == .tag ? .nfcTag : .qrCode
+        guard pairedKeys(for: rule).map(\.hash) == [key.hash] else { return [] }
+        return regularTrips.filter { $0.isOn && $0.unlockRule == rule }
+    }
+
+    /// True if a trip can use `rule` now: it needs nothing paired, or a tag or code of its kind is paired.
+    func canUse(_ rule: UnlockRule) -> Bool {
+        rule.isUsable(pairedTags: pairedTagCount, pairedCodes: pairedCodeCount)
+    }
+
+    /// Says to pair a tag, or make a QR code, before a trip can use one.
+    static func pairFirstText(_ rule: UnlockRule) -> String {
+        rule == .qrCode
+            ? String(localized: "Make a QR code first, in Settings under Tags and codes. Or pick another way back in.")
+            : String(localized: "Pair a tag first, in Settings under Tags and codes. Or pick another way back in.")
     }
 
     /// The tags for a tag trip, the codes for a code trip, and none for the other rules.

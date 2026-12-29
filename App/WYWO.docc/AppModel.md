@@ -71,6 +71,10 @@
 - ``endEarlyWithCode(_:payload:)``
 - ``emergencyExitsLeft(now:)``
 - ``canUseEmergencyExit(now:)``
+- ``canUse(_:)``
+- ``pairFirstText(_:)``
+- ``tripsNeedingLast(_:)``
+- ``lastNFCProblem``
 - ``unlimitedEmergencyExits``
 - ``waitLength``
 - ``waitEnd(for:)``

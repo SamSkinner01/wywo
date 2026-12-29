@@ -20,6 +20,19 @@ public enum UnlockRule: String, Hashable, Sendable, Codable, CaseIterable {
             false
         }
     }
+
+    /// True for the rules that need a paired tag or QR code to end a trip.
+    public var needsPairing: Bool { self == .nfcTag || self == .qrCode }
+
+    /// True if a trip can use this rule now: it needs nothing paired, or at least one of its kind is.
+    /// A trip whose rule can't be used here could only be ended by an emergency exit, so it can't start or be saved.
+    public func isUsable(pairedTags: Int, pairedCodes: Int) -> Bool {
+        switch self {
+        case .justTap, .waitFiveMinutes: true
+        case .nfcTag: pairedTags > 0
+        case .qrCode: pairedCodes > 0
+        }
+    }
 }
 
 /// How a trip was actually ended early.

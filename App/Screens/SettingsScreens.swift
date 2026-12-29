@@ -253,7 +253,12 @@ struct TagsScreen: View {
                 .buttonStyle(LinkButtonStyle())
                 .fixedSize()
                 .accessibilityLabel(Text("Rename \(key.name)"))
-            Button { forgetting = key } label: { Text("Forget") }
+            Button {
+                // Forgetting the last one a switched-on trip needs is refused, and the model says why.
+                if model.tripsNeedingLast(key).isEmpty { forgetting = key } else { model.forget(key) }
+            } label: {
+                Text("Forget")
+            }
                 .buttonStyle(LinkButtonStyle(color: .stampRed))
                 .fixedSize()
                 .disabled(locked)
