@@ -3,6 +3,9 @@
   App Store creative assets: the product page header and the search results image. render.sh opens this page once
   per asset (?asset=header …) at the asset's size. Sizes and art safe areas are Apple's, from "Creative assets
   specifications" in App Store Connect Help (read 2026-12-29). Add &safe to outline the safe area while checking.
+  Add &t=<seconds> for a frame of the search results video (video.py): the dashes on the sea drift by, Penny and
+  Walt step along, Dot creeps. Everything repeats exactly every 2 seconds, so the frames loop without a seam,
+  and t=0 is the still.
   The travelers are the app's own drawings, from the handoff's Who design. No text: the App Store shows the name.
 -->
 <html lang="en">
@@ -50,15 +53,32 @@
   const sea = feet - tall * 0.45;   // top of the sea band, behind their middles
   const hill = feet - tall * 0.12;  // the top of the hill they walk along, so their feet are on it
 
-  // Yellow dashes on the sea, as on the app's Out screen, across the whole width.
+  // Time, for the video. Every motion below repeats a whole number of times in LOOP seconds.
+  const LOOP = 2;
+  const t = Number(query.get("t") || 0) % LOOP;
+  const turn = (period) => 2 * Math.PI * t / period;
+
+  // Yellow dashes on the sea, as on the app's Out screen, across the whole width. Their pattern repeats every
+  // two dashes (600 px), and they drift that far left in each loop, so the travelers seem to walk right.
   const dashes = [];
-  for (let x = -40, row = 0; x < w; x += 300, row++) {
-    const y = sea + tall * (row % 2 ? 0.2 : 0.1);
-    dashes.push(`<path d="M${x} ${y}H${x + (row % 3 ? 170 : 110)}" stroke="#F7C52B" stroke-width="${tall * 0.035}" stroke-linecap="round"/>`);
+  const drift = 600 * t / LOOP;
+  for (let i = 0, x = -640 - drift; x < w; i++, x += 300) {
+    const y = sea + tall * (i % 2 ? 0.2 : 0.1);
+    dashes.push(`<path d="M${x} ${y}H${x + (i % 2 ? 170 : 110)}" stroke="#F7C52B" stroke-width="${tall * 0.035}" stroke-linecap="round"/>`);
   }
   const sun = { r: safe.h * 0.15, x: safe.x + safe.w * 0.9, y: safe.y + safe.h * 0.16 };
-  const walkers = ["penny", "walt", "dot"].map((id, i) =>
-    `<use href="#${id}" filter="url(#edge)" transform="translate(${safe.x + i * (196 * scale + gap)} ${feet - tall}) scale(${scale})"/>`).join("");
+  // How each one walks, in the drawing's own units: a lift off the hill and a lean about its feet. Penny steps
+  // twice a second and rocks; Walt takes quick bird steps and waddles; Dot rises and settles once a loop.
+  const gaits = {
+    penny: { lift: 9 * Math.abs(Math.sin(turn(1))), lean: 2.5 * Math.sin(turn(1)), feet: [80, 132] },
+    walt: { lift: 7 * Math.abs(Math.sin(turn(2 / 3))), lean: 3 * Math.sin(turn(2 / 3)), feet: [103, 140] },
+    dot: { lift: 3 * (1 - Math.cos(turn(2))) / 2, lean: 0, feet: [100, 136] },
+  };
+  const walkers = ["penny", "walt", "dot"].map((id, i) => {
+    const { lift, lean, feet: [fx, fy] } = gaits[id];
+    return `<use href="#${id}" filter="url(#edge)" transform="translate(${safe.x + i * (196 * scale + gap)} ${feet - tall})
+      scale(${scale}) translate(0 ${-lift}) rotate(${lean} ${fx} ${fy})"/>`;
+  }).join("");
 
   svg.insertAdjacentHTML("beforeend", `
     <rect width="${w}" height="${h}" fill="#F7C52B"/>

@@ -35,6 +35,7 @@ Everything for the product page is in `marketing/`. `marketing/ads.md` has the l
 | App Preview and social video | `python3 marketing/video/make.py --record`: a 24-second preview at 886 × 1920, about 11 Mbps with a silent stereo track, and a 1080 × 1920 cut with captions. |
 | Social posts and link image | `render.sh` again: three 1080 × 1350 posts and a 1200 × 630 link preview, from `marketing/social/posts.html`. |
 | Product page header and search results image | `render.sh` too: Apple's optional creative assets, 3840 × 1646 and 3840 × 2560, from `marketing/creative/creative.html`, with the travelers inside Apple's art safe areas. Upload them in App Store Connect's Asset Library, which reviews them on their own; the app's submission doesn't need them. |
+| Search results video | `python3 marketing/creative/video.py`: the same scene moving, a 6-second seamless loop at 2880 × 1920, for the search results slot in place of the still. Add `header` for a header video too. |
 
 The pictures come from the debug sample launches (see [See any screen](<doc:sample-screens>)), with seed 5 so Walt goes out and writes back. Where he goes is the place of the day they're made, so check the captures before uploading. Everything made goes to `build/marketing/`, which git ignores.
 
