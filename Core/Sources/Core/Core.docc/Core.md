@@ -75,6 +75,10 @@ The Guides explain how these pieces fit: start with “The trip log” and “Da
 - ``LetterCheck``
 - ``GoalText``
 
+### What a trip closes
+
+- ``Websites``
+
 ### Getting back in early
 
 - ``UnlockRule``
