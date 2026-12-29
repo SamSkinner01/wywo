@@ -38,7 +38,8 @@ A tag or code holds a 32-byte random token from ``/Core/UnlockSecret/makeToken()
 ```
 
 - An NFC tag carries the token in an NDEF record of type `wywo:unlock` (``/Core/UnlockSecret/nfcRecordType``).
-- A QR code reads `wywo-unlock:` (``/Core/UnlockSecret/qrPrefix``) followed by the token in URL-safe base64 without padding.
+- A QR code the app makes reads `wywo-unlock:` (``/Core/UnlockSecret/qrPrefix``) followed by the token in URL-safe base64 without padding.
+- A QR code the user already had can be paired too, from Tags and codes, “Scan one you have”. It stands for the SHA-256 of its text with a fixed prefix (``/Core/UnlockSecret/token(fromScanned:)``), so the same code always gives the same token, and only that token's hash is stored, as for the others. Any copy of the code works. Scanning to get back in uses the same function, so both kinds end a trip the same way. ``/WYWO/AppModel/pairScannedCode(_:)`` refuses one that's already paired.
 - A trip's ``/WYWO/TripConfig/unlockKeys`` lists the hashes that end it. `nil` means any paired key of its kind.
 - ``/Core/UnlockSecret/verdict(for:paired:chosen:)`` answers accepted, not for this trip, or not paired, so the app can say which. If none of a trip's chosen keys is still paired, ``/Core/UnlockSecret/accepted(paired:chosen:)`` falls back to all paired keys, so forgetting a tag never strands a trip.
 - A trip can use the tag or code rule only while one of its kind is paired (``/Core/UnlockRule/isUsable(pairedTags:pairedCodes:)``, ``/WYWO/AppModel/canUse(_:)``). Going out, saving a trip and switching one on are refused otherwise, and setup refuses those rules because nothing can be paired yet. Forgetting the last tag or code is refused while a regular trip that's on needs it (``/WYWO/AppModel/tripsNeedingLast(_:)``). A trip saved before this rule can still be in that state; its card says only an emergency exit can end it.
