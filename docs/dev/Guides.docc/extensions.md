@@ -18,7 +18,7 @@ If an extension can't reach the shared folder, it still lifts the block when an 
 Extensions only run on a real iPhone with a signed build.
 
 - **Logs.** Use ``/WYWO/Log``: `Log.trips`, `Log.files` or `Log.letters`. The subsystem is the target's bundle ID. Watch them in Console.app with the phone selected, filtered by that subsystem.
-- **The testing screen.** In debug and TestFlight builds, Settings, For testing shows the event log, which process wrote each event, what's registered with the system and when it next fires, and how many event files were skipped.
+- **The testing screen.** In debug builds and TestFlight uploads, Settings, For testing shows the event log, which process wrote each event, what's registered with the system and when it next fires, and how many event files were skipped.
 - **Missed callbacks.** If the monitor didn't run, the next time the app opens its catch-up writes the missing events with `writer: app`. A run whose events all say `app` means the monitor never ran for it.
 
 ![The For testing screen, showing the event log](testing)

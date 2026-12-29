@@ -5,7 +5,7 @@ import UIKit
 import VisionKit
 
 /// The settings list: goals, tags and codes, who goes out, the three switches, "Show me around", credits, links to
-/// the support page and the privacy policy, and For testing in debug and TestFlight builds. Rows for Screen Time
+/// the support page and the privacy policy, and For testing in debug builds and TestFlight uploads. Rows for Screen Time
 /// access and notifications appear only while they're off.
 ///
 /// See design/Settings.dc.html. Regular trips moved to the passport (supervisor, 2026-12-23). Friends and
@@ -83,7 +83,7 @@ struct SettingsScreen: View {
                 }
                 .buttonStyle(.plain)
                 RowDivider()
-                // Debug and TestFlight builds only. App Store builds never show it.
+                // Debug builds and TestFlight uploads only; never the build App Review sees. See checkForTesting().
                 if model.showsTesting {
                     row(.testing, title: Text("For testing"), detail: Text("Event log, schedules and generated letters"))
                     RowDivider()

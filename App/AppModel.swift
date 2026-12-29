@@ -140,7 +140,7 @@ final class AppModel {
     var endEarlyRequest: EndEarlyRequest?
     /// "Show me around", while it's showing: its offer, a step, or the goals at the end.
     var tour: Tour?
-    /// Whether Settings offers For testing: debug and TestFlight builds only. See ``checkForTesting()``.
+    /// Whether Settings offers For testing: debug builds and TestFlight uploads only. See ``checkForTesting()``.
     private(set) var showsTesting = false
     /// What "Go out" blocks, from Apple's picker. Remembered between launches.
     var manualSelection: FamilyActivitySelection {
@@ -446,13 +446,17 @@ final class AppModel {
         tour = nil
     }
 
-    /// Shows For testing in debug builds, and in TestFlight builds, which StoreKit signs in its sandbox. Never in
-    /// App Store builds. Hidden while StoreKit can't tell, such as offline on a first launch; asked again on the
-    /// next activation.
+    /// Shows For testing in debug builds, and in builds `scripts/testflight.sh` uploads for TestFlight, which it
+    /// compiles with `TESTFLIGHT`. The build submitted to App Review (`--for-review`) leaves it out: App Review
+    /// runs apps in StoreKit's sandbox, as TestFlight does, so the sandbox alone can't keep it from the reviewer.
+    ///
+    /// A `TESTFLIGHT` build still checks for the sandbox, so it never shows For testing if it reaches the App Store
+    /// by mistake. Hidden while StoreKit can't tell, such as offline on a first launch; asked again on the next
+    /// activation.
     func checkForTesting() async {
         #if DEBUG
         showsTesting = true
-        #else
+        #elseif TESTFLIGHT
         guard !showsTesting, case .verified(let transaction)? = try? await AppTransaction.shared else { return }
         showsTesting = transaction.environment == .sandbox
         #endif
