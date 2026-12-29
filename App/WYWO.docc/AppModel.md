@@ -74,6 +74,8 @@
 - ``canUse(_:)``
 - ``pairFirstText(_:)``
 - ``tripsNeedingLast(_:)``
+- ``pairScannedCode(_:)``
+- ``pairedCode(forScanned:)``
 - ``lastNFCProblem``
 - ``unlimitedEmergencyExits``
 - ``waitLength``

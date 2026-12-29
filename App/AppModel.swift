@@ -731,7 +731,7 @@ final class AppModel {
     /// Checks a scanned QR code, and ends the trip if it's one that ends it. Returns the verdict, so the scanner
     /// can say why it refused.
     func endEarlyWithCode(_ tripID: UUID, payload: String) -> UnlockSecret.Verdict {
-        guard let files, let token = UnlockSecret.token(fromQRPayload: payload) else { return .notPaired }
+        guard let files, let token = UnlockSecret.token(fromScanned: payload) else { return .notPaired }
         let verdict = UnlockSecret.verdict(for: token, paired: UnlockKeys(files: files).codeHashes, chosen: trip(tripID)?.unlockKeys)
         if verdict == .accepted { endEarly(tripID, method: .qrCode) }
         return verdict
@@ -768,7 +768,7 @@ final class AppModel {
     /// Pairs a QR code the user has kept (printed, saved or shared). Only the token's hash is stored.
     /// Returns it, so the user can name it.
     func pairCode(token: Data) -> PairedKey? {
-        guard let files else { return nil }
+        guard let files, pairedCode(for: token) == nil else { return nil }
         var key: PairedKey?
         do {
             key = try UnlockKeys(files: files).add(.code, hash: UnlockSecret.hash(token))
@@ -777,6 +777,22 @@ final class AppModel {
         }
         refresh()
         return key
+    }
+
+    /// Pairs a QR code the user already had, such as one on a poster or a box, from its scanned text. Only the hash of
+    /// the token it stands for is stored (see `UnlockSecret.token(fromScanned:)`). Nil if it's empty or already paired.
+    func pairScannedCode(_ payload: String) -> PairedKey? {
+        UnlockSecret.token(fromScanned: payload).flatMap(pairCode(token:))
+    }
+
+    /// The paired code a scanned QR code is, if it's paired already.
+    func pairedCode(forScanned payload: String) -> PairedKey? {
+        UnlockSecret.token(fromScanned: payload).flatMap(pairedCode(for:))
+    }
+
+    private func pairedCode(for token: Data) -> PairedKey? {
+        let hash = UnlockSecret.hash(token)
+        return pairedCodes.first { $0.hash == hash }
     }
 
     /// Renames a paired tag or code. A blank name is ignored.
@@ -826,7 +842,7 @@ final class AppModel {
     /// Says to pair a tag, or make a QR code, before a trip can use one.
     static func pairFirstText(_ rule: UnlockRule) -> String {
         rule == .qrCode
-            ? String(localized: "Make a QR code first, in Settings under Tags and codes. Or pick another way back in.")
+            ? String(localized: "Pair a QR code first, in Settings under Tags and codes. Or pick another way back in.")
             : String(localized: "Pair a tag first, in Settings under Tags and codes. Or pick another way back in.")
     }
 

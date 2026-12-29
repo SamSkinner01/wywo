@@ -221,7 +221,7 @@ struct UnpairedRuleNote: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if canPair {
                     NavigationLink(value: SettingsRoute.tags) {
-                        if rule == .qrCode { Text("Make a QR code") } else { Text("Pair a tag") }
+                        if rule == .qrCode { Text("Pair a QR code") } else { Text("Pair a tag") }
                     }
                     .buttonStyle(LinkButtonStyle())
                     .fixedSize()

@@ -246,8 +246,8 @@ private struct ScanCodeSheet: View {
     }
 }
 
-/// VisionKit's scanner, for QR codes only.
-private struct CodeScanner: UIViewControllerRepresentable {
+/// VisionKit's scanner, for QR codes only. Calls `found` once for each new code it sees.
+struct CodeScanner: UIViewControllerRepresentable {
     let found: (String) -> Void
 
     func makeUIViewController(context: Context) -> DataScannerViewController {

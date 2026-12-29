@@ -39,7 +39,7 @@ struct SetupFlow: View {
                     TripEditor(draft: draft, title: Text("Your trip"), showsApps: false, canPair: false) { saved in
                         // Nothing can be paired before setup ends, so a tag or code can't end this trip yet.
                         guard model.canUse(saved.unlockRule) else {
-                            model.message = Message(text: String(localized: "Pick another way back in for now. You can pair a tag or make a QR code in Settings once you're set up."))
+                            model.message = Message(text: String(localized: "Pick another way back in for now. You can pair a tag or QR code in Settings once you're set up."))
                             return false
                         }
                         draft = saved

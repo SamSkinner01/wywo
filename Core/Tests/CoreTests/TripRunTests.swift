@@ -122,6 +122,33 @@ struct UnlockSecretTests {
         #expect(UnlockSecret.token(fromQRPayload: payload + "!") == nil)
     }
 
+    @Test func aCodeTheAppMadeScansAsItsOwnToken() {
+        var generator = SeededGenerator(state: 6)
+        let token = UnlockSecret.makeToken(using: &generator)
+        #expect(UnlockSecret.token(fromScanned: UnlockSecret.qrPayload(token)) == token)
+    }
+
+    @Test func anyOtherCodeStandsForTheSameTokenEveryTime() throws {
+        let poster = try #require(UnlockSecret.token(fromScanned: "https://example.org/menu?table=4"))
+        #expect(poster.count == UnlockSecret.tokenLength)
+        #expect(UnlockSecret.token(fromScanned: "https://example.org/menu?table=4") == poster)
+        #expect(UnlockSecret.token(fromScanned: "https://example.org/menu?table=5") != poster)
+        // Its token isn't just the hash of the text, so the stored hash says nothing direct about the code.
+        #expect(UnlockSecret.hash(poster) != UnlockSecret.hash(Data("https://example.org/menu?table=4".utf8)))
+        // Something that looks like ours but isn't one counts as any other code.
+        #expect(UnlockSecret.token(fromScanned: "wywo-unlock:abc")?.count == UnlockSecret.tokenLength)
+        #expect(UnlockSecret.token(fromScanned: "") == nil)
+    }
+
+    @Test func aPairedExistingCodeEndsATripAndOthersDont() throws {
+        let fridge = try #require(UnlockSecret.token(fromScanned: "SN-4471-ACME-FRIDGE"))
+        let paired: Set<String> = [UnlockSecret.hash(fridge)]
+        let again = try #require(UnlockSecret.token(fromScanned: "SN-4471-ACME-FRIDGE"))
+        let other = try #require(UnlockSecret.token(fromScanned: "SN-4472-ACME-FRIDGE"))
+        #expect(UnlockSecret.verdict(for: again, paired: paired, chosen: nil) == .accepted)
+        #expect(UnlockSecret.verdict(for: other, paired: paired, chosen: nil) == .notPaired)
+    }
+
     @Test func aTripTakesAnyPairedTagUnlessItChoseSome() {
         var generator = SeededGenerator(state: 9)
         let desk = UnlockSecret.makeToken(using: &generator)

@@ -2,6 +2,7 @@ import Core
 import CoreImage.CIFilterBuiltins
 import SwiftUI
 import UIKit
+import VisionKit
 
 /// The settings list: goals, tags and codes, who goes out, the three switches, credits and testing. Rows for
 /// Screen Time access and notifications appear only while they're off.
@@ -159,6 +160,7 @@ struct SettingsWhoScreen: View {
 struct TagsScreen: View {
     @Environment(AppModel.self) private var model
     @State private var newCode: NewCode?
+    @State private var scanningCode = false
     /// A code paired in the sheet, to name once the sheet has closed.
     @State private var justPaired: PairedKey?
     @State private var naming: PairedKey?
@@ -179,7 +181,7 @@ struct TagsScreen: View {
     var body: some View {
         Poster {
             Heading("Tags and codes")
-            Text("A tag or code holds a random code made by this app. Your phone keeps only a fingerprint of it.")
+            Text("A tag gets a random code from this app. A QR code can be one this app makes or one you already have. Your phone keeps only a fingerprint of each, never what's on it.")
                 .font(.text(17))
             VStack(alignment: .leading, spacing: 10) {
                 FieldLabel("NFC tags")
@@ -199,12 +201,15 @@ struct TagsScreen: View {
             }
             VStack(alignment: .leading, spacing: 10) {
                 FieldLabel("QR codes")
-                Text("^[\(model.pairedCodeCount) code](inflect: true) paired. Print one and put it somewhere far. A trip that uses codes takes any of them, unless you choose some for it.")
+                Text("^[\(model.pairedCodeCount) code](inflect: true) paired. Make one to print, or scan one you already have, and put it somewhere far. A trip that uses codes takes any of them, unless you choose some for it.")
                     .font(.text(16))
                 ForEach(model.pairedCodes) { key in
                     row(key, locked: running(.qrCode))
                 }
                 Button("Make a QR code") { newCode = NewCode(token: UnlockSecret.makeToken()) }
+                    .buttonStyle(OptionButtonStyle(isOn: false))
+                    .disabled(running(.qrCode))
+                Button("Scan one you have") { scanningCode = true }
                     .buttonStyle(OptionButtonStyle(isOn: false))
                     .disabled(running(.qrCode))
             }
@@ -236,6 +241,12 @@ struct TagsScreen: View {
             justPaired = nil
         }) { code in
             NewCodeSheet(token: code.token) { justPaired = $0 }
+        }
+        .sheet(isPresented: $scanningCode, onDismiss: {
+            if let key = justPaired { name(key) }
+            justPaired = nil
+        }) {
+            PairScannedCodeSheet { justPaired = $0 }
         }
     }
 
@@ -275,6 +286,51 @@ struct TagsScreen: View {
         return key.kind == .tag
             ? String(localized: "\(list) will take any paired tag after this.")
             : String(localized: "\(list) will take any paired code after this.")
+    }
+}
+
+/// The camera, to pair a QR code the user already has, such as one on a poster, a box or an appliance.
+private struct PairScannedCodeSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    /// Called with the code once it's paired, so it can be named.
+    let paired: (PairedKey) -> Void
+    @State private var already: PairedKey?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Heading("Scan a QR code", size: 44)
+            if DataScannerViewController.isSupported, DataScannerViewController.isAvailable {
+                CodeScanner { payload in
+                    if let key = model.pairedCode(forScanned: payload) {
+                        already = key
+                    } else if let key = model.pairScannedCode(payload) {
+                        paired(key)
+                        dismiss()
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: Metrics.corner))
+                .accessibilityLabel(Text("Camera"))
+                Group {
+                    if let already {
+                        Text("That one's paired already, as \(already.name).")
+                    } else {
+                        Text("Point the camera at a QR code you have, somewhere far from where you use your phone. Any copy of the same code works too.")
+                    }
+                }
+                .font(.text(17))
+            } else {
+                Text("The camera isn't available. Check that the app may use it in Settings.")
+                    .font(.text(17))
+                Spacer()
+            }
+            Button("Cancel") { dismiss() }
+                .buttonStyle(LinkButtonStyle())
+                .frame(maxWidth: .infinity)
+        }
+        .padding(Metrics.sidePadding)
+        .foregroundStyle(Color.ink)
+        .background(Color.paper.ignoresSafeArea())
     }
 }
 

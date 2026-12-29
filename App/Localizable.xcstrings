@@ -189,7 +189,7 @@
     "A short trip is still a trip. I liked it." : {
 
     },
-    "A tag or code holds a random code made by this app. Your phone keeps only a fingerprint of it." : {
+    "A tag gets a random code from this app. A QR code can be one this app makes or one you already have. Your phone keeps only a fingerprint of each, never what's on it." : {
 
     },
     "A trip can close up to %lld apps and %lld websites. Choose fewer, or choose a whole category." : {
@@ -502,9 +502,6 @@
     "Make a QR code" : {
 
     },
-    "Make a QR code first, in Settings under Tags and codes. Or pick another way back in." : {
-
-    },
     "Miss one day a week, keep your streak" : {
 
     },
@@ -610,6 +607,12 @@
     "Out now" : {
 
     },
+    "Pair a QR code" : {
+
+    },
+    "Pair a QR code first, in Settings under Tags and codes. Or pick another way back in." : {
+
+    },
     "Pair a tag" : {
 
     },
@@ -647,10 +650,13 @@
     "Photos, facts and fonts" : {
 
     },
-    "Pick another way back in for now. You can pair a tag or make a QR code in Settings once you're set up." : {
+    "Pick another way back in for now. You can pair a tag or QR code in Settings once you're set up." : {
 
     },
     "Places" : {
+
+    },
+    "Point the camera at a QR code you have, somewhere far from where you use your phone. Any copy of the same code works too." : {
 
     },
     "Point the camera at the code you put away." : {
@@ -730,6 +736,9 @@
 
     },
     "Scan my tag" : {
+
+    },
+    "Scan one you have" : {
 
     },
     "Scan the QR code you put away." : {
@@ -823,6 +832,9 @@
 
     },
     "That one's on the list already." : {
+
+    },
+    "That one's paired already, as %@." : {
 
     },
     "That tag doesn't end this trip." : {
@@ -1035,7 +1047,7 @@
     "^[%lld category](inflect: true)" : {
 
     },
-    "^[%lld code](inflect: true) paired. Print one and put it somewhere far. A trip that uses codes takes any of them, unless you choose some for it." : {
+    "^[%lld code](inflect: true) paired. Make one to print, or scan one you already have, and put it somewhere far. A trip that uses codes takes any of them, unless you choose some for it." : {
 
     },
     "^[%lld day](inflect: true)" : {

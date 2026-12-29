@@ -1,7 +1,8 @@
 import CryptoKit
 import Foundation
 
-/// The random token written to a paired NFC tag (and later a QR code). Only its hash is stored.
+/// The random token on a paired NFC tag or QR code, or the one a QR code the user already had stands for.
+/// Only its hash is stored.
 public enum UnlockSecret {
     /// Bytes in a token.
     public static let tokenLength = 32
@@ -50,6 +51,20 @@ public enum UnlockSecret {
         guard let token = Data(base64Encoded: base64), token.count == tokenLength else { return nil }
         return token
     }
+
+    /// The token a scanned QR code stands for. Nil for an empty code.
+    ///
+    /// A code this app made carries its token (see ``token(fromQRPayload:)``). Any other code, one the user already
+    /// had, stands for the SHA-256 of its text, so a code on a poster or a box can be paired too. The same text always
+    /// gives the same token, so any copy of that code works. Only the token's hash is stored, never the text.
+    public static func token(fromScanned payload: String) -> Data? {
+        if let token = token(fromQRPayload: payload) { return token }
+        guard !payload.isEmpty else { return nil }
+        return Data(SHA256.hash(data: Data((existingCodePrefix + payload).utf8)))
+    }
+
+    /// Put before an existing code's text before hashing it, so its token is never simply the hash of the text.
+    private static let existingCodePrefix = "wywo-existing-code:"
 
     /// True if the token is the right length and its hash is one of `storedHashes`.
     public static func matches(_ token: Data, storedHashes: Set<String>) -> Bool {
