@@ -1,10 +1,11 @@
 import Foundation
 
-/// Picking a regular trip up again after an emergency exit, until its scheduled end.
+/// Picking a regular trip up again after it ended early, until its scheduled end.
 ///
-/// The exited run stays ended early, and its exit still counts toward ``EmergencyExits/perMonth``. Picking it up
-/// starts a new run with its own ID (``OccurrenceID/resumed(_:number:)``) that ends when the original was due to.
-/// If that run finishes, it earns the day like any finished trip. The traveler stays the same.
+/// Any way back in can be followed by picking the trip up: the trip's own rule or an emergency exit. The ended run
+/// stays ended early, and an emergency exit still counts toward ``EmergencyExits/perMonth``. Picking it up starts a
+/// new run with its own ID (``OccurrenceID/resumed(_:number:)``) that ends when the original was due to. If that run
+/// finishes, it earns the day like any finished trip. The traveler stays the same.
 public enum Resuming {
     /// A run that can be picked up again, and the new run to start.
     public struct Resume: Hashable, Sendable {
@@ -23,8 +24,8 @@ public enum Resuming {
 
     /// What can be picked up again at `now` for a regular trip, if anything.
     ///
-    /// That's the trip's latest run, if an emergency exit ended it, its scheduled time is still under way, and at
-    /// least ``minimumLeft`` is left. A run picked up and exited again can be picked up again.
+    /// That's the trip's latest run, if it ended early in any way, its scheduled time is still under way, and at
+    /// least ``minimumLeft`` is left. A run picked up and ended early again can be picked up again.
     public static func resumable(
         _ records: [TripRecord],
         tripID: UUID,
@@ -33,7 +34,7 @@ public enum Resuming {
         calendar: Calendar
     ) -> Resume? {
         guard let latest = records.filter({ $0.tripID == tripID }).max(by: { ($0.start, $0.occurrenceID) < ($1.start, $1.occurrenceID) }),
-              case .endedEarly(_, _, .emergency) = latest.outcome,
+              case .endedEarly = latest.outcome,
               let occurrence = schedule.occurrence(inProgressAt: now, calendar: calendar, earlyTolerance: 0),
               OccurrenceID.base(of: latest.occurrenceID) == OccurrenceID.regular(tripID: tripID, startDay: occurrence.startDay),
               occurrence.end.timeIntervalSince(now) >= minimumLeft

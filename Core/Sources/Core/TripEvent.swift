@@ -138,7 +138,7 @@ public enum OccurrenceID {
         "\(tripID.uuidString)@\(startDay)"
     }
 
-    /// A regular trip's run picked up again after an emergency exit: the original run's ID, then `+` and how many
+    /// A regular trip's run picked up again after it ended early: the original run's ID, then `+` and how many
     /// times that run has been picked up. See ``Resuming``.
     public static func resumed(_ occurrenceID: String, number: Int) -> String {
         "\(base(of: occurrenceID))+\(number)"

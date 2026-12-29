@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Core
 
-@Suite("Picking a trip up after an emergency exit")
+@Suite("Picking a trip up after it ended early")
 struct ResumingTests {
     let ny = calendar("America/New_York")
     let trip = UUID()
@@ -28,15 +28,10 @@ struct ResumingTests {
         Resuming.resumable(TripLog.records(from: events), tripID: trip, schedule: schedule ?? everyDay, now: now, calendar: ny)
     }
 
-    @Test func anEmergencyExitCanBePickedUpUntilTheScheduledEnd() {
-        let resume = resumable(exited(), now: at(11))
+    @Test(arguments: [EndMethod.justTap, .waited, .nfcTag, .qrCode, .emergency])
+    func anyWayBackInCanBePickedUpUntilTheScheduledEnd(method: EndMethod) {
+        let resume = resumable(exited(method), now: at(11))
         #expect(resume == Resuming.Resume(tripID: trip, resumes: run(), occurrenceID: run() + "+1", end: at(17)))
-    }
-
-    @Test func onlyAnEmergencyExit() {
-        for method in [EndMethod.justTap, .waited, .nfcTag, .qrCode] {
-            #expect(resumable(exited(method), now: at(11)) == nil)
-        }
     }
 
     @Test func notWithLessThanTheShortestTripLeft() {
@@ -100,6 +95,29 @@ struct ResumingTests {
         #expect(TripLog.timeBack(records) == 7 * 3600)
         // Picking up doesn't give the exit back.
         #expect(EmergencyExits.remaining(records, now: at(18), calendar: ny) == EmergencyExits.perMonth - 1)
+    }
+
+    @Test func pickedUpAfterATagAndFinishedEarnsTheDayAndUsesNoExit() {
+        let events = exited(.nfcTag) + [
+            .make(.started, trip: trip, occurrence: run() + "+1", at: at(11), plannedEnd: at(17)),
+            .make(.finished, trip: trip, occurrence: run() + "+1", at: at(17)),
+        ]
+        let records = TripLog.records(from: events)
+        #expect(Days.earned(records, calendar: ny).map(\.day) == [DayKey(year: 2026, month: 12, day: 21)])
+        #expect(EmergencyExits.remaining(records, now: at(18), calendar: ny) == EmergencyExits.perMonth)
+    }
+
+    @Test func aTagThenAnEmergencyExitThenATapCanEachBePickedUp() {
+        var events = exited(.nfcTag)
+        for (number, method) in [(1, EndMethod.emergency), (2, .justTap)] {
+            let id = run() + "+\(number)"
+            #expect(resumable(events, now: at(10 + number))?.occurrenceID == id)
+            events += [
+                .make(.started, trip: trip, occurrence: id, at: at(10 + number), plannedEnd: at(17)),
+                .make(.endedEarly, trip: trip, occurrence: id, at: at(10 + number, 30), method: method),
+            ]
+        }
+        #expect(resumable(events, now: at(13))?.occurrenceID == run() + "+3")
     }
 
     @Test func runIDs() {
