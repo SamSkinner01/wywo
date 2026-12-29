@@ -108,6 +108,9 @@ private struct LetterPage: View {
             if journey.canStamp(pending.day), journey.visit(for: pending.day) != nil, pending.kind != .endedEarly {
                 Button("Stamp today") { go(.stamp) }
                     .buttonStyle(PrimaryButtonStyle(background: colors.buttonBackground, foreground: colors.buttonText))
+                // The stamp waits in the passport until midnight, so nothing is held up for it.
+                Button("Stamp later") { journey.finishReturn() }
+                    .buttonStyle(LinkButtonStyle(color: colors.text))
             } else {
                 Button("See my passport") { journey.finishReturn() }
                     .buttonStyle(PrimaryButtonStyle(background: colors.buttonBackground, foreground: colors.buttonText))
@@ -283,14 +286,24 @@ struct DayLetterSheet: View {
     @Environment(\.dismiss) private var dismiss
     let day: DayKey
     @State private var turned = false
+    /// True once "Stamp today" was pressed, for a day left with "Stamp later".
+    @State private var stamping = false
 
     var body: some View {
+        if stamping {
+            StampPage(day: day, length: model.journey.earnedDay(for: day)?.length ?? 0) { dismiss() }
+        } else {
+            letter
+        }
+    }
+
+    private var letter: some View {
         let journey = model.journey
         let traveler = journey.traveler(forDay: day)
         let colors = LetterColors(traveler)
         let visit = journey.visit(for: day)
         let place = visit.flatMap { $0.kind == .everyday ? nil : journey.place($0.placeID) }
-        Poster(background: colors.background) {
+        return Poster(background: colors.background) {
             Heading(Text(verbatim: longDate), size: 54, color: colors.heading)
             if let visit, let letter = journey.letter(forDay: day) {
                 TurningCard(place: place, frontColor: colors.card, turned: $turned) {
@@ -300,8 +313,15 @@ struct DayLetterSheet: View {
                 .padding(.vertical, 6)
             }
         } actions: {
-            Button("Done") { dismiss() }
-                .buttonStyle(PrimaryButtonStyle(background: colors.buttonBackground, foreground: colors.buttonText))
+            if journey.canStamp(day), visit != nil {
+                Button("Stamp today") { stamping = true }
+                    .buttonStyle(PrimaryButtonStyle(background: colors.buttonBackground, foreground: colors.buttonText))
+                Button("Done") { dismiss() }
+                    .buttonStyle(LinkButtonStyle(color: colors.text))
+            } else {
+                Button("Done") { dismiss() }
+                    .buttonStyle(PrimaryButtonStyle(background: colors.buttonBackground, foreground: colors.buttonText))
+            }
         }
     }
 
@@ -406,7 +426,7 @@ struct StampPage: View {
     let day: DayKey
     /// How long the trip was out, printed on the stamp.
     let length: TimeInterval
-    /// Called by "See my passport" once the day is stamped.
+    /// Called by "See my passport" once the day is stamped, or by "Stamp later" before.
     let done: () -> Void
     @State private var stamped = false
     @State private var landed = false
@@ -460,6 +480,8 @@ struct StampPage: View {
             } else {
                 HoldToStampButton(action: stamp)
                     .disabled(!journey.canStamp(day))
+                Button("Stamp later", action: done)
+                    .buttonStyle(LinkButtonStyle())
             }
         }
     }

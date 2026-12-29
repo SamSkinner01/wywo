@@ -47,7 +47,8 @@ final class Journey {
     private(set) var streak = Streak(count: 0, restDays: [])
     /// Today, as of the last refresh.
     private(set) var today: DayKey
-    /// The return screen due, if any: the latest ended trip not seen yet. Nil before setup is done.
+    /// The return screen due, if any: the latest ended trip not seen yet, or the day's first finished trip if a
+    /// later one ended after it. See `Returns.pick`. Nil before setup is done.
     private(set) var pendingReturn: Return?
     /// The latest day the traveler stamped that hasn't been shown yet.
     private(set) var pendingTravelerStamp: DayKey?
@@ -148,8 +149,8 @@ final class Journey {
     ///
     /// Saves what's new as it goes: the profile's seed, the place order when new places arrive, and once setup is
     /// done, a traveler's (or blank) stamp for each earned day before today that nobody stamped, and a visit for
-    /// each newly earned day. Only the latest unseen ended trip gets a return screen; older ones are marked
-    /// seen. It also makes sure today's morning notice is waiting, and starts writing letters ahead.
+    /// each newly earned day. One unseen ended trip gets a return screen (see `Returns.pick`); the others are
+    /// marked seen. It also makes sure today's morning notice is waiting, and starts writing letters ahead.
     func update(records: [TripRecord], now: Date) {
         guard let files else { return }
         let calendar = Calendar.current
@@ -196,16 +197,14 @@ final class Journey {
         self.profile = profile
 
         if profile.setupDone {
-            // Only the latest trip gets a return screen. Older ones are passed over.
-            let seen = Set(profile.seenReturns)
-            let unseen = records
-                .filter { $0.endedAt != nil && !seen.contains($0.occurrenceID) }
-                .sorted { ($0.endedAt ?? .distantPast, $0.occurrenceID) < ($1.endedAt ?? .distantPast, $1.occurrenceID) }
-            if unseen.count > 1 {
-                profile.seenReturns = Self.trimmed(profile.seenReturns + unseen.dropLast().map(\.occurrenceID))
+            // One trip gets a return screen: the latest, or the day's letter if a later trip ended after it.
+            // The rest are passed over.
+            let pick = Returns.pick(records, seen: Set(profile.seenReturns), earned: earned, calendar: calendar)
+            if !pick.passedOver.isEmpty {
+                profile.seenReturns = Self.trimmed(profile.seenReturns + pick.passedOver)
                 changed = true
             }
-            pendingReturn = unseen.last.flatMap { makeReturn($0, calendar: calendar) }
+            pendingReturn = pick.due.flatMap { makeReturn($0, calendar: calendar) }
             let shownThrough = profile.travelerStampShownThrough
             pendingTravelerStamp = stamps.values
                 .filter { record in record.by == .traveler && shownThrough.map { record.day > $0 } ?? true }

@@ -92,8 +92,10 @@ import Foundation
 
 /// Debug builds only: fills the shared files with made-up trips so each screen can be seen in the
 /// simulator, where trips can't really run. Launch with `-sample <screen>`, where screen is one of
-/// `passport`, `return`, `later`, `early`, `traveler`, `out`, `back`, or `exit` and `exitHome` (an emergency exit
-/// from a regular trip that can be resumed, on its letter or on the passport). Optional: `-sampleRule nfcTag`.
+/// `passport`, `return`, `later`, `early`, `traveler`, `out`, `back`, `exit` and `exitHome` (an emergency exit
+/// from a regular trip that can be resumed, on its letter or on the passport), `nextOut` (a trip running while an
+/// earlier one today is unseen and unstamped) or `waiting` (today's trip left with "Stamp later").
+/// Optional: `-sampleRule nfcTag`.
 /// Who goes out is picked at random from the seed: `-sampleSeed 7` tries another. This erases the app's shared files first.
 enum SampleData {
     /// The screen named by `-sample`. Nil for an ordinary launch.
@@ -149,7 +151,13 @@ enum SampleData {
             add(start: now.addingTimeInterval(-45 * 60 - 300), end: now.addingTimeInterval(-300), early: false, markSeen: false)
         case "early":
             add(start: now.addingTimeInterval(-40 * 60), end: now.addingTimeInterval(-60), early: true, markSeen: false)
-        case "out", "back":
+        case "waiting":
+            add(start: now.addingTimeInterval(-2 * 3600 - 600), end: now.addingTimeInterval(-600), early: false)
+        case "out", "back", "nextOut":
+            if screen == "nextOut" {
+                // Finished an hour ago, not seen or stamped. The "out" screen still comes first.
+                add(start: now.addingTimeInterval(-3 * 3600), end: now.addingTimeInterval(-3600), early: false, markSeen: false)
+            }
             let id = UUID()
             let end = now.addingTimeInterval(50 * 60)
             let rule = UserDefaults.standard.string(forKey: "sampleRule").flatMap(UnlockRule.init) ?? .nfcTag

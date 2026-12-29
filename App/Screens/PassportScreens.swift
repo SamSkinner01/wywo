@@ -142,6 +142,10 @@ private struct PassportScreen: View {
             MonthPager(selection: Binding(get: { shownMonth }, set: { month = $0 }), months: months) { day in
                 openDay = OpenDay(day: day)
             }
+            if journey.canStamp(journey.today), shownMonth == journey.today.monthStart {
+                Text("Today's stamp is waiting. Tap today to press it.")
+                    .font(.text(16))
+            }
             if let rest = journey.streak.restDays.last(where: { $0.monthStart == shownMonth }) {
                 Text("You rested on the \(ordinal(rest.day)). Rest days don't break the streak.")
                     .font(.text(16))
@@ -410,7 +414,7 @@ struct StampCell: View {
             Button(action: open) { cell }
                 .buttonStyle(.plain)
                 .accessibilityLabel(label)
-                .accessibilityHint(Text("Shows that day's letter."))
+                .accessibilityHint(journey.canStamp(day) ? Text("Shows that day's letter, and the stamp to press.") : Text("Shows that day's letter."))
         } else {
             cell
                 .accessibilityElement()

@@ -63,16 +63,16 @@ struct TripDraft: Equatable {
     }
 }
 
-/// The full-screen view on top of the passport, if any. Only one at a time, in this order.
+/// The full-screen view on top of the passport, if any. Only one at a time, in the order ``CoverOrder`` gives.
 enum Cover: Identifiable, Equatable {
     /// "Want Penny back early?" for a running trip, by its ID.
     case getBackIn(UUID)
+    /// The "out" screen while a trip runs, by the occurrence ID of the run that ends last.
+    case out(String)
     /// The return screen for a trip that ended, by its occurrence ID.
     case returnTrip(String)
     /// The traveler stamped this day because the user didn't.
     case travelerStamp(DayKey)
-    /// The "out" screen while a trip runs, by the occurrence ID of the run that ends last.
-    case out(String)
 
     var id: String {
         switch self {
@@ -221,15 +221,26 @@ final class AppModel {
     /// The running trip that ends last, which is how long the user is out.
     var currentOut: TripRecord? { openRecords.max { $0.plannedEnd < $1.plannedEnd } }
 
-    /// What to show over the passport, if anything. Getting back in comes first, then a return, then a traveler's
-    /// stamp, then the "out" screen while any trip runs.
+    /// What to show over the passport, if anything. Getting back in comes first, then the "out" screen while any
+    /// trip runs, then a return, then a traveler's stamp. While a trip runs the app is only the "out" screen: an
+    /// earlier trip's letter and stamp wait until it ends.
     var cover: Cover? {
-        if let request = endEarlyRequest, isRunning(request.id) { return .getBackIn(request.id) }
-        if let pending = journey.pendingReturn { return .returnTrip(pending.id) }
-        if let day = journey.pendingTravelerStamp { return .travelerStamp(day) }
-        // While a trip runs, the app is only the "out" screen: the stamps wait until it ends.
-        if let out = currentOut { return .out(out.occurrenceID) }
-        return nil
+        let request = endEarlyRequest.flatMap { isRunning($0.id) ? $0.id : nil }
+        let out = currentOut
+        let pending = journey.pendingReturn
+        let day = journey.pendingTravelerStamp
+        var due: Set<CoverOrder.Cover> = []
+        if request != nil { due.insert(.gettingBackIn) }
+        if out != nil { due.insert(.out) }
+        if pending != nil { due.insert(.returnTrip) }
+        if day != nil { due.insert(.travelerStamp) }
+        switch CoverOrder.first(of: due) {
+        case .gettingBackIn: return request.map(Cover.getBackIn)
+        case .out: return out.map { .out($0.occurrenceID) }
+        case .returnTrip: return pending.map { .returnTrip($0.id) }
+        case .travelerStamp: return day.map(Cover.travelerStamp)
+        case nil: return nil
+        }
     }
 
     /// Records that a cover was closed. Each kind remembers that differently.

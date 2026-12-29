@@ -682,6 +682,9 @@
     "Settings" : {
 
     },
+    "Shows that day's letter, and the stamp to press." : {
+
+    },
     "Shows that day's letter." : {
 
     },
@@ -698,6 +701,9 @@
 
     },
     "Stamp for me" : {
+
+    },
+    "Stamp later" : {
 
     },
     "Stamp thunk" : {
@@ -791,6 +797,9 @@
 
     },
     "To get back in early" : {
+
+    },
+    "Today's stamp is waiting. Tap today to press it." : {
 
     },
     "Turn it back over" : {
