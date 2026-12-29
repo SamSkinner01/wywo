@@ -29,7 +29,7 @@ Everything for the product page is in `marketing/`. `marketing/ads.md` has the l
 |---|---|
 | Name, subtitle, description, keywords and the other fields | `marketing/app-store/listing.md`. `python3 marketing/app-store/check-listing.py` checks them against Apple's limits. |
 | Notes for App Review | `marketing/app-store/review-notes.md` |
-| Privacy policy | `marketing/app-store/privacy-policy.md`, a draft to host before submitting. |
+| Website | `docs/site/user/`: the product page, the user guide, `privacy.html` and `support.html`. `.github/workflows/pages.yml` publishes it to GitHub Pages at https://samskinner01.github.io/wywo/ whenever it changes on `main`. |
 | Screenshots | `marketing/screenshots/capture.sh` captures the screens in the simulator, then `render.sh` frames them at 1206 × 2622 (6.3") and 1320 × 2868 (6.9") with their captions from `shots.html`. |
 | App Preview and social video | `python3 marketing/video/make.py --record`: a 24-second preview at 886 × 1920, about 11 Mbps with a silent stereo track, and a 1080 × 1920 cut with captions. |
 | Social posts and link image | `render.sh` again: three 1080 × 1350 posts and a 1200 × 630 link preview, from `marketing/social/posts.html`. |
@@ -40,7 +40,7 @@ The pictures come from the debug sample launches (see [See any screen](<doc:samp
 
 - **Family Controls distribution.** Apple must approve the entitlement for distribution, for the app and every extension that uses it. Request it well ahead.
 - **TestFlight.** Test blocking, the monitor, the shields, NFC and notifications on real iPhones through a TestFlight build. The simulator and tests can't prove them.
-- **Privacy.** The App Store needs a privacy policy URL. The app collects nothing: no account, no server, no analytics.
+- **Privacy and support.** The App Store needs a privacy policy URL and a support URL with contact details: `privacy.html` and `support.html` on the website. Both have their contact line blank until the supervisor gives the address. The app collects nothing: no account, no server, no analytics.
 - **Content.** Every ready place needs a checked fact, a photo with its credit, and three letters. See [Add or change a place](<doc:places>).
 - **Strings.** Run `scripts/sync-strings.sh` after the final build and commit the catalogs.
 - **Docs.** Run `scripts/build-docs.sh` and fix anything it reports, and update the user guide's screenshots if screens changed.

@@ -1,0 +1,27 @@
+/* The privacy policy and support pages: the product page's colors and type, on one plain column. */
+:root{color-scheme:light dark;
+  --ink:#1B2C8F;--sun:#F7C52B;
+  --bg:light-dark(#EDF0F4,#0c1340);--text:light-dark(#1B2C8F,#e8ebf6);--head:light-dark(#1B2C8F,#F7C52B);
+  --card:light-dark(#ffffff,#16205c);--line:light-dark(#C3CAE3,#2d3a86);--soft:light-dark(#4a5699,#b7bfe4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:1.02;margin:0;color:var(--head)}
+h1{font-size:clamp(44px,8vw,80px);margin-bottom:14px}
+h2{font-size:clamp(28px,4vw,36px);margin:40px 0 10px}
+p,li{max-width:66ch}
+p{margin:0 0 14px}
+ul{padding-left:22px;margin:0 0 14px}
+li{margin-bottom:8px}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.band{padding-block:clamp(32px,5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:820px;margin:0 auto}
+header.band{background:var(--ink);color:#fff;padding-bottom:clamp(28px,4vw,48px)}
+header h1{color:var(--sun)}
+.brand{display:inline-flex;gap:10px;align-items:center;font-weight:600;text-decoration:none;font-size:18px;margin-bottom:clamp(24px,4vw,48px)}
+.brand img{width:44px;height:44px;border-radius:11px}
+.lede{font-size:19px}
+.note{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:16px 20px}
+footer.band{background:var(--ink);color:#fff;font-size:15px}
+footer p{margin:0}

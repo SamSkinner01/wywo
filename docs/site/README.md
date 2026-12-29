@@ -1,12 +1,25 @@
 # Product page and user guide
 
 `user/index.html` is one hand-written page with two views: the product page, and the "Need help?" guide at `#help`
-(any guide section's link, such as `#early`, opens that view too). Screenshots are in `user/img/`. Open it in a
-browser; nothing needs a server.
+(any guide section's link, such as `#early`, opens that view too). Beside it, `privacy.html` is the app's privacy
+policy and `support.html` the support page; App Store Connect links to both. Screenshots are in `user/img/`. Open
+the pages in a browser; nothing needs a server.
+
+`.github/workflows/pages.yml` publishes `user/` to GitHub Pages at https://samskinner01.github.io/wywo/ whenever it changes on `main`.
+
+- The pages load nothing from other sites: the app's fonts are in `user/fonts/` (SIL Open Font License, licence
+  files beside them), and the privacy policy says so. Keep it that way: no analytics, embeds or font services.
+- The contact line on `privacy.html` and `support.html` is blank until there's a support address. Apple requires
+  real contact details on the support page before submitting.
+- `privacy.html` must stay true of the app: change it, and its date, when the app starts keeping or sending
+  anything new.
 
 - The product page's claims must stay true: check them against the app before changing it. The comparison with a
   "typical app blocker" is hedged on purpose and dated; revisit it when the market changes.
-- Add the App Store link once the app is live. Until then the page says only "For iPhone with iOS 18 or later".
+- Add the App Store link once the app is live: set `appStore` at the top of the page's script, and its two "View on
+  the App Store" buttons appear. Apple's marketing guidelines ask for its official "Download on the App Store" badge
+  in place of a button of our own, so swap the badge in then. Until then the page says only "For iPhone with iOS 18
+  or later".
 
 The developer docs are built with Swift-DocC from `docs/dev/Guides.docc` and the code's doc comments. Run
 `scripts/build-docs.sh --serve`, and see "Write documentation" in the guides.

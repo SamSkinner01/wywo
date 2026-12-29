@@ -1,0 +1,6 @@
+/* The app's own typefaces, served with the site so pages make no requests to other sites. All three are under the
+   SIL Open Font License; the licence files are beside them. */
+@font-face { font-family: "Big Shoulders Display"; font-weight: 800 900; font-display: swap; src: url("BigShouldersDisplay-Black.ttf") format("truetype"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 400; font-display: swap; src: url("InstrumentSans-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 600; font-display: swap; src: url("InstrumentSans-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Shantell Sans"; font-weight: 400; font-display: swap; src: url("ShantellSans-Regular.ttf") format("truetype"); }

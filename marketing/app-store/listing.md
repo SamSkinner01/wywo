@@ -104,9 +104,9 @@ Answer **"No, we do not collect data from this app."** That gives the label "Dat
 
 | Field | Value |
 |---|---|
-| Privacy Policy URL | **Needs the supervisor:** where `privacy-policy.md` will be hosted. Required. |
-| Support URL | **Needs the supervisor:** the help guide (`docs/site/user/`) once hosted, with a contact email on it. Apple requires real contact details there. |
-| Marketing URL | Optional. The product page, once hosted. |
+| Privacy Policy URL | `https://samskinner01.github.io/wywo/privacy.html` (source: `docs/site/user/privacy.html`). Required. Its contact line is still blank. |
+| Support URL | `https://samskinner01.github.io/wywo/support.html`. **Needs the supervisor:** a contact email on that page before submitting; Apple requires real contact details there. |
+| Marketing URL | `https://samskinner01.github.io/wywo/`, the product page. Optional. |
 
 ## Copyright
 
