@@ -53,6 +53,11 @@ The Guides explain how these pieces fit: start with “The trip log” and “Da
 - ``StampRecord``
 - ``StampDesign``
 
+### Coming back
+
+- ``Returns``
+- ``CoverOrder``
+
 ### Places and travelers
 
 - ``Place``
