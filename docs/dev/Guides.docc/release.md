@@ -6,7 +6,7 @@ Version 1 is the solo app: no friends' letters or strangers' postcards yet. The 
 
 | What | Where |
 |---|---|
-| App Store name | “While You Were Out”, set in App Store Connect. |
+| App Store name | “While You Were Out: Focus App” for now, set in App Store Connect. “While You Were Out” is taken. It can change until a version is submitted for release. |
 | Name under the icon | `APP_DISPLAY_NAME` in `Config/Base.xcconfig`: “While Out”. It's also used in Screen Time's permission prompt and in notifications. |
 | Icon | `App/Assets.xcassets/AppIcon.appiconset`, made from `docs/icon/AppIcon.svg`. See `docs/icon/README.md`. |
 

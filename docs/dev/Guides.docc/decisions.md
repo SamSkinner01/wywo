@@ -22,7 +22,7 @@ Where the app differs from the handoff's spec, the product owner decided it. Don
 | Tags and codes | Not specified when none is paired. | A trip can't go out, be saved or be switched on with the tag or code rule until one of its kind is paired. The last one can't be forgotten while a trip that's on needs it. | 2026-12-29 |
 | QR codes | Made by the app, to print. | Also any QR code the user already has, scanned to pair it. | 2026-12-29 |
 | Emergency exits in testing | Three a month. | Same, but debug builds have a developer mode with unlimited exits, under For testing. | 2026-12-29 |
-| Name | Working title. | App Store: While You Were Out. Home screen: While Out. | 2026-12-23 |
+| Name | Working title. | Home screen: While Out. App Store: “While You Were Out” is taken, so “While You Were Out: Focus App” for now; the final name waits on the trademark check. | 2026-12-23, App Store name 2026-12-29 |
 | Icon | Not specified. | Walt on a postage stamp. | 2026-12-23 |
 | Photos | Public domain, CC0 or CC BY. | Same, plus one approved CC BY-SA photo (Jambiani). | 2026-12-23 |
 
