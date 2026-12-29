@@ -6,12 +6,22 @@ struct EventLogView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        @Bindable var model = model
         List {
             Section {
                 NavigationLink(value: SettingsRoute.letters) {
                     Text("Generated letters")
                 }
             }
+            #if DEBUG
+            Section {
+                Toggle("Unlimited emergency exits", isOn: $model.unlimitedEmergencyExits)
+            } header: {
+                Text("Developer mode")
+            } footer: {
+                Text("Debug builds only. Exits are still logged, so they count toward the month again once this is off.")
+            }
+            #endif
             Section("Registered with the system") {
                 if model.registered.isEmpty {
                     Text("Nothing registered.").foregroundStyle(.secondary)

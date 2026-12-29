@@ -88,6 +88,7 @@ struct GetBackInScreen: View {
 
     var body: some View {
         let exits = model.emergencyExitsLeft(now: .now)
+        let unlimited = model.unlimitedEmergencyExits
         Poster(background: .ink) {
             Heading(Text("Want \(Letters.name(traveler)) back early?"), color: .white)
             Text(verbatim: line)
@@ -129,15 +130,23 @@ struct GetBackInScreen: View {
             Button {
                 confirmEmergency = true
             } label: {
-                Text("Emergency exit, \(exits) left this month")
+                if unlimited {
+                    Text("Emergency exit, unlimited in developer mode")
+                } else {
+                    Text("Emergency exit, \(exits) left this month")
+                }
             }
             .buttonStyle(LinkButtonStyle(color: .white, underlined: false))
-            .disabled(exits == 0)
+            .disabled(!model.canUseEmergencyExit(now: .now))
         }
         .confirmationDialog(Text("Use an emergency exit?"), isPresented: $confirmEmergency, titleVisibility: .visible) {
             Button("Use an emergency exit", role: .destructive) { model.endEarly(tripID, method: .emergency) }
         } message: {
-            Text("You have \(exits) left this month. This trip ends now, without a stamp.")
+            if unlimited {
+                Text("Developer mode is on, so exits don't run out. This trip ends now, without a stamp.")
+            } else {
+                Text("You have \(exits) left this month. This trip ends now, without a stamp.")
+            }
         }
         .sheet(isPresented: $scanning) {
             ScanCodeSheet(tripID: tripID)

@@ -249,4 +249,12 @@ public enum EmergencyExits {
         }.count
         return max(0, perMonth - used)
     }
+
+    /// True if an emergency exit can be used at `now`: one is left this month, or `unlimited` is on.
+    ///
+    /// `unlimited` is the app's developer mode, in debug builds only. Exits used with it on are logged as usual, so
+    /// they count toward the month again once it's off.
+    public static func canUse(_ records: [TripRecord], now: Date, calendar: Calendar, unlimited: Bool) -> Bool {
+        unlimited || remaining(records, now: now, calendar: calendar) > 0
+    }
 }

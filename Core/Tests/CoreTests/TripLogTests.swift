@@ -141,6 +141,21 @@ struct EmergencyExitTests {
         #expect(EmergencyExits.remaining(records([exit(28, month: 11), exit(29, month: 11)]), now: now, calendar: ny) == 3)
     }
 
+    @Test func developerModeNeverRunsOut() {
+        let ny = calendar("America/New_York")
+        let now = moment(2026, 12, 23, 12, in: ny)
+        let used = TripLog.records(from: (1...5).flatMap { day -> [TripEvent] in
+            let trip = UUID()
+            let at = moment(2026, 12, day, 12, in: ny)
+            return [.make(.started, trip: trip, at: at.addingTimeInterval(-60)), .make(.endedEarly, trip: trip, at: at, method: .emergency)]
+        })
+        #expect(EmergencyExits.canUse(used, now: now, calendar: ny, unlimited: true))
+        #expect(!EmergencyExits.canUse(used, now: now, calendar: ny, unlimited: false))
+        #expect(EmergencyExits.canUse([], now: now, calendar: ny, unlimited: false))
+        // Exits used in developer mode still count once it's off.
+        #expect(EmergencyExits.remaining(used, now: now, calendar: ny) == 0)
+    }
+
     @Test func eachRuleAllowsOnlyItsOwnWayBackPlusEmergency() {
         #expect(UnlockRule.nfcTag.allows(.nfcTag))
         #expect(!UnlockRule.nfcTag.allows(.justTap))

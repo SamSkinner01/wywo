@@ -61,6 +61,14 @@ What follows from a new run:
 - ``/Core/TripRunMachine/onStart(current:occurrenceID:)`` treats `<original>+n` as the original, so a catch-up start re-applies the block instead of beginning again.
 - ``/Core/Travelers/forTrip(_:seed:)`` uses the original's ID, so the same traveler goes back out.
 
+## Unlimited emergency exits for testing
+
+Testing an emergency exit on a phone uses one of the month's three. Debug builds have a developer mode for that: Settings, For testing, **Unlimited emergency exits** (``/WYWO/AppModel/unlimitedEmergencyExits``). With it on, ``/Core/EmergencyExits/canUse(_:now:calendar:unlimited:)`` always allows one, and the Get back in screen says “unlimited in developer mode” instead of a count.
+
+- Release builds, so TestFlight and the App Store, don't have the switch and ignore any saved value.
+- Each exit is still logged as `.emergency`. Exits used this way count toward the month again once the switch is off.
+- In the simulator, launch with `-unlimitedEmergencyExits YES` to turn it on without the switch.
+
 ## What can't be used as a way back in
 
 A running trip can't be changed, switched off or deleted, and its tags and codes can't be paired or forgotten. Each would end the block without the trip's rule. ``/WYWO/AppModel`` refuses these and says why.

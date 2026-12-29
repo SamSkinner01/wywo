@@ -147,6 +147,11 @@ final class AppModel {
     var manualWebsites: [String] {
         didSet { UserDefaults.standard.set(manualWebsites, forKey: Self.manualWebsitesKey) }
     }
+    /// Developer mode, in debug builds only: emergency exits never run out. Each one is still logged, so it counts
+    /// toward the month again once this is off. Release builds ignore the saved value.
+    var unlimitedEmergencyExits: Bool {
+        didSet { UserDefaults.standard.set(unlimitedEmergencyExits, forKey: Self.unlimitedExitsKey) }
+    }
     /// How a trip started by hand can be ended early. Remembered between launches.
     var manualUnlockRule: UnlockRule {
         didSet { UserDefaults.standard.set(manualUnlockRule.rawValue, forKey: Self.manualUnlockRuleKey) }
@@ -187,6 +192,11 @@ final class AppModel {
         manualSelection = Self.loadManualSelection()
         manualWebsites = Websites.cleaned(UserDefaults.standard.stringArray(forKey: Self.manualWebsitesKey) ?? [])
         manualUnlockRule = UserDefaults.standard.string(forKey: Self.manualUnlockRuleKey).flatMap(UnlockRule.init) ?? .justTap
+        #if DEBUG
+        unlimitedEmergencyExits = UserDefaults.standard.bool(forKey: Self.unlimitedExitsKey)
+        #else
+        unlimitedEmergencyExits = false
+        #endif
         waitEnds = (UserDefaults.standard.dictionary(forKey: Self.waitEndsKey) as? [String: Double] ?? [:])
             .mapValues(Date.init(timeIntervalSince1970:))
         shieldButtonOpensApp = files.map { SharedSettings.load($0).shieldButtonOpensApp } ?? true
@@ -224,6 +234,10 @@ final class AppModel {
     func isRunning(_ tripID: UUID) -> Bool { openRecords.contains { $0.tripID == tripID } }
     /// Emergency exits left in the calendar month containing `now`.
     func emergencyExitsLeft(now: Date) -> Int { EmergencyExits.remaining(records, now: now, calendar: .current) }
+    /// True if an emergency exit can be used at `now`: one is left this month, or developer mode is on.
+    func canUseEmergencyExit(now: Date) -> Bool {
+        EmergencyExits.canUse(records, now: now, calendar: .current, unlimited: unlimitedEmergencyExits)
+    }
     /// The trip's run in progress, if any.
     func openRecord(for tripID: UUID) -> TripRecord? { openRecords.first { $0.tripID == tripID } }
 
@@ -624,11 +638,12 @@ final class AppModel {
 
     /// Ends a running trip early.
     ///
-    /// Does nothing if the trip's rule doesn't allow `method`, or for an emergency exit with none left this month.
+    /// Does nothing if the trip's rule doesn't allow `method`, or for an emergency exit with none left this month
+    /// (unless developer mode is on).
     /// A trip started by hand is also unregistered, to free its activity.
     func endEarly(_ tripID: UUID, method: EndMethod) {
         guard let engine, let trip = trip(tripID), trip.unlockRule.allows(method) else { return }
-        if method == .emergency, emergencyExitsLeft(now: .now) == 0 { return }
+        if method == .emergency, !canUseEmergencyExit(now: .now) { return }
         engine.endEarly(tripID: tripID, kind: trip.kind, method: method, now: .now, timeZone: .current)
         if trip.isManual {
             Schedules.unregister(trip)
@@ -849,6 +864,7 @@ final class AppModel {
     private static let manualSelectionKey = "manualSelection"
     private static let manualWebsitesKey = "manualWebsites"
     private static let manualUnlockRuleKey = "manualUnlockRule"
+    private static let unlimitedExitsKey = "unlimitedEmergencyExits"
     private static let waitEndsKey = "waitEnds"
 
     // MARK: The 5-minute wait

@@ -70,6 +70,8 @@
 - ``endEarlyWithTag(_:)``
 - ``endEarlyWithCode(_:payload:)``
 - ``emergencyExitsLeft(now:)``
+- ``canUseEmergencyExit(now:)``
+- ``unlimitedEmergencyExits``
 - ``waitLength``
 - ``waitEnd(for:)``
 - ``startWait(for:)``

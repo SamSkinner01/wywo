@@ -310,6 +310,9 @@
     "Days" : {
 
     },
+    "Debug builds only. Exits are still logged, so they count toward the month again once this is off." : {
+
+    },
     "Delete" : {
 
     },
@@ -317,6 +320,12 @@
 
     },
     "Delete this trip?" : {
+
+    },
+    "Developer mode" : {
+
+    },
+    "Developer mode is on, so exits don't run out. This trip ends now, without a stamp." : {
 
     },
     "Did you get to %@?" : {
@@ -335,6 +344,9 @@
 
     },
     "Emergency exit, %lld left this month" : {
+
+    },
+    "Emergency exit, unlimited in developer mode" : {
 
     },
     "Ends the next morning." : {
@@ -850,6 +862,9 @@
 
     },
     "Type a website to close while you're out, like youtube.com." : {
+
+    },
+    "Unlimited emergency exits" : {
 
     },
     "Up to three, all optional. Whoever's out asks about one now and then." : {
