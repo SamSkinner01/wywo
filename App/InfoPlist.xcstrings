@@ -8,7 +8,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Hold your phone to your tag to get back in early."
+            "value" : "Hold your phone to a tag to pair it, or to get back in early."
           }
         }
       }
@@ -20,7 +20,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Point your camera at your code to get back in early."
+            "value" : "Point your camera at a QR code to pair it, or to get back in early."
           }
         }
       }
