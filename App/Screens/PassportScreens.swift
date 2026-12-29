@@ -42,17 +42,11 @@ struct PassportFlow: View {
                 }
         }
         .tint(.ink)
-        .onAppear(perform: openGoOutIfAsked)
         #if DEBUG
         .onAppear { path = SampleData.route }
         #endif
-        .onChange(of: model.goOutRequested) { _, _ in openGoOutIfAsked() }
-    }
-
-    private func openGoOutIfAsked() {
-        guard model.goOutRequested else { return }
-        model.goOutRequested = false
-        path = [.goOut]
+        // "Show me around" from Settings starts over the passport.
+        .onChange(of: model.tour != nil) { _, touring in if touring { path.removeAll() } }
     }
 
     @ViewBuilder
@@ -118,6 +112,36 @@ private struct PassportScreen: View {
     private var shownMonth: DayKey { month ?? journey.today.monthStart }
 
     var body: some View {
+        ScrollViewReader { scroller in
+            passport
+                // While "Show me around" shows, VoiceOver reads only its card.
+                .accessibilityHidden(model.tour != nil)
+                .overlayPreferenceValue(TourTargetsKey.self) { targets in
+                    if let tour = model.tour {
+                        TourOverlay(tour: tour, targets: targets)
+                    }
+                }
+                .onChange(of: model.tour) { _, tour in
+                    guard case .step(let index)? = tour, let target = TourStep.all[index].target else { return }
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { scroller.scrollTo(target, anchor: .center) }
+                }
+        }
+        .sheet(item: $openDay) { open in
+            DayLetterSheet(day: open.day)
+        }
+        .onAppear {
+            if let back = SampleData.openDayOnLaunch { openDay = OpenDay(day: journey.today.adding(days: -back)) }
+            if let back = SampleData.monthsBackOnLaunch { month = journey.today.monthStart.adding(days: -1 - 31 * (back - 1)).monthStart }
+            #if DEBUG
+            if let tour = SampleData.tourOnLaunch { model.tour = tour }
+            #endif
+            model.offerTourIfNew()
+        }
+        // A return or the "out" screen comes first; the offer waits until they close.
+        .onChange(of: model.cover == nil) { _, clear in if clear { model.offerTourIfNew() } }
+    }
+
+    private var passport: some View {
         Poster(spacing: 20) {
             HStack(alignment: .center, spacing: 4) {
                 // One line: long months shrink a little to leave room for the two icons.
@@ -133,15 +157,19 @@ private struct PassportScreen: View {
                         }
                     }
                 HeaderIcon(systemName: "calendar", label: Text("Regular trips"), route: .trips)
+                    .tourTarget(.trips)
                 HeaderIcon(systemName: "gearshape", label: Text("Settings"), route: .settings)
+                    .tourTarget(.settings)
             }
             HStack(alignment: .top, spacing: 28) {
                 Stat(value: Text("^[\(journey.streak.count) day](inflect: true)"), caption: Text("out in a row"))
                 Stat(value: Text(verbatim: DurationText.total(model.timeBack)), caption: Text("back since you started"))
             }
+            .tourTarget(.stats)
             MonthPager(selection: Binding(get: { shownMonth }, set: { month = $0 }), months: months) { day in
                 openDay = OpenDay(day: day)
             }
+            .tourTarget(.calendar)
             if journey.canStamp(journey.today), shownMonth == journey.today.monthStart {
                 Text("Today's stamp is waiting. Tap today to press it.")
                     .font(.text(16))
@@ -168,19 +196,14 @@ private struct PassportScreen: View {
                     Text("Go out")
                 }
                 .buttonStyle(LinkButtonStyle())
+                .tourTarget(.goOut)
             } else {
                 NavigationLink(value: SettingsRoute.goOut) {
                     Text("Go out")
                 }
                 .buttonStyle(PrimaryButtonStyle())
+                .tourTarget(.goOut)
             }
-        }
-        .sheet(item: $openDay) { open in
-            DayLetterSheet(day: open.day)
-        }
-        .onAppear {
-            if let back = SampleData.openDayOnLaunch { openDay = OpenDay(day: journey.today.adding(days: -back)) }
-            if let back = SampleData.monthsBackOnLaunch { month = journey.today.monthStart.adding(days: -1 - 31 * (back - 1)).monthStart }
         }
     }
 
@@ -522,9 +545,13 @@ private struct GoOutScreen: View {
         } actions: {
             UnpairedRuleNote(rule: model.manualUnlockRule)
             Button {
-                if let end = HandTrip.end(backAt: backAt, after: .now, calendar: .current),
-                   model.startManualTrip(until: end) {
-                    started()
+                Task {
+                    // The first trip asks to send notifications, which the blocked screen's button needs.
+                    await model.requestNotifications()
+                    if let end = HandTrip.end(backAt: backAt, after: .now, calendar: .current),
+                       model.startManualTrip(until: end) {
+                        started()
+                    }
                 }
             } label: {
                 Text("Go out")

@@ -100,18 +100,12 @@ struct TripEditor: View {
     @State private var confirmDelete = false
     /// The heading. Nil: none.
     let title: Text?
-    /// False in setup, where the apps are chosen on the first screen.
-    let showsApps: Bool
-    /// False in setup, where Tags and codes can't be reached yet.
-    let canPair: Bool
     /// Returns true if the draft was saved, so the editor can close.
     let save: (TripDraft) -> Bool
 
-    init(draft: TripDraft, title: Text? = nil, showsApps: Bool = true, canPair: Bool = true, save: @escaping (TripDraft) -> Bool) {
+    init(draft: TripDraft, title: Text? = nil, save: @escaping (TripDraft) -> Bool) {
         _draft = State(initialValue: draft)
         self.title = title
-        self.showsApps = showsApps
-        self.canPair = canPair
         self.save = save
     }
 
@@ -133,12 +127,10 @@ struct TripEditor: View {
                         if new.count > 40 { draft.name = String(new.prefix(40)) }
                     }
             }
-            if showsApps {
-                VStack(alignment: .leading, spacing: 8) {
-                    FieldLabel("What closes")
-                    ChooseAppsButton(selection: $draft.selection)
-                    WebsitesButton(websites: $draft.websites)
-                }
+            VStack(alignment: .leading, spacing: 8) {
+                FieldLabel("What closes")
+                ChooseAppsButton(selection: $draft.selection)
+                WebsitesButton(websites: $draft.websites)
             }
             VStack(alignment: .leading, spacing: 8) {
                 FieldLabel("Days")
@@ -189,9 +181,13 @@ struct TripEditor: View {
                     }
             }
         } actions: {
-            UnpairedRuleNote(rule: draft.unlockRule, canPair: canPair)
+            UnpairedRuleNote(rule: draft.unlockRule)
             Button("Save trip") {
-                if save(draft) { dismiss() }
+                Task {
+                    // The first trip asks to send notifications, which the blocked screen's button needs.
+                    await model.requestNotifications()
+                    if save(draft) { dismiss() }
+                }
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(isRunning || !model.canUse(draft.unlockRule))
@@ -200,13 +196,11 @@ struct TripEditor: View {
 }
 
 /// Above a screen's pinned button, so it's seen without scrolling, when the chosen rule needs a tag or QR code and
-/// none is paired: says a trip can't use it yet, with a link to Tags and codes where the screen can go there. The
-/// button stays off until another rule is chosen or one is paired.
+/// none is paired: says a trip can't use it yet, with a link to Tags and codes. The button stays off until another
+/// rule is chosen or one is paired.
 struct UnpairedRuleNote: View {
     @Environment(AppModel.self) private var model
     let rule: UnlockRule
-    /// False in setup, where Tags and codes can't be reached yet.
-    var canPair = true
 
     var body: some View {
         if !model.canUse(rule) {
@@ -220,17 +214,11 @@ struct UnpairedRuleNote: View {
                 }
                 .font(.textStrong(16))
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if canPair {
-                    NavigationLink(value: SettingsRoute.tags) {
-                        if rule == .qrCode { Text("Pair a QR code") } else { Text("Pair a tag") }
-                    }
-                    .buttonStyle(LinkButtonStyle())
-                    .fixedSize()
-                } else {
-                    Text("You can pair one in Settings once you're set up. For now, pick another way back in.")
-                        .font(.text(16))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                NavigationLink(value: SettingsRoute.tags) {
+                    if rule == .qrCode { Text("Pair a QR code") } else { Text("Pair a tag") }
                 }
+                .buttonStyle(LinkButtonStyle())
+                .fixedSize()
             }
             .padding(.bottom, 4)
         }

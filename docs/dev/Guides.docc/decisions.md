@@ -6,7 +6,7 @@ Where the app differs from the handoff's spec, the product owner decided it. Don
 |---|---|---|---|
 | Travelers | Choose one in setup. | Random each trip, seeded; nobody chooses. | 2026-12-23 |
 | Goals | One goal. | Up to three, all optional. | 2026-12-23 |
-| Notifications | Ask after the first finished trip. | Ask at setup. | 2026-12-23 |
+| Notifications | Ask after the first finished trip. | Ask just before the first trip starts or is saved: the blocked screen's button needs them. | 2026-12-23, moved from setup 2026-12-29 |
 | During a trip | Not specified. | Only the Out screen; the passport waits until the trip ends. | 2026-12-23 |
 | Letters | Generated first, written as the fallback. | Written letters only in version 1; generation is built but switched off. | 2026-12-23 |
 | Version 1 | Includes friends and strangers' postcards. | The solo app; friends and strangers come later. | 2026-12-23 |
@@ -21,6 +21,8 @@ Where the app differs from the handoff's spec, the product owner decided it. Don
 | Coming back | Not specified when several trips end unseen. | One return screen: the latest, unless the day's first finished trip is also unseen, which comes back instead. While another trip runs, the Out screen comes first. | 2026-12-29 |
 | Tags and codes | Not specified when none is paired. | A trip can't go out, be saved or be switched on with the tag or code rule until one of its kind is paired. The last one can't be forgotten while a trip that's on needs it. | 2026-12-29 |
 | QR codes | Made by the app, to print. | Also any QR code the user already has, scanned to pair it. | 2026-12-29 |
+| Setup | Goals, apps and when, then the travelers, before the passport. | No setup: the app opens on the passport and offers “Show me around”, a skippable tour that points at each part of it and ends with optional goals. It can be replayed from Settings. | 2026-12-29 |
+| For testing | Not specified. | Only in debug and TestFlight builds, never in App Store builds. | 2026-12-29 |
 | Emergency exits in testing | Three a month. | Same, but debug builds have a developer mode with unlimited exits, under For testing. | 2026-12-29 |
 | Name | Working title. | Home screen: While Out. App Store: “While You Were Out” is taken, so “While You Were Out: Focus App” for now; the final name waits on the trademark check. | 2026-12-23, App Store name 2026-12-29 |
 | Icon | Not specified. | Walt on a postage stamp. | 2026-12-23 |

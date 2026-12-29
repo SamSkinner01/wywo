@@ -3,6 +3,7 @@ import DeviceActivity
 import FamilyControls
 import Foundation
 import Observation
+import StoreKit
 import UserNotifications
 
 /// Asks the screen to show "Want Penny back early?" for one trip.
@@ -137,8 +138,10 @@ final class AppModel {
     var message: Message?
     /// Set to show "Want Penny back early?" for a running trip. Cleared once that trip isn't running.
     var endEarlyRequest: EndEarlyRequest?
-    /// Set when setup ends with "When I say so": the passport opens "Go out" once.
-    var goOutRequested = false
+    /// "Show me around", while it's showing: its offer, a step, or the goals at the end.
+    var tour: Tour?
+    /// Whether Settings offers For testing: debug and TestFlight builds only. See ``checkForTesting()``.
+    private(set) var showsTesting = false
     /// What "Go out" blocks, from Apple's picker. Remembered between launches.
     var manualSelection: FamilyActivitySelection {
         didSet { saveManualSelection() }
@@ -211,6 +214,7 @@ final class AppModel {
     /// blocked screen left. Called whenever the app comes to the front.
     func becameActive() {
         Task {
+            await checkForTesting()
             await confirmScreenTimeAccess()
             refresh(catchUp: true)
             takeReturnRequest()
@@ -413,39 +417,45 @@ final class AppModel {
 
     private static let hadAccessKey = "hadScreenTimeAccess"
 
-    // MARK: Setup
+    // MARK: Show me around
 
-    /// How setup's answer to "When do you want to go out?" starts trips.
-    enum StartMode: Hashable {
-        /// No regular trip: the passport opens "Go out" once setup ends.
-        case whenISaySo
-        /// Setup saves a regular trip.
-        case onASchedule
+    /// Offers "Show me around" if it hasn't been offered yet and nothing covers the passport.
+    func offerTourIfNew() {
+        guard tour == nil, cover == nil, !journey.profile.tourOffered else { return }
+        tour = .offer
     }
 
-    /// Ends first-time setup. On a schedule, saves the regular trip first and stops if it can't.
-    /// Decided 2026-12-23: notifications are asked for here, at setup, instead of after the first trip.
-    func finishSetup(goals: [String], mode: StartMode, selection: FamilyActivitySelection, websites: [String],
-                     draft: TripDraft) async -> Bool {
-        if !hasScreenTimeAccess {
-            guard await ensureScreenTimeAccess() else { return false }
+    /// Starts "Show me around" at its first step: from its offer, or from Settings.
+    func startTour() {
+        if !journey.profile.tourOffered { journey.markTourOffered() }
+        tour = .step(0)
+    }
+
+    /// The next step, then the goals, then done.
+    func nextTourStep() {
+        switch tour {
+        case .offer: startTour()
+        case .step(let index): tour = TourStep.all.indices.contains(index + 1) ? .step(index + 1) : .goals
+        case .goals, nil: endTour()
         }
-        guard !Self.isEmpty(selection, websites: websites) else {
-            message = Message(text: String(localized: "Choose at least one app or website."))
-            return false
-        }
-        manualSelection = selection
-        manualWebsites = websites
-        if mode == .onASchedule {
-            var draft = draft
-            draft.selection = selection
-            draft.websites = websites
-            guard saveRegularTrip(draft) else { return false }
-        }
-        journey.finishSetup(goals: goals, endedTrips: records.filter { $0.endedAt != nil }.map(\.occurrenceID))
-        await requestNotifications()
-        refresh(catchUp: true)
-        return true
+    }
+
+    /// Ends "Show me around", or skips it. It isn't offered again on its own.
+    func endTour() {
+        if !journey.profile.tourOffered { journey.markTourOffered() }
+        tour = nil
+    }
+
+    /// Shows For testing in debug builds, and in TestFlight builds, which StoreKit signs in its sandbox. Never in
+    /// App Store builds. Hidden while StoreKit can't tell, such as offline on a first launch; asked again on the
+    /// next activation.
+    func checkForTesting() async {
+        #if DEBUG
+        showsTesting = true
+        #else
+        guard !showsTesting, case .verified(let transaction)? = try? await AppTransaction.shared else { return }
+        showsTesting = transaction.environment == .sandbox
+        #endif
     }
 
     // MARK: Trips
@@ -875,7 +885,8 @@ final class AppModel {
 
     // MARK: Notifications
 
-    /// Asks to send notifications, unless the user has already answered. Called at the end of setup.
+    /// Asks to send notifications, unless the user has already answered. Called just before the first trip starts
+    /// or is saved: the blocked screen's button needs a notification to bring the user back (supervisor, 2026-12-29).
     func requestNotifications() async {
         await refreshNotificationStatus()
         guard notificationStatus == .notDetermined else { return }

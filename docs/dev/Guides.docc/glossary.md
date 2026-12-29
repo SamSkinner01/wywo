@@ -22,6 +22,7 @@ The words used in the code, the designs and these docs, and what each one means.
 | Run state | A trip's small ``/Core/TripRunState`` file, which makes starts and ends idempotent. |
 | Selection | The apps, websites and categories a trip blocks: Apple's opaque `FamilyActivitySelection`. |
 | Typed websites | Domains typed in by hand, such as youtube.com, saved with the trip and blocked by Apple's web filter. See ``/Core/Websites``. |
+| Show me around | The tour offered on the first launch: it points at each part of the passport, then asks for goals. See ``/WYWO/Tour``. |
 | Shield | iOS's blocked screen over an app or website. |
 | Store | A named `ManagedSettingsStore` that holds a trip's shields. |
 | Time back | The total length of every ended trip, early or not. |

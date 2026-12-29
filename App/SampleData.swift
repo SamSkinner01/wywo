@@ -37,6 +37,22 @@ extension SampleData {
         #endif
     }
 
+    /// `-sampleTour 3` opens "Show me around" at that step, counting from 1; `offer` and `goals` open its first and
+    /// last cards. Nil in release builds.
+    @MainActor
+    static var tourOnLaunch: Tour? {
+        #if DEBUG
+        switch UserDefaults.standard.string(forKey: "sampleTour") {
+        case nil: return nil
+        case "offer": return .offer
+        case "goals": return .goals
+        case let number?: return Int(number).map { .step(max(0, $0 - 1)) }
+        }
+        #else
+        nil
+        #endif
+    }
+
     /// `-samplePlace bled` sends the sample's latest day to that place, to see its letter and postcard.
     /// Nil in release builds.
     static var placeOnLaunch: String? {
@@ -99,7 +115,8 @@ import Foundation
 
 /// Debug builds only: fills the shared files with made-up trips so each screen can be seen in the
 /// simulator, where trips can't really run. Launch with `-sample <screen>`, where screen is one of
-/// `passport`, `return`, `later`, `early`, `traveler`, `out`, `back`, `exit` and `exitHome` (an emergency exit
+/// `new` (a first launch, with "Show me around" offered), `passport`, `return`, `later`, `early`, `traveler`, `out`,
+/// `back`, `exit` and `exitHome` (an emergency exit
 /// from a regular trip that can be resumed, on its letter or on the passport), `nextOut` (a trip running while an
 /// earlier one today is unseen and unstamped) or `waiting` (today's trip left with "Stamp later").
 /// Optional: `-sampleRule nfcTag`, and `-sampleWebsites YES` to give "Go out" three typed websites.
@@ -126,6 +143,11 @@ enum SampleData {
         let manager = FileManager.default
         for name in ["events", "stamps", "visits", "state", "trips.json", "profile.json", "unlock.json", "return-request.json"] {
             try? manager.removeItem(at: files.root.appending(path: name))
+        }
+        if screen == "new" {
+            // A first launch: nothing saved, so the passport starts today and "Show me around" is offered.
+            UserDefaults.standard.set([String](), forKey: "manualWebsites")
+            return
         }
         let calendar = Calendar.current
         let now = Date.now
@@ -213,9 +235,11 @@ enum SampleData {
         UserDefaults.standard.set(websites, forKey: "manualWebsites")
 
         var profile = Profile()
-        profile.setupDone = screen != "setup"
-        // Set up the day of the first sample trip, so the days before it show as not started.
-        profile.startedOn = screen == "setup" ? nil : today.adding(days: -31)
+        profile.setupDone = true
+        // Started the day of the first sample trip, so the days before it show as not started.
+        profile.startedOn = today.adding(days: -31)
+        // "Show me around" is offered only with `-sample new`, or opened with `-sampleTour`.
+        profile.tourOffered = true
         profile.goals = ["Learn guitar", "Sleep better"]
         profile.seed = UInt64(max(1, UserDefaults.standard.integer(forKey: "sampleSeed")))
         if let id = placeOnLaunch {

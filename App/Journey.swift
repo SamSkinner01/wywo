@@ -168,7 +168,13 @@ final class Journey {
         }
 
         earned = Days.earned(records, calendar: calendar)
-        if profile.setupDone, profile.startedOn == nil {
+        if !profile.setupDone {
+            // The first load starts the passport. Trips that ended before it get no return screen.
+            profile.setupDone = true
+            profile.startedOn = profile.startedOn ?? today
+            profile.seenReturns = Self.trimmed(profile.seenReturns + records.filter { $0.endedAt != nil }.map(\.occurrenceID))
+            changed = true
+        } else if profile.startedOn == nil {
             // Set up before the start day was kept: the first trip's day stands in for it.
             profile.startedOn = earned.map(\.day).min() ?? today
             changed = true
@@ -288,15 +294,8 @@ final class Journey {
         MorningNotices.cancel(for: day)
     }
 
-    /// Ends setup. Trips that ended before it get no return screen.
-    func finishSetup(goals: [String], endedTrips: [String]) {
-        edit {
-            $0.setupDone = true
-            $0.startedOn = $0.startedOn ?? today
-            $0.goals = Profile.cleanGoals(goals)
-            $0.seenReturns = Self.trimmed($0.seenReturns + endedTrips)
-        }
-    }
+    /// Remembers that "Show me around" was offered, so it isn't offered again on its own.
+    func markTourOffered() { edit { $0.tourOffered = true } }
 
     /// Saves new goals, cleaned by ``Profile/cleanGoals(_:)``.
     func setGoals(_ goals: [String]) { edit { $0.goals = Profile.cleanGoals(goals) } }

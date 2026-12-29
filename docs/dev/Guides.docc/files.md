@@ -11,7 +11,7 @@ Everything the processes share lives in the App Group folder as small JSON files
 | `trips.json` | `[TripConfig]`: every trip's settings | App | Everyone |
 | `events/<uuid>.json` | One ``/Core/TripEvent`` per file | App, Monitor | App |
 | `state/<trip uuid>.json` | ``/Core/TripRunState``: the trip's latest run | App, Monitor | Everyone |
-| `profile.json` | ``/WYWO/Profile``: setup, start day, goals, settings, place order, seed | App | App, Monitor |
+| `profile.json` | ``/WYWO/Profile``: start day, goals, settings, whether Show me around was offered, place order, seed | App | App, Monitor |
 | `stamps/<yyyy-mm-dd>.json` | ``/Core/StampRecord`` | App | App, Monitor |
 | `visits/<yyyy-mm-dd>.json` | ``/Core/PlaceVisit`` | App | App |
 | `unlock.json` | Paired tag and code hashes, with names | App | App |
@@ -55,7 +55,8 @@ The profile:
   "setupDone": true,
   "stampForMe": true,
   "stampThunk": true,
-  "startedOn": { "day": 22, "month": 11, "year": 2026 }
+  "startedOn": { "day": 22, "month": 11, "year": 2026 },
+  "tourOffered": true
 }
 ```
 

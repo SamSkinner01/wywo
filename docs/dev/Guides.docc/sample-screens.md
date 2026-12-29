@@ -19,7 +19,7 @@ In Xcode, add the same arguments under the scheme's Run options, Arguments Passe
 
 | Argument | Opens |
 |---|---|
-| `-sample passport` | The passport with twelve days out and a rest day. Also `return`, `later`, `early`, `traveler`, `out`, `back` and `setup`; `exit` and `exitHome` for an emergency exit that can be resumed, on its letter or on the passport; `nextOut` for a trip running while an earlier one today is unseen and unstamped; and `waiting` for today's trip left with “Stamp later”. |
+| `-sample passport` | The passport with twelve days out and a rest day. Also `new` for a first launch with “Show me around” offered, and `return`, `later`, `early`, `traveler`, `out` and `back`; `exit` and `exitHome` for an emergency exit that can be resumed, on its letter or on the passport; `nextOut` for a trip running while an earlier one today is unseen and unstamped; and `waiting` for today's trip left with “Stamp later”. |
 | `-sampleRoute goOut` | A pushed screen over the passport: `settings`, `trips`, `trip`, `newTrip`, `tags`, `who`, `goal`, `credits`, `goOut`, `testing` or `letters`. |
 | `-sampleRule waitFiveMinutes` | The way back in for `out` and `back`: `justTap`, `waitFiveMinutes`, `nfcTag` or `qrCode`. |
 | `-sampleKeys YES` | Pairs pretend tags (Desk, Front door) and codes (Fridge, Car); sample trips choose Desk. |
@@ -27,6 +27,7 @@ In Xcode, add the same arguments under the scheme's Run options, Arguments Passe
 | `-sampleWebsites YES` | Gives “Go out” three typed websites. Without it, “Go out” has none. |
 | `-sampleScroll bottom` | Opens every page scrolled to its end, to see what's below the fold. |
 | `-manualUnlockRule nfcTag` | The way back in “Go out” starts on. Any saved setting can be set this way for one launch. |
+| `-sampleTour 3` | “Show me around” at that step, counting from 1, or `offer` or `goals` for its first and last cards. |
 | `-sampleMonthBack 1` | The passport on last month. |
 | `-sampleOpenDay 2` | The letter from two days ago, open over the passport. |
 | `-samplePlace bled` | Sends the latest day to that place, to see its letter and postcard. |

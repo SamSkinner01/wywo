@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Setup the first time; after that the passport, with the trip screens shown over it when they're due.
+/// The passport from the first launch on, with the trip screens shown over it when they're due. There's no setup:
+/// "Show me around" is offered over the passport instead (supervisor, 2026-12-29).
 struct RootView: View {
     @Environment(AppModel.self) private var model
 
@@ -8,8 +9,6 @@ struct RootView: View {
         Group {
             if !model.hasSharedFiles {
                 StorageMissingView()
-            } else if !model.journey.profile.setupDone {
-                SetupFlow()
             } else {
                 PassportFlow()
                     .fullScreenCover(item: Binding(get: { model.cover }, set: { _ in })) { cover in

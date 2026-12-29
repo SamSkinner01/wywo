@@ -59,12 +59,20 @@ These pages include internal declarations, because an app has no public API. Rul
 - ``NFCTagSession``
 - ``QRCodeImage``
 
-### Setup
+### Show me around
 
-- ``SetupFlow``
+- ``Tour``
+- ``TourStep``
+- ``TourTarget``
+- ``TourOverlay``
+- ``TourTargetsKey``
+
+### Goals, travelers and choosing
+
 - ``TravelersScreen``
 - ``GoalsEditor``
 - ``GoalField``
+- ``GoalIdeas``
 - ``GoalScreen``
 - ``ChooseAppsButton``
 - ``WebsitesButton``

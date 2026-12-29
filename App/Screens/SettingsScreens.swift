@@ -4,8 +4,9 @@ import SwiftUI
 import UIKit
 import VisionKit
 
-/// The settings list: goals, tags and codes, who goes out, the three switches, credits and testing. Rows for
-/// Screen Time access and notifications appear only while they're off.
+/// The settings list: goals, tags and codes, who goes out, the three switches, "Show me around", credits, and
+/// For testing in debug and TestFlight builds. Rows for Screen Time access and notifications appear only while
+/// they're off.
 ///
 /// See design/Settings.dc.html. Regular trips moved to the passport (supervisor, 2026-12-23). Friends and
 /// strangers' postcards come after version 1 (docs/plans/v1.md).
@@ -62,10 +63,20 @@ struct SettingsScreen: View {
                     .buttonStyle(.plain)
                     RowDivider()
                 }
+                Button {
+                    model.startTour()
+                } label: {
+                    SettingsRowLabel(title: Text("Show me around"), detail: Text("What's what, on the passport"))
+                }
+                .buttonStyle(.plain)
+                RowDivider()
                 row(.credits, title: Text("Credits"), detail: Text("Photos, facts and fonts"))
                 RowDivider()
-                row(.testing, title: Text("For testing"), detail: Text("Event log, schedules and generated letters"))
-                RowDivider()
+                // Debug and TestFlight builds only. App Store builds never show it.
+                if model.showsTesting {
+                    row(.testing, title: Text("For testing"), detail: Text("Event log, schedules and generated letters"))
+                    RowDivider()
+                }
             }
             Text("Facts and photos from Wikidata, Wikipedia and Wikimedia Commons.")
                 .font(.text(14))
@@ -128,6 +139,8 @@ struct GoalScreen: View {
                 GoalsEditor(goals: $goals)
                 Text("Up to three, all optional. Whoever's out asks about one now and then.")
                     .font(.text(16))
+                GoalIdeas(goals: $goals)
+                    .padding(.top, 6)
             }
         } actions: {
             Button("Save") {

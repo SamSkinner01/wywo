@@ -23,7 +23,7 @@ Where the code lives, and the rules for each folder.
 |---|---|
 | `App/AppModel.swift` | ``/WYWO/AppModel``: the app's state and every action. |
 | `App/Journey.swift` | ``/WYWO/Journey``: earned days, stamps, visits and the screen to show after a trip. |
-| `App/Screens/` | One file per area: setup, passport and Go out, trips, out, return, settings. |
+| `App/Screens/` | One file per area: passport and Go out, Show me around, trips, out, return, settings, goals and travelers. |
 | `App/Design/` | Colors, fonts, shared views and the vector drawings. |
 | `App/Places/places.json` | The places, their facts, photo credits and letters. |
 | `App/SampleData.swift` | Debug-only sample data and launch routes. |

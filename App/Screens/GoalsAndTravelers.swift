@@ -1,131 +1,23 @@
 import Core
-import FamilyControls
 import SwiftUI
 
-/// First-time setup: why, what, when, then who goes out. See design/Setup.dc.html and Who.dc.html.
-struct SetupFlow: View {
-    @Environment(AppModel.self) private var model
-    @State private var goals = [""]
-    @State private var selection = FamilyActivitySelection()
-    @State private var websites: [String] = []
-    @State private var mode: AppModel.StartMode = .onASchedule
-    @State private var draft = TripDraft.standard()
-    @State private var path: [Step] = []
-    @State private var finishing = false
-
-    /// The screens after the first.
-    enum Step: Hashable {
-        /// The trip editor, for the schedule "On a schedule" saves.
-        case schedule
-        /// "Who goes out when you do?", which ends setup.
-        case who
-    }
-
-    var body: some View {
-        NavigationStack(path: $path) {
-            SetupScreen(goals: $goals, selection: $selection, websites: $websites, mode: $mode, draft: draft) {
-                path.append(.schedule)
-            } next: {
-                if AppModel.isEmpty(selection, websites: websites) {
-                    model.message = Message(text: String(localized: "Choose at least one app or website."))
-                } else {
-                    path.append(.who)
-                }
-            }
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: Step.self) { step in
-                switch step {
-                case .schedule:
-                    TripEditor(draft: draft, title: Text("Your trip"), showsApps: false, canPair: false) { saved in
-                        // Nothing can be paired before setup ends, so a tag or code can't end this trip yet.
-                        guard model.canUse(saved.unlockRule) else {
-                            model.message = Message(text: String(localized: "Pick another way back in for now. You can pair a tag or QR code in Settings once you're set up."))
-                            return false
-                        }
-                        draft = saved
-                        path.removeLast()
-                        return true
-                    }
-                case .who:
-                    TravelersScreen {
-                        Button("Start") {
-                            Task { await finish() }
-                        }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .disabled(finishing)
-                    }
-                }
-            }
-        }
-        .tint(.ink)
-        .onAppear {
-            if AppModel.isEmpty(selection) { selection = model.manualSelection }
-            if websites.isEmpty { websites = model.manualWebsites }
-        }
-    }
-
-    private func finish() async {
-        finishing = true
-        defer { finishing = false }
-        let done = await model.finishSetup(goals: goals, mode: mode, selection: selection, websites: websites, draft: draft)
-        if done, mode == .whenISaySo { model.goOutRequested = true }
-    }
-}
-
-private struct SetupScreen: View {
+/// Suggestions under the goal boxes: each fills the first empty box. In Settings and at the end of "Show me around".
+struct GoalIdeas: View {
     @Binding var goals: [String]
-    @Binding var selection: FamilyActivitySelection
-    @Binding var websites: [String]
-    @Binding var mode: AppModel.StartMode
-    let draft: TripDraft
-    let changeSchedule: () -> Void
-    let next: () -> Void
 
     private let ideas: [LocalizedStringResource] = ["learn guitar", "sleep better", "be there at dinner", "finish my essay"]
 
     var body: some View {
-        Poster {
-            Heading("Why get off your phone?", size: 54)
-                .padding(.top, 24)
-            VStack(alignment: .leading, spacing: 8) {
-                FieldLabel("I want to")
-                GoalsEditor(goals: $goals)
-                Text("Stuck? Start with one of these and change it.")
-                    .font(.text(16))
-                    .padding(.top, 6)
-                FlowLayout(spacing: 8) {
-                    ForEach(ideas, id: \.key) { idea in
-                        Button(String(localized: idea)) { GoalsEditor.add(String(localized: idea), to: &goals) }
-                            .buttonStyle(ChipButtonStyle())
-                            .disabled(!GoalsEditor.canAdd(to: goals))
-                    }
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Stuck? Start with one of these and change it.")
+                .font(.text(16))
+            FlowLayout(spacing: 8) {
+                ForEach(ideas, id: \.key) { idea in
+                    Button(String(localized: idea)) { GoalsEditor.add(String(localized: idea), to: &goals) }
+                        .buttonStyle(ChipButtonStyle())
+                        .disabled(!GoalsEditor.canAdd(to: goals))
                 }
             }
-            VStack(alignment: .leading, spacing: 8) {
-                FieldLabel("What keeps pulling you back?")
-                ChooseAppsButton(selection: $selection)
-                WebsitesButton(websites: $websites)
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                FieldLabel("When do you want to go out?")
-                HStack(spacing: 8) {
-                    Button("When I say so") { mode = .whenISaySo }
-                        .buttonStyle(OptionButtonStyle(isOn: mode == .whenISaySo))
-                        .accessibilityAddTraits(mode == .whenISaySo ? .isSelected : [])
-                    Button("On a schedule") { mode = .onASchedule }
-                        .buttonStyle(OptionButtonStyle(isOn: mode == .onASchedule))
-                        .accessibilityAddTraits(mode == .onASchedule ? .isSelected : [])
-                }
-                if mode == .onASchedule {
-                    Button(action: changeSchedule) {
-                        FieldButtonLabel(value: Text(verbatim: ScheduleText.summary(draft.schedule)), action: Text("Change"))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        } actions: {
-            Button("Next", action: next)
-                .buttonStyle(PrimaryButtonStyle())
         }
     }
 }
@@ -221,7 +113,7 @@ struct GoalsEditor: View {
     }
 }
 
-/// "Who goes out when you do?" Nobody chooses: one of the three goes, each time. Used in setup and in settings.
+/// "Who goes out when you do?" Nobody chooses: one of the three goes, each time. Reached from Settings.
 struct TravelersScreen<Actions: View>: View {
     /// The buttons at the bottom.
     @ViewBuilder var actions: Actions

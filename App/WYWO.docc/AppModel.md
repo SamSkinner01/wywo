@@ -32,12 +32,19 @@
 - ``isRunning(_:)``
 - ``isManualTripRunning``
 - ``endEarlyRequest``
-- ``goOutRequested``
 
-### Setup and permissions
+### Show me around and For testing
 
-- ``finishSetup(goals:mode:selection:websites:draft:)``
-- ``StartMode``
+- ``tour``
+- ``offerTourIfNew()``
+- ``startTour()``
+- ``nextTourStep()``
+- ``endTour()``
+- ``showsTesting``
+- ``checkForTesting()``
+
+### Permissions
+
 - ``ScreenTimeAccess``
 - ``access``
 - ``hasScreenTimeAccess``

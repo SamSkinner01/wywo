@@ -186,6 +186,9 @@
     "A drawing of %@. The photo is coming soon." : {
 
     },
+    "A quick look at what's what on this screen. About a minute." : {
+
+    },
     "A short trip is still a trip. I liked it." : {
 
     },
@@ -236,6 +239,9 @@
 
     },
     "Any paired tag" : {
+
+    },
+    "Anything you'd rather be doing?" : {
 
     },
     "Apps" : {
@@ -316,6 +322,9 @@
     "Days" : {
 
     },
+    "Days in a row" : {
+
+    },
     "Debug builds only. Exits are still logged, so they count toward the month again once this is off." : {
 
     },
@@ -346,6 +355,9 @@
     "Dot the snail" : {
 
     },
+    "Each trip has its own way back in: a tap, a 5-minute wait, an NFC tag or a QR code. Three emergency exits a month end any trip." : {
+
+    },
     "Earlier month" : {
 
     },
@@ -365,6 +377,9 @@
 
     },
     "Every day" : {
+
+    },
+    "Every day you go out earns a stamp here. Tap a stamp to read that day's letter. Swipe for other months." : {
 
     },
     "Every place and traveler comes up once before any repeats. These letters aren't saved or shown on a return." : {
@@ -415,6 +430,9 @@
     "Get back in now" : {
 
     },
+    "Getting back early" : {
+
+    },
     "Go out" : {
 
     },
@@ -431,6 +449,9 @@
 
     },
     "Home early. Every minute out still counts." : {
+
+    },
+    "How many days in a row you've been out. One missed day a week doesn't break it. Next to it, all the time you've had back." : {
 
     },
     "I did" : {
@@ -523,6 +544,9 @@
     "Never mind, stay out" : {
 
     },
+    "New here?" : {
+
+    },
     "New trip" : {
 
     },
@@ -592,9 +616,6 @@
     "Off. Trips need it to close apps. Tap to turn it on." : {
 
     },
-    "On a schedule" : {
-
-    },
     "One of these three, each time. You'll find out who when you go." : {
 
     },
@@ -625,6 +646,9 @@
     "Pair a tag first, in Settings under Tags and codes. Or pick another way back in." : {
 
     },
+    "Pair tags and QR codes, change your goals, or see this tour again." : {
+
+    },
     "Pairing. Hold still." : {
 
     },
@@ -635,6 +659,9 @@
 
     },
     "Penny, Walt and Dot have been everywhere we have so far. More places are coming." : {
+
+    },
+    "Penny, Walt or Dot goes somewhere real while you're out. When you're back: a letter, a postcard, and a stamp to press." : {
 
     },
     "Penny, Walt or Dot, at random" : {
@@ -656,7 +683,7 @@
     "Photos, facts and fonts" : {
 
     },
-    "Pick another way back in for now. You can pair a tag or QR code in Settings once you're set up." : {
+    "Pick apps and websites, and when you'll be back. They stay closed until then." : {
 
     },
     "Places" : {
@@ -768,10 +795,16 @@
     "Settings" : {
 
     },
+    "Show me around" : {
+
+    },
     "Shows that day's letter, and the stamp to press." : {
 
     },
     "Shows that day's letter." : {
+
+    },
+    "Skip" : {
 
     },
     "Skipped ^[%lld file](inflect: true) that couldn't be read." : {
@@ -796,9 +829,6 @@
 
     },
     "Stamp today" : {
-
-    },
-    "Start" : {
 
     },
     "Start the 5 minute wait" : {
@@ -855,7 +885,19 @@
     "That's not your paired tag." : {
 
     },
+    "The button at the bottom." : {
+
+    },
+    "The calendar icon, top right." : {
+
+    },
+    "The calendar, in the middle of the screen." : {
+
+    },
     "The camera isn't available. Check that the app may use it in Settings." : {
+
+    },
+    "The gear, top right." : {
 
     },
     "The model didn't answer." : {
@@ -912,10 +954,16 @@
     "Type a website to close while you're out, like youtube.com." : {
 
     },
+    "Under the month's name." : {
+
+    },
     "Unlimited emergency exits" : {
 
     },
     "Up to three, all optional. Whoever's out asks about one now and then." : {
+
+    },
+    "Up to three, all optional. Whoever's out asks about one now and then. You can change them in Settings." : {
 
     },
     "Use an emergency exit" : {
@@ -960,13 +1008,7 @@
     "What closes" : {
 
     },
-    "What keeps pulling you back?" : {
-
-    },
-    "When I say so" : {
-
-    },
-    "When do you want to go out?" : {
+    "What's what, on the passport" : {
 
     },
     "Which codes" : {
@@ -984,10 +1026,10 @@
     "Who goes out when you do?" : {
 
     },
-    "Why get off your phone?" : {
+    "Work hours" : {
 
     },
-    "Work hours" : {
+    "Work hours, bedtime, Sunday mornings. They start and end on their own." : {
 
     },
     "Write 10 letters" : {
@@ -1003,9 +1045,6 @@
 
     },
     "You can delete this trip after it ends." : {
-
-    },
-    "You can pair one in Settings once you're set up. For now, pick another way back in." : {
 
     },
     "You can switch this trip off after it ends." : {
@@ -1041,10 +1080,10 @@
     "Your goals" : {
 
     },
-    "Your stamp\ngoes here" : {
+    "Your passport" : {
 
     },
-    "Your trip" : {
+    "Your stamp\ngoes here" : {
 
     },
     "^[%lld app](inflect: true)" : {

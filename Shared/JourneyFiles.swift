@@ -4,10 +4,13 @@ import UserNotifications
 
 /// The user's choices and the app's small saved values. Written by the app; the monitor reads it.
 struct Profile: Codable, Equatable {
-    /// True once first-time setup has finished.
+    /// True once the app has opened for the first time, which starts the passport's days. Named for the setup
+    /// screens of older builds; the app now sets it on its first load.
     var setupDone = false
-    /// The day setup finished. The passport shows days before it as not started yet, rather than missed.
+    /// The day the app first opened. The passport shows days before it as not started yet, rather than missed.
     var startedOn: DayKey?
+    /// True once "Show me around" has been offered, whether the user took it or skipped it.
+    var tourOffered = false
     /// "I want to…", as typed: up to ``Profile/goalsKept``, maybe none. Nobody chooses a traveler: see `Travelers`.
     var goals: [String] = []
     /// One missed day per calendar week keeps the streak.
@@ -37,7 +40,7 @@ struct Profile: Codable, Equatable {
         case goal
     }
 
-    /// A profile before setup, with no goals or seed yet and every switch on.
+    /// A profile before the app's first load, with no goals or seed yet and every switch on.
     init() {}
 
     /// The goals as kept: trimmed, without blanks or repeats (ignoring case), each cut to ``Profile/goalLimit``,
@@ -69,6 +72,7 @@ struct Profile: Codable, Equatable {
         seed = try c.decodeIfPresent(UInt64.self, forKey: .seed) ?? 0
         seenReturns = try c.decodeIfPresent([String].self, forKey: .seenReturns) ?? []
         travelerStampShownThrough = try? c.decodeIfPresent(DayKey.self, forKey: .travelerStampShownThrough)
+        tourOffered = try c.decodeIfPresent(Bool.self, forKey: .tourOffered) ?? false
     }
 }
 
