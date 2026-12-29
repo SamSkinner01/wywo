@@ -1,6 +1,6 @@
 # Notes for App Review
 
-Paste the block below into App Store Connect → App Review Information → Notes. No sign-in is needed.
+Paste the block below into App Store Connect → App Review Information → Notes, and attach `review-qr.png` (in this folder) under Attachment. No sign-in is needed.
 
 ```text
 While You Were Out closes apps and websites the user chooses, for as long as the user chooses, using the Screen Time API (FamilyControls with individual authorization, ManagedSettings, DeviceActivity). It is for people limiting their own phone use, not parental control. There is no account and no server: nothing leaves the device.
@@ -9,13 +9,13 @@ To try a trip:
 1. Open the app. It opens on the passport (a calendar). "Show me around" is optional; tap Skip if you like.
 2. Tap Go out, then Choose. Allow Screen Time access when iOS asks, and pick an app, for example News.
 3. Set "Back at" to 20 minutes or more from now, keep "Just tap" as the way back in, and tap Go out. Allow notifications when asked.
-4. Open the app you picked: iOS shows its blocked screen. "Back in" sends a notification that opens our app, because a button on the blocked screen can't open an app directly.
-5. In our app, "Call [traveler] home early" ends the trip at once with "Just tap".
+4. Open the app you picked: iOS shows its blocked screen. "Back in" opens our app on iOS 26.5 and later (ShieldActionResponse.openParentalControlsApp); on earlier versions it sends a notification that opens it.
+5. In our app, "Call [traveler] home early", then "Get back in now", ends the trip at once with "Just tap".
 
-When a trip finishes on time, the app shows how long it lasted, a letter, and a stamp to press and hold. Trips ended early show the time but earn no stamp.
+To see the letter and the stamp, let a trip run to its "Back at" time (at least 20 minutes). Our app can be closed meanwhile. When it ends, the app shows how long it lasted, a letter from a real place, and a stamp to press and hold. A trip ended early shows the time but earns no stamp, unless it was a regular trip that is picked back up.
 
 Other ways back in can be tested too:
-- QR code: Settings → Tags and codes → "Scan one you have" pairs any QR code (or "Make a QR code" shows one to print). Then choose "Scan a QR code" when going out, and scan it to get back in.
+- QR code: the attached QR code works. Settings → Tags and codes → "Scan one you have" pairs it (or any QR code; "Make a QR code" shows one to print). Then choose "Scan a QR code" when going out, and scan it to get back in.
 - NFC: needs an NFC sticker; "Pair a tag" writes a random code to it.
 - "Emergency exit" ends any trip, three times a month.
 

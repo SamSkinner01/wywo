@@ -42,7 +42,7 @@ While You Were Out closes the apps and websites you choose until you're back. Wh
 HOW IT WORKS
 • Go out: pick apps and websites, and when you'll be back.
 • Regular trips: work hours, bedtime, Sunday mornings. They start and end on their own, even past midnight.
-• Your chosen apps show a blocked screen until the trip ends. Calls and emergency features never close.
+• Your chosen apps show a blocked screen until the trip ends.
 • Come back to your time back, a letter and a stamp.
 
 GETTING BACK IN CAN TAKE A WALK
@@ -59,7 +59,7 @@ THREE TRAVELERS
 Penny, a small envelope with legs. Earnest. Counts things.
 Walt, a pigeon. Knows a shortcut, and it always goes past a bakery.
 Dot, a snail. Slow and content.
-Nobody chooses. You find out who went when you get back.
+Nobody chooses. You find out who when you go.
 
 PRIVATE, BECAUSE THERE'S NO SERVER
 No account, no ads, no tracking. Your trips, stamps and goals stay on your phone, and everything works offline. Apple gives the app sealed tokens, not app names, so it never knows which apps you chose, and it never reads your screen time.
@@ -67,8 +67,10 @@ No account, no ads, no tracking. Your trips, stamps and goals stay on your phone
 FREE
 Every feature, for everyone. No subscription.
 
-Works with VoiceOver, larger text and Reduce Motion. Needs iOS 18 or later, and your permission to use Screen Time, which is how it closes apps.
+Needs iOS 18 or later, and your permission to use Screen Time, which is how it closes apps.
 ```
+
+Two lines are left out until they're checked: "Works with VoiceOver, larger text and Reduce Motion." waits for the accessibility pass (`docs/plans/v1.md`), and "Calls and emergency features never close." for a check on the phone with every category closed.
 
 ## Keywords
 

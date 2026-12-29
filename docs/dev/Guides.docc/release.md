@@ -28,7 +28,7 @@ Everything for the product page is in `marketing/`. `marketing/ads.md` has the l
 | What | Where |
 |---|---|
 | Name, subtitle, description, keywords and the other fields | `marketing/app-store/listing.md`. `python3 marketing/app-store/check-listing.py` checks them against Apple's limits. |
-| Notes for App Review | `marketing/app-store/review-notes.md` |
+| Notes for App Review | `marketing/app-store/review-notes.md`, and `review-qr.png` to attach. |
 | Website | `docs/site/user/`: the product page, the user guide, `privacy.html` and `support.html`. `.github/workflows/pages.yml` publishes it to GitHub Pages at https://whileyouwereout.app/ whenever it changes on `main`. |
 | Screenshots | `marketing/screenshots/capture.sh` captures the screens in the simulator, then `render.sh` frames them at 1206 × 2622 (6.3") and 1320 × 2868 (6.9") with their captions from `shots.html`. |
 | App Preview and social video | `python3 marketing/video/make.py --record`: a 24-second preview at 886 × 1920, about 11 Mbps with a silent stereo track, and a 1080 × 1920 cut with captions. |
