@@ -5,12 +5,16 @@
 policy and `support.html` the support page; App Store Connect links to both. Screenshots are in `user/img/`. Open
 the pages in a browser; nothing needs a server.
 
-`.github/workflows/pages.yml` publishes `user/` to GitHub Pages at https://samskinner01.github.io/wywo/ whenever it changes on `main`.
+`.github/workflows/pages.yml` publishes `user/` to GitHub Pages whenever it changes on `main`. The site's address is
+https://whileyouwereout.app/: the domain's DNS is on Cloudflare, with GitHub Pages' A and AAAA records on the apex and `www` as a CNAME
+to `samskinner01.github.io`, all DNS only (not proxied), so GitHub can issue the HTTPS certificate that `.app`
+domains require. The custom domain is set in the repository's Pages settings, not by a `CNAME` file: a site
+published by a workflow ignores one.
 
 - The pages load nothing from other sites: the app's fonts are in `user/fonts/` (SIL Open Font License, licence
   files beside them), and the privacy policy says so. Keep it that way: no analytics, embeds or font services.
-- The contact line on `privacy.html` and `support.html` is blank until there's a support address. Apple requires
-  real contact details on the support page before submitting.
+- The contact on `privacy.html` and `support.html` is support@whileyouwereout.app, which Cloudflare Email Routing
+  forwards. Apple requires real contact details on the support page.
 - `privacy.html` must stay true of the app: change it, and its date, when the app starts keeping or sending
   anything new.
 

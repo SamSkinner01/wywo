@@ -104,9 +104,9 @@ Answer **"No, we do not collect data from this app."** That gives the label "Dat
 
 | Field | Value |
 |---|---|
-| Privacy Policy URL | `https://samskinner01.github.io/wywo/privacy.html` (source: `docs/site/user/privacy.html`). Required. Its contact line is still blank. |
-| Support URL | `https://samskinner01.github.io/wywo/support.html`. **Needs the supervisor:** a contact email on that page before submitting; Apple requires real contact details there. |
-| Marketing URL | `https://samskinner01.github.io/wywo/`, the product page. Optional. |
+| Privacy Policy URL | `https://whileyouwereout.app/privacy.html` (source: `docs/site/user/privacy.html`). Required. |
+| Support URL | `https://whileyouwereout.app/support.html`, which gives support@whileyouwereout.app as the contact. Apple requires real contact details there. |
+| Marketing URL | `https://whileyouwereout.app/`, the product page. Optional. |
 
 ## Copyright
 
