@@ -111,6 +111,11 @@ enum UnlockRuleText {
         }
     }
 
+    /// "No tag paired yet": in place of the reason, for a tag or QR code rule with none of its kind paired.
+    static func nonePaired(_ rule: UnlockRule) -> String {
+        rule == .qrCode ? String(localized: "No QR code paired yet") : String(localized: "No tag paired yet")
+    }
+
     /// "Desk or Front door": the tags or codes a trip chose, by name.
     static func names(_ keys: [PairedKey]) -> String {
         keys.map(\.name).formatted(.list(type: .or))

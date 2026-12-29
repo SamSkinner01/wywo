@@ -538,6 +538,9 @@
     "No QR code is paired, so only an emergency exit can end it." : {
 
     },
+    "No QR code paired yet" : {
+
+    },
     "No model on this phone." : {
 
     },
@@ -557,6 +560,9 @@
 
     },
     "No tag is paired, so only an emergency exit can end it." : {
+
+    },
+    "No tag paired yet" : {
 
     },
     "None paired" : {

@@ -518,9 +518,9 @@ private struct GoOutScreen: View {
             VStack(alignment: .leading, spacing: 8) {
                 FieldLabel("To get back in early")
                 UnlockRulePicker(rule: $model.manualUnlockRule)
-                UnpairedRuleNote(rule: model.manualUnlockRule)
             }
         } actions: {
+            UnpairedRuleNote(rule: model.manualUnlockRule)
             Button {
                 if let end = HandTrip.end(backAt: backAt, after: .now, calendar: .current),
                    model.startManualTrip(until: end) {
@@ -530,7 +530,7 @@ private struct GoOutScreen: View {
                 Text("Go out")
             }
             .buttonStyle(PrimaryButtonStyle())
-            .disabled(AppModel.isEmpty(model.manualSelection, websites: model.manualWebsites))
+            .disabled(AppModel.isEmpty(model.manualSelection, websites: model.manualWebsites) || !model.canUse(model.manualUnlockRule))
         }
     }
 

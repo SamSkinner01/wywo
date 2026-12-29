@@ -155,7 +155,6 @@ struct TripEditor: View {
             VStack(alignment: .leading, spacing: 8) {
                 FieldLabel("To get back in early")
                 UnlockRulePicker(rule: $draft.unlockRule)
-                UnpairedRuleNote(rule: draft.unlockRule, canPair: canPair)
             }
             .onChange(of: draft.unlockRule) { draft.unlockKeys = [] }
             // Only worth asking with two or more. With one, a trip takes it, and any paired later.
@@ -190,17 +189,19 @@ struct TripEditor: View {
                     }
             }
         } actions: {
+            UnpairedRuleNote(rule: draft.unlockRule, canPair: canPair)
             Button("Save trip") {
                 if save(draft) { dismiss() }
             }
             .buttonStyle(PrimaryButtonStyle())
-            .disabled(isRunning)
+            .disabled(isRunning || !model.canUse(draft.unlockRule))
         }
     }
 }
 
-/// Under the way-back-in picker, when the chosen rule needs a tag or QR code and none is paired: says a trip can't
-/// use it yet, with a link to Tags and codes where the screen can go there.
+/// Above a screen's pinned button, so it's seen without scrolling, when the chosen rule needs a tag or QR code and
+/// none is paired: says a trip can't use it yet, with a link to Tags and codes where the screen can go there. The
+/// button stays off until another rule is chosen or one is paired.
 struct UnpairedRuleNote: View {
     @Environment(AppModel.self) private var model
     let rule: UnlockRule
@@ -228,9 +229,10 @@ struct UnpairedRuleNote: View {
                 } else {
                     Text("You can pair one in Settings once you're set up. For now, pick another way back in.")
                         .font(.text(16))
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding(.top, 4)
+            .padding(.bottom, 4)
         }
     }
 }
@@ -378,8 +380,9 @@ struct UnlockKeyPicker: View {
     }
 }
 
-/// The four ways back in, each with its one-line reason.
+/// The four ways back in, each with its one-line reason, or for a tag or QR code with none paired, saying so.
 struct UnlockRulePicker: View {
+    @Environment(AppModel.self) private var model
     @Binding var rule: UnlockRule
     var onColor: Color = .ink
     var offColor: Color = .white
@@ -393,7 +396,11 @@ struct UnlockRulePicker: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: UnlockRuleText.title(option)).font(.textStrong(17))
-                        Text(verbatim: UnlockRuleText.subtitle(option)).font(.text(15))
+                        if model.canUse(option) {
+                            Text(verbatim: UnlockRuleText.subtitle(option)).font(.text(15))
+                        } else {
+                            Text(verbatim: UnlockRuleText.nonePaired(option)).font(.textStrong(15))
+                        }
                     }
                     .foregroundStyle(isOn ? offColor : onColor)
                     .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
