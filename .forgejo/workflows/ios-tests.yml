@@ -1,5 +1,5 @@
-# Runs scripts/ci.sh on every push and pull request: Core's tests on the Mac and on an iOS simulator, and an
-# unsigned build of the app and its extensions. Needs the self-hosted "mac-studio-host" runner, with Xcode and
+# Runs scripts/ci.sh on every push and pull request: Core's tests on the Mac and on an iOS simulator, and
+# unsigned debug and release builds of the app and its extensions. Needs the self-hosted "mac-studio-host" runner, with Xcode and
 # an iPhone simulator installed. Blocking, NFC and the extensions can't be tested here; they need a real iPhone.
 name: iOS tests
 

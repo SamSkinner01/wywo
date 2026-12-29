@@ -1,6 +1,7 @@
 #!/bin/zsh
-# What CI runs, and what to run before pushing: Core's tests on the Mac and on an iOS simulator, a build of the
-# app and its three extensions without signing, and the documentation site, where a broken link is an error.
+# What CI runs, and what to run before pushing: Core's tests on the Mac and on an iOS simulator, debug and release
+# builds of the app and its three extensions without signing, and the documentation site, where a broken link is
+# an error. The release build catches code that only compiles with DEBUG, such as sample data and developer mode.
 # Uses the newest iPhone simulator this Mac has.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -25,6 +26,10 @@ echo "== Core tests on an iOS simulator ($simulator)"
 echo "== App and extensions"
 xcodebuild -project WYWO.xcodeproj -scheme WYWO -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath build/ci CODE_SIGNING_ALLOWED=NO -quiet build
+
+echo "== App and extensions, release"
+xcodebuild -project WYWO.xcodeproj -scheme WYWO -configuration Release -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath build/ci-release CODE_SIGNING_ALLOWED=NO -quiet build
 
 echo "== Documentation"
 scripts/build-docs.sh

@@ -57,18 +57,6 @@ extension SampleData {
         #endif
     }
 
-    /// Pretend tags and codes: random hashes that no real tag or code carries.
-    static func pairKeys(files: SharedFiles) -> PairedKey? {
-        let keys = UnlockKeys(files: files)
-        var first: PairedKey?
-        for (kind, name) in [(PairedKey.Kind.tag, "Desk"), (.tag, "Front door"), (.code, "Fridge"), (.code, "Car")] {
-            guard let key = try? keys.add(kind, hash: UnlockSecret.hash(UnlockSecret.makeToken())) else { continue }
-            try? keys.rename(key, to: name)
-            if first == nil { first = PairedKey(kind: kind, hash: key.hash, name: name) }
-        }
-        return first
-    }
-
     /// `-samplePage websites` opens the typed websites sheet by itself. Always false in release builds.
     static var opensWebsites: Bool {
         #if DEBUG
@@ -109,6 +97,18 @@ import Foundation
 enum SampleData {
     /// The screen named by `-sample`. Nil for an ordinary launch.
     static var screen: String? { UserDefaults.standard.string(forKey: "sample") }
+
+    /// Pretend tags and codes: random hashes that no real tag or code carries.
+    static func pairKeys(files: SharedFiles) -> PairedKey? {
+        let keys = UnlockKeys(files: files)
+        var first: PairedKey?
+        for (kind, name) in [(PairedKey.Kind.tag, "Desk"), (.tag, "Front door"), (.code, "Fridge"), (.code, "Car")] {
+            guard let key = try? keys.add(kind, hash: UnlockSecret.hash(UnlockSecret.makeToken())) else { continue }
+            try? keys.rename(key, to: name)
+            if first == nil { first = PairedKey(kind: kind, hash: key.hash, name: name) }
+        }
+        return first
+    }
 
     /// Erases the shared files and fills them for ``SampleData/screen``. Does nothing without `-sample`.
     static func seed(files: SharedFiles) {
