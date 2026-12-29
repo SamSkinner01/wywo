@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 extension SampleData {
     /// `-samplePage postcard` opens the return screen with the letter turned over to the real place. Always false in release builds.
@@ -10,10 +11,31 @@ extension SampleData {
         #endif
     }
 
-    /// `-samplePage stamp` opens the return screen on its stamp page. Always false in release builds.
+    /// `-samplePage stamp` opens the return screen on its stamp page, and `stamped` too, then stamps the day by
+    /// itself. Always false in release builds.
     static var startsOnStamp: Bool {
         #if DEBUG
-        UserDefaults.standard.string(forKey: "samplePage") == "stamp"
+        ["stamp", "stamped"].contains(UserDefaults.standard.string(forKey: "samplePage"))
+        #else
+        false
+        #endif
+    }
+
+    /// `-samplePage stamped` and `demo` press the stamp by themselves, to see and record it. Always false in
+    /// release builds.
+    static var stampsByItself: Bool {
+        #if DEBUG
+        ["stamped", "demo"].contains(UserDefaults.standard.string(forKey: "samplePage"))
+        #else
+        false
+        #endif
+    }
+
+    /// `-samplePage demo` plays the return by itself, to record it: the letter turns over and back, then the stamp
+    /// page stamps the day and opens the passport. Always false in release builds.
+    static var playsReturnByItself: Bool {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "samplePage") == "demo"
         #else
         false
         #endif
@@ -82,13 +104,15 @@ extension SampleData {
         #endif
     }
 
-    /// `-sampleScroll bottom` opens every page scrolled to its end, to see what's below the fold.
-    /// Always false in release builds.
-    static var scrollsToBottom: Bool {
+    /// `-sampleScroll bottom` opens every page scrolled to its end, to see what's below the fold, and a number
+    /// from 0 to 1 opens it that far down, to frame a screenshot. Always nil in release builds.
+    static var scrollAnchor: UnitPoint? {
         #if DEBUG
-        UserDefaults.standard.string(forKey: "sampleScroll") == "bottom"
+        let value = UserDefaults.standard.string(forKey: "sampleScroll")
+        if value == "bottom" { return .bottom }
+        return value.flatMap(Double.init).map { UnitPoint(x: 0.5, y: $0) }
         #else
-        false
+        nil
         #endif
     }
 
@@ -96,7 +120,7 @@ extension SampleData {
     /// Always false in release builds.
     static var turnsOverByItself: Bool {
         #if DEBUG
-        UserDefaults.standard.string(forKey: "samplePage") == "flip"
+        ["flip", "demo"].contains(UserDefaults.standard.string(forKey: "samplePage"))
         #else
         false
         #endif
@@ -156,6 +180,14 @@ enum SampleData {
         var seen: [String] = []
         var earnedDays: Set<DayKey> = []
         let desk = pairsKeys ? pairKeys(files: files) : nil
+        // Who goes out, and the return screen's color, come from trip IDs. Made from the seed, they come out the
+        // same on every launch, so screenshots and recordings can be made again.
+        let seed = max(1, UserDefaults.standard.integer(forKey: "sampleSeed"))
+        var made = 0
+        func nextID() -> UUID {
+            made += 1
+            return UUID(uuidString: String(format: "5A3B1E00-%04d-4000-8000-%012d", made, seed)) ?? UUID()
+        }
 
         func trip(endingOn day: DayKey, hours: Double, endHour: Int = 11, early: Bool = false, stamped: Bool = true) {
             guard let start = day.start(in: calendar),
@@ -167,7 +199,7 @@ enum SampleData {
         }
 
         func add(start: Date, end: Date, early: Bool, markSeen: Bool = true) {
-            let id = UUID()
+            let id = nextID()
             let occurrence = OccurrenceID.manual(tripID: id)
             try? files.eventLog.append(TripEvent(kind: .started, tripID: id, occurrenceID: occurrence, at: start, timeZoneID: zone, plannedEnd: end, writer: .app))
             try? files.eventLog.append(TripEvent(kind: early ? .endedEarly : .finished, tripID: id, occurrenceID: occurrence, at: end, timeZoneID: zone, method: early ? .justTap : nil, writer: .app))
@@ -199,7 +231,7 @@ enum SampleData {
                 // Finished an hour ago, not seen or stamped. The "out" screen still comes first.
                 add(start: now.addingTimeInterval(-3 * 3600), end: now.addingTimeInterval(-3600), early: false, markSeen: false)
             }
-            let id = UUID()
+            let id = nextID()
             let end = now.addingTimeInterval(50 * 60)
             let rule = UserDefaults.standard.string(forKey: "sampleRule").flatMap(UnlockRule.init) ?? .nfcTag
             let config = TripConfig(id: id, name: "Work hours", timing: .manual(start: now.addingTimeInterval(-600), end: end), selection: FamilyActivitySelection(), unlockRule: rule,
@@ -212,7 +244,7 @@ enum SampleData {
             // A regular trip under way since two hours ago, ended five minutes ago by an emergency exit.
             let hour = calendar.component(.hour, from: now.addingTimeInterval(-2 * 3600))
             let schedule = RegularSchedule(days: Set((1...7).compactMap(Weekday.init)), start: ClockTime(hour: hour, minute: 0)!, end: ClockTime(hour: (hour + 6) % 24, minute: 0)!)
-            let id = UUID()
+            let id = nextID()
             try? TripConfigStore(files: files).save([TripConfig(id: id, name: "Work hours", timing: .regular(schedule), selection: FamilyActivitySelection(), unlockRule: .justTap)])
             guard let occurrence = schedule.occurrence(inProgressAt: now, calendar: calendar) else { break }
             let run = OccurrenceID.regular(tripID: id, startDay: occurrence.startDay)
@@ -225,7 +257,7 @@ enum SampleData {
             trip(endingOn: today, hours: 2)
             let selection = FamilyActivitySelection()
             let regular = TripConfig(
-                id: UUID(), name: "Work hours",
+                id: nextID(), name: "Work hours",
                 timing: .regular(RegularSchedule(days: Set((2...6).compactMap(Weekday.init)), start: ClockTime(hour: 9, minute: 0)!, end: ClockTime(hour: 17, minute: 0)!)),
                 selection: selection, unlockRule: desk == nil ? .qrCode : .nfcTag, unlockKeys: desk.map { [$0.hash] })
             try? TripConfigStore(files: files).save([regular])

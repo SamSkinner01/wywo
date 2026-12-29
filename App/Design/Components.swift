@@ -226,7 +226,7 @@ struct Poster<Content: View, Actions: View>: View {
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .defaultScrollAnchor(SampleData.scrollsToBottom ? .bottom : nil)
+        .defaultScrollAnchor(SampleData.scrollAnchor)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 6) {
                 actions

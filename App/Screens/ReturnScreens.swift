@@ -95,10 +95,15 @@ private struct LetterPage: View {
             .padding(.vertical, 6)
             .task {
                 guard SampleData.turnsOverByItself else { return }
-                try? await Task.sleep(for: .seconds(2))
+                // The demo leaves time to read each side.
+                let reading: Double = SampleData.playsReturnByItself ? 1.5 : 0
+                try? await Task.sleep(for: .seconds(2 + reading))
                 TurningCard<EmptyView>.animate(reduceMotion) { turned = true }
-                try? await Task.sleep(for: .seconds(2.5))
+                try? await Task.sleep(for: .seconds(2.5 + reading))
                 TurningCard<EmptyView>.animate(reduceMotion) { turned = false }
+                guard SampleData.playsReturnByItself else { return }
+                try? await Task.sleep(for: .seconds(1.5))
+                go(.stamp)
             }
         } actions: {
             Text("\(DurationText.total(model.timeBack)) back since you started.")
@@ -483,6 +488,15 @@ struct StampPage: View {
                 Button("Stamp later", action: done)
                     .buttonStyle(LinkButtonStyle())
             }
+        }
+        .task {
+            // Sample launches only, to see and record the stamp landing.
+            guard SampleData.stampsByItself else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            stamp()
+            guard SampleData.playsReturnByItself else { return }
+            try? await Task.sleep(for: .seconds(3))
+            done()
         }
     }
 
