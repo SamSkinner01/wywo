@@ -12,6 +12,7 @@ Where the code lives, and the rules for each folder.
 | `Config/` | `Base.xcconfig`: display name, the app's bundle ID prefix and App Group, version. | Your team goes in `Local.xcconfig`, which git ignores. |
 | `scripts/` | Strings sync, phone install, CI, docs. | |
 | `docs/` | Milestone plans, the release plan, the icon source, the user guide, and these guides in `docs/dev/Guides.docc`. | |
+| `marketing/` | The App Store text, the reviewer's notes, the privacy policy draft, launch copy, and the scripts that make screenshots, videos and posts. | Commit sources only: what they make goes to `build/marketing/`. |
 
 ## How files join targets
 

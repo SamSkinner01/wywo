@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!--
+  Still frames for the videos. make.sh opens this page once per card (?card=out …) at the card's size and puts
+  the app footage on top of it. App Preview cards are 886 × 1920; social backgrounds are 1080 × 1920 and leave a
+  framed hole where the footage goes (see the numbers in make.sh). Lengths are in vw, so the page scales.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cards</title>
+<style>
+  @font-face { font-family: "Big Shoulders"; font-weight: 900; src: url("../../App/Fonts/BigShouldersDisplay-Black.ttf"); }
+  @font-face { font-family: "Instrument Sans"; font-weight: 400; src: url("../../App/Fonts/InstrumentSans-Regular.ttf"); }
+  @font-face { font-family: "Instrument Sans"; font-weight: 600; src: url("../../App/Fonts/InstrumentSans-SemiBold.ttf"); }
+  :root { --ink: #1B2C8F; --ink-deep: #101B5C; --sun: #F7C52B; --red: #D9341F; --paper: #EDF0F4; --white: #fff; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100vw; height: 100vh; overflow: hidden; }
+  body { background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased; position: relative; }
+  h1 { font: 900 var(--size, 21vw)/0.9 "Big Shoulders", sans-serif; text-transform: uppercase; white-space: nowrap; }
+  p { font: 400 6vw/1.3 "Instrument Sans", sans-serif; color: var(--sub); text-wrap: balance; }
+
+  /* A title card: words low and left, like a poster. */
+  .title { position: absolute; left: 9vw; right: 9vw; bottom: 30vh; }
+  .title p { margin-top: 5vw; }
+
+  /* The last card: icon, name, one line. */
+  .end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6vw; }
+  .end img { width: 34vw; height: 34vw; border-radius: 22.37%; border: 1vw solid var(--ink); box-shadow: 2vw 2vw 0 var(--sun); }
+  .end h1 { --size: 14vw; margin-top: 4vw; }
+  .end p { max-width: 80vw; }
+  .end .small { font: 600 5vw/1.3 "Instrument Sans", sans-serif; color: var(--ink); margin-top: 4vw; }
+
+  /* A social background: caption on top, a frame below for the footage. */
+  .caption { position: absolute; left: 8vw; right: 8vw; top: 8.5vw; }
+  .caption h1 { --size: 11.5vw; }
+  .frame {
+    position: absolute;
+    left: calc(var(--x) - var(--edge)); top: calc(var(--y) - var(--edge));
+    width: calc(var(--w) + 2 * var(--edge)); height: calc(var(--h) + 2 * var(--edge));
+    border: var(--edge) solid var(--rim); border-radius: calc(var(--r) + var(--edge));
+    box-shadow: 2.2vw 2.2vw 0 var(--shadow);
+    background: var(--ink-deep);
+  }
+</style>
+</head>
+<body>
+<script>
+  const looks = {
+    ink:   { bg: "var(--ink)",   fg: "var(--white)", sub: "var(--sun)",   rim: "var(--ink-deep)", shadow: "var(--ink-deep)" },
+    sun:   { bg: "var(--sun)",   fg: "var(--ink)",   sub: "var(--ink)",   rim: "var(--ink)",      shadow: "var(--ink)" },
+    paper: { bg: "var(--paper)", fg: "var(--ink)",   sub: "var(--ink)",   rim: "var(--ink)",      shadow: "var(--sun)" },
+    red:   { bg: "var(--red)",   fg: "var(--white)", sub: "var(--white)", rim: "var(--ink-deep)", shadow: "var(--ink-deep)" },
+  };
+  // Where the footage sits on a social background, in pixels of a 1080-wide frame. make.sh uses the same numbers.
+  const hole = { x: 212, y: 420, w: 656, h: 1421, r: 82, edge: 11 };
+  const cards = {
+    // App Preview, 886 × 1920
+    "phone-down": { look: "ink", html: `<div class="title"><h1>Phone<br>down.</h1><p>Someone goes out for you.</p></div>` },
+    "letter":     { look: "red", html: `<div class="title"><h1>Come back<br>to a letter.</h1><p>From somewhere real.</p></div>` },
+    "end":        { look: "paper", html: `<div class="end"><img src="../../App/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt=""><h1>While You<br>Were Out</h1><p>Phone down. Someone goes out.</p></div>` },
+    // Social, 1080 × 1920
+    "s-out":      { look: "ink",   frame: true, html: `<div class="caption"><h1>Phone down.<br>Walt goes out.</h1></div>` },
+    "s-letter":   { look: "sun",   frame: true, html: `<div class="caption"><h1>Come back to<br>a letter.</h1></div>` },
+    "s-stamp":    { look: "red",   frame: true, html: `<div class="caption"><h1>One stamp<br>a day.</h1></div>` },
+    "s-passport": { look: "paper", frame: true, html: `<div class="caption"><h1>Fill a<br>passport.</h1></div>` },
+    "s-end":      { look: "paper", html: `<div class="end"><img src="../../App/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt=""><h1>While You<br>Were Out</h1><p>Block apps. Get a letter back.</p><p class="small">Free on iPhone.<br>No account, no ads.</p></div>` },
+  };
+  const name = new URLSearchParams(location.search).get("card") || "phone-down";
+  const card = cards[name];
+  const root = document.documentElement.style;
+  for (const [key, value] of Object.entries(looks[card.look])) root.setProperty(`--${key}`, value);
+  const px = value => `${value / 10.8}vw`;
+  for (const [key, value] of Object.entries(hole)) root.setProperty(`--${key}`, px(value));
+  document.body.innerHTML = (card.frame ? `<div class="frame"></div>` : "") + card.html;
+  document.title = name;
+  // A heading too wide for its box shrinks rather than running off the edge.
+  document.fonts.ready.then(() => {
+    for (const heading of document.querySelectorAll("h1")) {
+      let size = parseFloat(getComputedStyle(heading).fontSize) / innerWidth * 100;
+      while (heading.scrollWidth > heading.clientWidth && size > 5) heading.style.fontSize = `${size -= 0.25}vw`;
+    }
+  });
+</script>
+</body>
+</html>

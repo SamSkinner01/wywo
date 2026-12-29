@@ -21,6 +21,21 @@ Version 1 is the solo app: no friends' letters or strangers' postcards yet. The 
 - **Privacy manifest.** `App/PrivacyInfo.xcprivacy` declares no tracking and no collected data, and the one API Apple asks a reason for: `UserDefaults`, reason `CA92.1`, data only the app itself reads. App Store Connect refuses uploads that use such an API without a reason. Only the app uses `UserDefaults`; the extensions use none of those APIs. If code starts using one (file timestamps, system uptime, disk space, user defaults), add the reason, and give an extension its own manifest if it's the one using it.
 - **Internal testers** (people on the team in App Store Connect) can install a build once it's processed, with no review. External testers need Beta App Review and the test information App Store Connect asks for.
 
+## App Store page
+
+Everything for the product page is in `marketing/`. `marketing/ads.md` has the launch copy and the rules for writing about the app.
+
+| What | Where |
+|---|---|
+| Name, subtitle, description, keywords and the other fields | `marketing/app-store/listing.md`. `python3 marketing/app-store/check-listing.py` checks them against Apple's limits. |
+| Notes for App Review | `marketing/app-store/review-notes.md` |
+| Privacy policy | `marketing/app-store/privacy-policy.md`, a draft to host before submitting. |
+| Screenshots | `marketing/screenshots/capture.sh` captures the screens in the simulator, then `render.sh` frames them at 1206 × 2622 (6.3") and 1320 × 2868 (6.9") with their captions from `shots.html`. |
+| App Preview and social video | `python3 marketing/video/make.py --record`: a 24-second preview at 886 × 1920, about 11 Mbps with a silent stereo track, and a 1080 × 1920 cut with captions. |
+| Social posts and link image | `render.sh` again: three 1080 × 1350 posts and a 1200 × 630 link preview, from `marketing/social/posts.html`. |
+
+The pictures come from the debug sample launches (see [See any screen](<doc:sample-screens>)), with seed 5 so Walt goes out and writes back. Where he goes is the place of the day they're made, so check the captures before uploading. Everything made goes to `build/marketing/`, which git ignores.
+
 ## Before submitting
 
 - **Family Controls distribution.** Apple must approve the entitlement for distribution, for the app and every extension that uses it. Request it well ahead.

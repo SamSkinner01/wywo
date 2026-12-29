@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!--
+  App Store screenshots. render.sh opens this page once per screenshot (?n=1 … ?n=8) at each size and saves
+  what Chrome draws. Every length is in vw, so one layout serves 1206 × 2622 and 1320 × 2868.
+  The app screens come from capture.sh, in build/marketing/raw/.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Screenshots</title>
+<style>
+  @font-face { font-family: "Big Shoulders"; font-weight: 900; src: url("../../App/Fonts/BigShouldersDisplay-Black.ttf"); }
+  @font-face { font-family: "Instrument Sans"; font-weight: 400; src: url("../../App/Fonts/InstrumentSans-Regular.ttf"); }
+  @font-face { font-family: "Instrument Sans"; font-weight: 600; src: url("../../App/Fonts/InstrumentSans-SemiBold.ttf"); }
+
+  :root {
+    --ink: #1B2C8F; --ink-deep: #101B5C; --sun: #F7C52B; --red: #D9341F; --paper: #EDF0F4; --white: #fff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100vw; height: 100vh; overflow: hidden; }
+  body {
+    display: flex; flex-direction: column; align-items: center;
+    background: var(--bg); color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+  .words { width: 100%; padding: 11vw 8vw 0; }
+  h1 {
+    font: 900 13.5vw/0.92 "Big Shoulders", sans-serif;
+    text-transform: uppercase; white-space: nowrap;
+  }
+  p {
+    margin-top: 3vw;
+    font: 400 4.5vw/1.3 "Instrument Sans", sans-serif;
+    color: var(--sub);
+    max-width: 82vw;
+  }
+  .phone {
+    margin-top: auto; margin-bottom: 7vw;
+    width: 69vw; aspect-ratio: 1206 / 2622;
+    border-radius: 8.6vw;
+    border: 1.1vw solid var(--edge);
+    background: center / cover no-repeat var(--shot);
+    box-shadow: 2.4vw 2.4vw 0 var(--shadow);
+    transform: rotate(var(--tilt));
+  }
+</style>
+</head>
+<body>
+<div class="words"><h1 id="title"></h1><p id="line"></p></div>
+<div class="phone"></div>
+<script>
+  // Order is the order on the App Store: the first three show in search results.
+  const shots = [
+    { raw: "out",      bg: "ink",   title: "Phone down.<br>Walt goes out.",  line: "Block apps and websites until you’re back.", tilt: -1.5 },
+    { raw: "letter",   bg: "sun",   title: "Come back to<br>a letter.",      line: "Penny, Walt or Dot writes from somewhere real.", tilt: 1.5 },
+    { raw: "postcard", bg: "paper", title: "Turn it over.",                  line: "A real place, a real photo, and one fact about it.", tilt: -1.5 },
+    { raw: "stamped",  bg: "red",   title: "One stamp<br>a day.",            line: "Every day you go out gets a stamp. Hold to press it.", tilt: 1.5 },
+    { raw: "passport", bg: "sun",   title: "Fill a<br>passport.",            line: "Rest days don’t break the streak.", tilt: -1.5 },
+    { raw: "back-tag", bg: "paper", title: "Back early?<br>Take a walk.", line: "Pair an NFC tag or a QR code and leave it by the door.", tilt: 1.5 },
+    { raw: "goout",    bg: "ink",   title: "You choose<br>what closes.",     line: "Apps, websites, how long, and how you get back in early.", tilt: -1.5 },
+    { raw: "who",      bg: "red",   title: "Three<br>travelers.",            line: "You find out who when you go. Free, no account, no ads.", tilt: 1.5 },
+  ];
+  const looks = {
+    ink:   { bg: "var(--ink)",   fg: "var(--white)", sub: "var(--sun)",  edge: "var(--ink-deep)", shadow: "var(--ink-deep)" },
+    sun:   { bg: "var(--sun)",   fg: "var(--ink)",   sub: "var(--ink)",  edge: "var(--ink)",      shadow: "var(--ink)" },
+    paper: { bg: "var(--paper)", fg: "var(--ink)",   sub: "var(--ink)",  edge: "var(--ink)",      shadow: "var(--sun)" },
+    red:   { bg: "var(--red)",   fg: "var(--white)", sub: "var(--white)", edge: "var(--ink-deep)", shadow: "var(--ink-deep)" },
+  };
+  const n = Number(new URLSearchParams(location.search).get("n") || 1);
+  const shot = shots[n - 1];
+  const look = looks[shot.bg];
+  const root = document.documentElement.style;
+  for (const [key, value] of Object.entries(look)) root.setProperty(`--${key}`, value);
+  root.setProperty("--shot", `url("../../build/marketing/raw/${shot.raw}.png")`);
+  root.setProperty("--tilt", `${shot.tilt}deg`);
+  const title = document.getElementById("title");
+  title.innerHTML = shot.title;
+  // A line too long for the width shrinks the heading rather than wrapping it.
+  document.fonts.ready.then(() => {
+    let size = 13.5;
+    while (title.scrollWidth > title.clientWidth && size > 8) title.style.fontSize = `${size -= 0.25}vw`;
+  });
+  document.getElementById("line").textContent = shot.line;
+  document.title = `${n} ${shot.raw}`;
+</script>
+</body>
+</html>
