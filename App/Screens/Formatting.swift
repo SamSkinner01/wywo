@@ -107,7 +107,7 @@ enum UnlockRuleText {
         case .justTap: String(localized: "No questions asked")
         case .waitFiveMinutes: String(localized: "Usually the urge passes")
         case .nfcTag: String(localized: "Stick it by the front door")
-        case .qrCode: String(localized: "Print one and put it somewhere far")
+        case .qrCode: String(localized: "Put one somewhere far")
         }
     }
 
