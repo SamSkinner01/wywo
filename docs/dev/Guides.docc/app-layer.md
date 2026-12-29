@@ -21,14 +21,16 @@ Every action lives here, not in views: ``/WYWO/AppModel/startManualTrip(until:)`
 
 ## Screens and covers
 
-``/WYWO/RootView`` shows setup until `profile.setupDone`, then the passport with one full-screen cover chosen by ``/WYWO/AppModel/cover``, in this order:
+``/WYWO/RootView`` shows setup until `profile.setupDone`, then the passport with one full-screen cover chosen by ``/WYWO/AppModel/cover``, in the order ``/Core/CoverOrder`` gives:
 
 | Cover | When |
 |---|---|
 | `.getBackIn` | The user asked to get back in early from a running trip. |
-| `.returnTrip` | A trip ended and its return screen hasn't been seen. |
+| `.out` | A trip is running. The passport, and any earlier trip's letter and stamp, wait until it ends. |
+| `.returnTrip` | A trip ended and its return screen hasn't been seen. ``/Core/Returns/pick(_:seen:earned:calendar:)`` chooses which. |
 | `.travelerStamp` | A traveler stamped a day at 12:01 that the user hasn't seen. |
-| `.out` | A trip is running. The passport waits until it ends. |
+
+Nothing about an earlier trip holds up the next one. The monitor starts a scheduled trip whether or not the last one was stamped or its return seen, and the return screen can be left with “Stamp later”. A day left that way can still be stamped from its letter in the passport until midnight.
 
 Covers close only through the model, never by swiping. Screens live in `App/Screens/`, one file per area.
 

@@ -16,6 +16,9 @@ Where the app differs from the handoff's spec, the product owner decided it. Don
 | Tags and codes | Paired ones end any trip. | Any by default; a trip can choose which. | 2026-12-23 |
 | Price | An open question; no paid plan. | Free. | 2026-12-23 |
 | Emergency exit | Any early return ends the trip, with no stamp. | A regular trip can be resumed after an emergency exit, until its scheduled end, with at least 20 minutes left. If it then finishes, it earns the stamp. The exit still counts. Trips started by hand can't be resumed. | 2026-12-24 |
+| Websites | Chosen with Apple's picker. | Also typed in by hand, as domains, up to 50 a trip. Apple's web filter blocks those, with Safari's own blocked page, and private browsing is off while the trip runs. | 2026-12-29 |
+| Stamping | Press and hold after a trip; the traveler stamps at 12:01 if the user doesn't. | Same, but the return screen can be left with “Stamp later”, and the day stamped from its letter in the passport until midnight. Nothing about an unstamped trip holds up the next one. | 2026-12-29 |
+| Coming back | Not specified when several trips end unseen. | One return screen: the latest, unless the day's first finished trip is also unseen, which comes back instead. While another trip runs, the Out screen comes first. | 2026-12-29 |
 | Name | Working title. | App Store: While You Were Out. Home screen: While Out. | 2026-12-23 |
 | Icon | Not specified. | Walt on a postage stamp. | 2026-12-23 |
 | Photos | Public domain, CC0 or CC BY. | Same, plus one approved CC BY-SA photo (Jambiani). | 2026-12-23 |

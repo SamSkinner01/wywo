@@ -20,6 +20,7 @@ The words used in the code, the designs and these docs, and what each one means.
 | Return | The screen after a trip: first of the day, a later trip, or ended early. |
 | Run state | A trip's small ``/Core/TripRunState`` file, which makes starts and ends idempotent. |
 | Selection | The apps, websites and categories a trip blocks: Apple's opaque `FamilyActivitySelection`. |
+| Typed websites | Domains typed in by hand, such as youtube.com, saved with the trip and blocked by Apple's web filter. See ``/Core/Websites``. |
 | Shield | iOS's blocked screen over an app or website. |
 | Store | A named `ManagedSettingsStore` that holds a trip's shields. |
 | Time back | The total length of every ended trip, early or not. |

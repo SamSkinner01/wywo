@@ -6,6 +6,9 @@ Screen Time's APIs are strict, and these limits explain much of the code's shape
 |---|---|---|
 | Monitored activities, app and extensions together | 20 | One activity per trip, never one per weekday. Up to 19 regular trips on, leaving one slot for Go out (``/WYWO/Schedules/maximumActivities``). |
 | Apps, and websites, one store can shield | 50 each | Checked when saving; more needs a whole category (``/WYWO/Shielding/maximumTokens``). |
+| Websites typed in, on the web filter | 50 domains | The Websites sheet stops at 50 (``/Core/Websites/maximum``). |
+| Apple's picker and websites | Lists only websites Safari has reported, with no way to type one in | Typed websites go to `webContent.blockedByFilter = .specific(…)` instead, by domain. |
+| The web filter | Any policy but `.none` turns off Safari private browsing; blocked sites get Safari's own page, not our shield | Set only while a trip with typed websites runs, and cleared with the store. Not yet checked on a device, nor how two stores' filters combine. |
 | Shortest monitored interval | 15 minutes | The product's shortest trip is 20 minutes (``/Core/RegularSchedule/minimumMinutes``). |
 | Longest monitored interval | A week | Regular trips repeat daily; hand-started trips end within a day. |
 | Blocked screen | An icon, colors, short text, two buttons | The full illustration is in the app's Out screen. |
