@@ -9,7 +9,7 @@ Where the code lives, and the rules for each folder.
 | `App/` | The app: the model, screens, design system, places and photos. | All UI lives here. |
 | `Monitor/`, `ShieldConfig/`, `ShieldAction/` | The three extensions, one file each. | Tiny: read a little, append an event, leave the rest to the app. |
 | `Support/` | Info.plist and entitlements, one folder per target. | Family Controls on all four; NFC on the app. |
-| `Config/` | `Base.xcconfig`: display name, bundle ID prefix, App Group, team. | Personal values go in `Local.xcconfig`, which git ignores. |
+| `Config/` | `Base.xcconfig`: display name, the app's bundle ID prefix and App Group, version. | Your team goes in `Local.xcconfig`, which git ignores. |
 | `scripts/` | Strings sync, phone install, CI, docs. | |
 | `docs/` | Milestone plans, the release plan, the icon source, the user guide, and these guides in `docs/dev/Guides.docc`. | |
 

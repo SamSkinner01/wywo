@@ -13,7 +13,7 @@ The product handoff (spec, build plan, designs, places) lives in `handoff/`, unp
 | `App/` | The app target |
 | `Monitor/`, `ShieldConfig/`, `ShieldAction/` | The three extensions |
 | `Support/` | Info.plists and entitlements, one folder per target |
-| `Config/Base.xcconfig` | Display name, bundle ID prefix, App Group, team. Personal overrides go in `Config/Local.xcconfig` (ignored by git) |
+| `Config/Base.xcconfig` | Display name, the app's bundle ID prefix (`app.whileyouwereout`) and App Group, version. The team goes in `Config/Local.xcconfig` (ignored by git) |
 | `scripts/` | `sync-strings.sh` fills the String Catalogs from a build |
 
 `WYWO.xcodeproj` uses folder-synchronized groups: a file added under one of the folders above joins its target automatically. `Shared/` belongs to all four targets, so code there must be extension-safe and must not contain user-facing strings (each target has its own catalog).

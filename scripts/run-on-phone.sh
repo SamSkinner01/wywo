@@ -3,8 +3,8 @@
 #
 # Usage: scripts/run-on-phone.sh [device-udid]
 #
-# The first run creates Config/Local.xcconfig (ignored by git) with your Xcode team and a bundle ID
-# prefix made from it. Xcode registers the App IDs and the App Group for that team as needed.
+# The first run creates Config/Local.xcconfig (ignored by git) with your Xcode team. The bundle IDs come
+# from Config/Base.xcconfig. Xcode registers the App IDs and the App Group for that team as needed.
 # The phone must be paired with this Mac, unlocked, and have Developer Mode on.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -33,13 +33,12 @@ print(found[0]["teamID"], int(bool(found[0].get("isFreeProvisioningTeam"))) if f
         echo "Note: Xcode lists team $team as a free Personal Team. If you've joined the Apple Developer" >&2
         echo "Program, that list is often out of date. Trying anyway." >&2
     fi
-    # App IDs are registered under this prefix on first build. Bundle IDs made while a team was still free
-    # can't take Family Controls later, hence app. rather than the dev. prefix used before.
-    prefix="app.wywo.$(echo "$team" | tr '[:upper:]' '[:lower:]')"
-    new_config=$(printf '%s. Ignored by git.\nDEVELOPMENT_TEAM = %s\nBUNDLE_ID_PREFIX = %s\n' "$marker" "$team" "$prefix")
+    # Only the team: the bundle IDs are the app's real ones, in Base.xcconfig. On another team, put your own
+    # BUNDLE_ID_PREFIX in Local.xcconfig and delete its first line, so this leaves it alone.
+    new_config=$(printf '%s. Ignored by git.\nDEVELOPMENT_TEAM = %s\n' "$marker" "$team")
     if [ "$new_config" != "$(cat "$local_config" 2>/dev/null)" ]; then
         printf '%s\n' "$new_config" > "$local_config"
-        echo "Wrote $local_config: team $team, bundle IDs under $prefix"
+        echo "Wrote $local_config: team $team"
     fi
 fi
 

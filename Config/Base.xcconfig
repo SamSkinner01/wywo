@@ -1,15 +1,16 @@
 // Settings shared by every target.
 //
-// To sign for a device, create Config/Local.xcconfig (ignored by git) with your own values, for example:
+// To sign for a device, Config/Local.xcconfig (ignored by git) sets your team. scripts/run-on-phone.sh writes it:
 //   DEVELOPMENT_TEAM = ABCDE12345
-//   BUNDLE_ID_PREFIX = com.yourname.wywo
-// The App Group and every extension's bundle ID follow from BUNDLE_ID_PREFIX.
+// The App Group and every extension's bundle ID follow from BUNDLE_ID_PREFIX. The one here is the app's real ID,
+// registered to the team that ships it, and it can't change once a build is uploaded. On another team, set your own
+// BUNDLE_ID_PREFIX in Local.xcconfig too (and delete the script's first line there, so it leaves the file alone).
 
 // The app's name under its icon, in notifications and in Screen Time's prompt. Short, because about 12
 // letters fit on the home screen. The full name, "While You Were Out", is the App Store name. Change it here only.
 APP_DISPLAY_NAME = While Out
 
-BUNDLE_ID_PREFIX = com.example.wywo
+BUNDLE_ID_PREFIX = app.whileyouwereout
 APP_GROUP_ID = group.$(BUNDLE_ID_PREFIX)
 DEVELOPMENT_TEAM =
 

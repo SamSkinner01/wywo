@@ -57,9 +57,11 @@ The `-sample` argument fills the app with made-up trips so you can see any scree
 scripts/run-on-phone.sh
 ```
 
-The first run writes `Config/Local.xcconfig`, which git ignores, with your team from Xcode's accounts and a bundle ID prefix made from it. The App Group and every extension's bundle ID follow from `BUNDLE_ID_PREFIX`.
+The first run writes `Config/Local.xcconfig`, which git ignores, with your team from Xcode's accounts. The bundle IDs are the app's real ones, `app.whileyouwereout` and that plus `.monitor`, `.shieldconfig` and `.shieldaction`, from `BUNDLE_ID_PREFIX` in `Config/Base.xcconfig`. The App Group, `group.app.whileyouwereout`, follows from it too.
 
-> Important: Change the App Group only in `Local.xcconfig`, never with command-line overrides. Otherwise the app and its extensions can end up in different groups and stop seeing each other's files.
+They're registered to the team that ships the app. If you're on another team, add your own `BUNDLE_ID_PREFIX = com.yourname.wywo` to `Local.xcconfig` and delete its first line, which tells the script it may rewrite the file.
+
+> Important: Change the bundle IDs and App Group only in an xcconfig file, never with command-line overrides. Otherwise the app and its extensions can end up in different groups and stop seeing each other's files.
 
 ## Next
 
