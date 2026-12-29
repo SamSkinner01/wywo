@@ -67,7 +67,7 @@ struct PassportFlow: View {
         case .trips:
             TripsScreen()
         case .newTrip:
-            TripEditor(draft: .standard(selection: model.manualSelection), title: Text("New trip")) { model.saveRegularTrip($0) }
+            TripEditor(draft: .standard(selection: model.manualSelection, websites: model.manualWebsites), title: Text("New trip")) { model.saveRegularTrip($0) }
         case .trip(let id):
             if let trip = model.trip(id), let draft = TripDraft(trip: trip) {
                 TripEditor(draft: draft) { model.saveRegularTrip($0) }
@@ -498,6 +498,7 @@ private struct GoOutScreen: View {
             VStack(alignment: .leading, spacing: 8) {
                 FieldLabel("What closes")
                 ChooseAppsButton(selection: $model.manualSelection)
+                WebsitesButton(websites: $model.manualWebsites)
             }
             VStack(alignment: .leading, spacing: 8) {
                 TimeField(label: "Back at", time: $backAt)
@@ -536,7 +537,7 @@ private struct GoOutScreen: View {
                 Text("Go out")
             }
             .buttonStyle(PrimaryButtonStyle())
-            .disabled(AppModel.isEmpty(model.manualSelection))
+            .disabled(AppModel.isEmpty(model.manualSelection, websites: model.manualWebsites))
         }
     }
 

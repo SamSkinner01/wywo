@@ -26,31 +26,35 @@ struct TripDraft: Equatable {
     var name: String
     /// When it runs.
     var schedule: RegularSchedule
-    /// What it closes.
+    /// What it closes, from Apple's picker.
     var selection: FamilyActivitySelection
+    /// Websites typed in by hand, as domains.
+    var websites: [String] = []
     /// How it can be ended early.
     var unlockRule: UnlockRule
     /// The tags or codes chosen to end it, by hash. Empty: any paired one.
     var unlockKeys: Set<String> = []
 
     /// Weekdays, 9:00 to 5:00, as in the setup design.
-    static func standard(selection: FamilyActivitySelection = FamilyActivitySelection()) -> TripDraft {
+    static func standard(selection: FamilyActivitySelection = FamilyActivitySelection(), websites: [String] = []) -> TripDraft {
         TripDraft(
             id: nil,
             name: "",
             schedule: RegularSchedule(days: Set((2...6).compactMap(Weekday.init)), start: ClockTime(hour: 9, minute: 0)!, end: ClockTime(hour: 17, minute: 0)!),
             selection: selection,
+            websites: websites,
             unlockRule: .justTap
         )
     }
 
-    /// A draft with these settings. By default any paired tag or code ends it.
-    init(id: UUID?, name: String, schedule: RegularSchedule, selection: FamilyActivitySelection, unlockRule: UnlockRule,
-         unlockKeys: Set<String> = []) {
+    /// A draft with these settings. By default it has no typed websites, and any paired tag or code ends it.
+    init(id: UUID?, name: String, schedule: RegularSchedule, selection: FamilyActivitySelection, websites: [String] = [],
+         unlockRule: UnlockRule, unlockKeys: Set<String> = []) {
         self.id = id
         self.name = name
         self.schedule = schedule
         self.selection = selection
+        self.websites = websites
         self.unlockRule = unlockRule
         self.unlockKeys = unlockKeys
     }
@@ -58,12 +62,12 @@ struct TripDraft: Equatable {
     /// A draft of a saved regular trip, to change it. Nil for a trip started by hand.
     init?(trip: TripConfig) {
         guard let schedule = trip.regularSchedule else { return nil }
-        self.init(id: trip.id, name: trip.name, schedule: schedule, selection: trip.selection, unlockRule: trip.unlockRule,
-                  unlockKeys: trip.unlockKeys ?? [])
+        self.init(id: trip.id, name: trip.name, schedule: schedule, selection: trip.selection, websites: trip.websites,
+                  unlockRule: trip.unlockRule, unlockKeys: trip.unlockKeys ?? [])
     }
 }
 
-/// The full-screen view on top of the passport, if any. Only one at a time, in the order ``CoverOrder`` gives.
+/// The full-screen view on top of the passport, if any. Only one at a time, in the order `CoverOrder` gives.
 enum Cover: Identifiable, Equatable {
     /// "Want Penny back early?" for a running trip, by its ID.
     case getBackIn(UUID)
@@ -135,9 +139,13 @@ final class AppModel {
     var endEarlyRequest: EndEarlyRequest?
     /// Set when setup ends with "When I say so": the passport opens "Go out" once.
     var goOutRequested = false
-    /// What "Go out" blocks. Remembered between launches.
+    /// What "Go out" blocks, from Apple's picker. Remembered between launches.
     var manualSelection: FamilyActivitySelection {
         didSet { saveManualSelection() }
+    }
+    /// The websites "Go out" blocks, typed in by hand. Remembered between launches.
+    var manualWebsites: [String] {
+        didSet { UserDefaults.standard.set(manualWebsites, forKey: Self.manualWebsitesKey) }
     }
     /// How a trip started by hand can be ended early. Remembered between launches.
     var manualUnlockRule: UnlockRule {
@@ -177,6 +185,7 @@ final class AppModel {
         journey = Journey(files: files)
         access = UserDefaults.standard.bool(forKey: Self.hadAccessKey) ? .checking : .notYet
         manualSelection = Self.loadManualSelection()
+        manualWebsites = Websites.cleaned(UserDefaults.standard.stringArray(forKey: Self.manualWebsitesKey) ?? [])
         manualUnlockRule = UserDefaults.standard.string(forKey: Self.manualUnlockRuleKey).flatMap(UnlockRule.init) ?? .justTap
         waitEnds = (UserDefaults.standard.dictionary(forKey: Self.waitEndsKey) as? [String: Double] ?? [:])
             .mapValues(Date.init(timeIntervalSince1970:))
@@ -402,18 +411,21 @@ final class AppModel {
 
     /// Ends first-time setup. On a schedule, saves the regular trip first and stops if it can't.
     /// Decided 2026-12-23: notifications are asked for here, at setup, instead of after the first trip.
-    func finishSetup(goals: [String], mode: StartMode, selection: FamilyActivitySelection, draft: TripDraft) async -> Bool {
+    func finishSetup(goals: [String], mode: StartMode, selection: FamilyActivitySelection, websites: [String],
+                     draft: TripDraft) async -> Bool {
         if !hasScreenTimeAccess {
             guard await ensureScreenTimeAccess() else { return false }
         }
-        guard !Self.isEmpty(selection) else {
+        guard !Self.isEmpty(selection, websites: websites) else {
             message = Message(text: String(localized: "Choose at least one app or website."))
             return false
         }
         manualSelection = selection
+        manualWebsites = websites
         if mode == .onASchedule {
             var draft = draft
             draft.selection = selection
+            draft.websites = websites
             guard saveRegularTrip(draft) else { return false }
         }
         journey.finishSetup(goals: goals, endedTrips: records.filter { $0.endedAt != nil }.map(\.occurrenceID))
@@ -436,7 +448,7 @@ final class AppModel {
             message = Message(text: String(localized: "You're already out. Get back in before starting another trip."))
             return false
         }
-        guard !Self.isEmpty(manualSelection) else {
+        guard !Self.isEmpty(manualSelection, websites: manualWebsites) else {
             message = Message(text: String(localized: "Choose at least one app or website."))
             return false
         }
@@ -454,6 +466,7 @@ final class AppModel {
             name: String(localized: "Out now"),
             timing: .manual(start: now, end: end),
             selection: manualSelection,
+            websites: Websites.cleaned(manualWebsites),
             unlockRule: manualUnlockRule
         )
         guard addAndRegister(trip, engine: engine) else { return false }
@@ -474,7 +487,7 @@ final class AppModel {
             message = Message(text: Self.describe(problem))
             return false
         }
-        guard !Self.isEmpty(draft.selection) else {
+        guard !Self.isEmpty(draft.selection, websites: draft.websites) else {
             message = Message(text: String(localized: "Choose at least one app or website."))
             return false
         }
@@ -494,6 +507,7 @@ final class AppModel {
             changed.name = name
             changed.timing = .regular(draft.schedule)
             changed.selection = draft.selection
+            changed.websites = Websites.cleaned(draft.websites)
             changed.unlockRule = draft.unlockRule
             changed.unlockKeys = chosenKeys(in: draft)
             let before = engine.configs.load()
@@ -512,7 +526,8 @@ final class AppModel {
                 return false
             }
             let trip = TripConfig(id: UUID(), name: name, timing: .regular(draft.schedule), selection: draft.selection,
-                                  unlockRule: draft.unlockRule, unlockKeys: chosenKeys(in: draft))
+                                  websites: Websites.cleaned(draft.websites), unlockRule: draft.unlockRule,
+                                  unlockKeys: chosenKeys(in: draft))
             guard addAndRegister(trip, engine: engine) else { return false }
         }
         refresh(catchUp: true)
@@ -788,9 +803,10 @@ final class AppModel {
 
     // MARK: Helpers
 
-    /// True if a selection has no apps, categories or websites.
-    static func isEmpty(_ selection: FamilyActivitySelection) -> Bool {
+    /// True if a selection has no apps, categories or websites, and no websites were typed in.
+    static func isEmpty(_ selection: FamilyActivitySelection, websites: [String] = []) -> Bool {
         selection.applicationTokens.isEmpty && selection.categoryTokens.isEmpty && selection.webDomainTokens.isEmpty
+            && websites.isEmpty
     }
 
     /// True if a selection has more apps, or more websites, than one store can shield (``Shielding/maximumTokens``).
@@ -831,6 +847,7 @@ final class AppModel {
     }
 
     private static let manualSelectionKey = "manualSelection"
+    private static let manualWebsitesKey = "manualWebsites"
     private static let manualUnlockRuleKey = "manualUnlockRule"
     private static let waitEndsKey = "waitEnds"
 

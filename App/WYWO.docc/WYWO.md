@@ -67,6 +67,8 @@ These pages include internal declarations, because an app has no public API. Rul
 - ``GoalField``
 - ``GoalScreen``
 - ``ChooseAppsButton``
+- ``WebsitesButton``
+- ``WebsitesSheet``
 
 ### Passport and regular trips
 
@@ -138,6 +140,7 @@ These pages include internal declarations, because an app has no public API. Rul
 - ``DurationText``
 - ``ScheduleText``
 - ``SelectionText``
+- ``WebsitesText``
 - ``UnlockRuleText``
 
 ### For testing

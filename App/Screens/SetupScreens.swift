@@ -7,6 +7,7 @@ struct SetupFlow: View {
     @Environment(AppModel.self) private var model
     @State private var goals = [""]
     @State private var selection = FamilyActivitySelection()
+    @State private var websites: [String] = []
     @State private var mode: AppModel.StartMode = .onASchedule
     @State private var draft = TripDraft.standard()
     @State private var path: [Step] = []
@@ -22,10 +23,10 @@ struct SetupFlow: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            SetupScreen(goals: $goals, selection: $selection, mode: $mode, draft: draft) {
+            SetupScreen(goals: $goals, selection: $selection, websites: $websites, mode: $mode, draft: draft) {
                 path.append(.schedule)
             } next: {
-                if AppModel.isEmpty(selection) {
+                if AppModel.isEmpty(selection, websites: websites) {
                     model.message = Message(text: String(localized: "Choose at least one app or website."))
                 } else {
                     path.append(.who)
@@ -54,13 +55,14 @@ struct SetupFlow: View {
         .tint(.ink)
         .onAppear {
             if AppModel.isEmpty(selection) { selection = model.manualSelection }
+            if websites.isEmpty { websites = model.manualWebsites }
         }
     }
 
     private func finish() async {
         finishing = true
         defer { finishing = false }
-        let done = await model.finishSetup(goals: goals, mode: mode, selection: selection, draft: draft)
+        let done = await model.finishSetup(goals: goals, mode: mode, selection: selection, websites: websites, draft: draft)
         if done, mode == .whenISaySo { model.goOutRequested = true }
     }
 }
@@ -68,6 +70,7 @@ struct SetupFlow: View {
 private struct SetupScreen: View {
     @Binding var goals: [String]
     @Binding var selection: FamilyActivitySelection
+    @Binding var websites: [String]
     @Binding var mode: AppModel.StartMode
     let draft: TripDraft
     let changeSchedule: () -> Void
@@ -96,6 +99,7 @@ private struct SetupScreen: View {
             VStack(alignment: .leading, spacing: 8) {
                 FieldLabel("What keeps pulling you back?")
                 ChooseAppsButton(selection: $selection)
+                WebsitesButton(websites: $websites)
             }
             VStack(alignment: .leading, spacing: 8) {
                 FieldLabel("When do you want to go out?")

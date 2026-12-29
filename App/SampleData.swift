@@ -69,6 +69,15 @@ extension SampleData {
         return first
     }
 
+    /// `-samplePage websites` opens the typed websites sheet by itself. Always false in release builds.
+    static var opensWebsites: Bool {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "samplePage") == "websites"
+        #else
+        false
+        #endif
+    }
+
     /// `-samplePage flip` turns the letter over by itself shortly after the return opens, to record it.
     /// Always false in release builds.
     static var turnsOverByItself: Bool {
@@ -95,7 +104,7 @@ import Foundation
 /// `passport`, `return`, `later`, `early`, `traveler`, `out`, `back`, `exit` and `exitHome` (an emergency exit
 /// from a regular trip that can be resumed, on its letter or on the passport), `nextOut` (a trip running while an
 /// earlier one today is unseen and unstamped) or `waiting` (today's trip left with "Stamp later").
-/// Optional: `-sampleRule nfcTag`.
+/// Optional: `-sampleRule nfcTag`, and `-sampleWebsites YES` to give "Go out" three typed websites.
 /// Who goes out is picked at random from the seed: `-sampleSeed 7` tries another. This erases the app's shared files first.
 enum SampleData {
     /// The screen named by `-sample`. Nil for an ordinary launch.
@@ -189,6 +198,9 @@ enum SampleData {
                 selection: selection, unlockRule: desk == nil ? .qrCode : .nfcTag, unlockKeys: desk.map { [$0.hash] })
             try? TripConfigStore(files: files).save([regular])
         }
+
+        let websites = UserDefaults.standard.bool(forKey: "sampleWebsites") ? ["youtube.com", "reddit.com", "news.ycombinator.com"] : []
+        UserDefaults.standard.set(websites, forKey: "manualWebsites")
 
         var profile = Profile()
         profile.setupDone = screen != "setup"

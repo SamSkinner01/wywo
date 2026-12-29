@@ -11,7 +11,7 @@ One model object, one journey object, and screens that read them. The full-scree
 - Screen Time access and notification status;
 - `message`, an error or notice that ``/WYWO/RootView`` shows as an alert.
 
-Every action lives here, not in views: ``/WYWO/AppModel/startManualTrip(until:)``, ``/WYWO/AppModel/saveRegularTrip(_:)``, ``/WYWO/AppModel/setTrip(_:on:)``, ``/WYWO/AppModel/deleteRegularTrip(_:)``, ``/WYWO/AppModel/endEarly(_:method:)``, ``/WYWO/AppModel/pairTag()``, ``/WYWO/AppModel/pairCode(token:)``, ``/WYWO/AppModel/forget(_:)``, ``/WYWO/AppModel/finishSetup(goals:mode:selection:draft:)``. An action that can fail returns `false` and sets `message`.
+Every action lives here, not in views: ``/WYWO/AppModel/startManualTrip(until:)``, ``/WYWO/AppModel/saveRegularTrip(_:)``, ``/WYWO/AppModel/setTrip(_:on:)``, ``/WYWO/AppModel/deleteRegularTrip(_:)``, ``/WYWO/AppModel/endEarly(_:method:)``, ``/WYWO/AppModel/pairTag()``, ``/WYWO/AppModel/pairCode(token:)``, ``/WYWO/AppModel/forget(_:)``, ``/WYWO/AppModel/finishSetup(goals:mode:selection:websites:draft:)``. An action that can fail returns `false` and sets `message`.
 
 ``/WYWO/AppModel/refresh(catchUp:)`` re-reads everything. It runs when the app becomes active (with catch-up), on the extensions' Darwin ping, and after each action.
 

@@ -68,11 +68,12 @@ enum DurationText {
 /// What a selection closes, in words, such as "4 apps, 2 websites". The app can't read names: chosen apps are
 /// opaque tokens.
 struct SelectionText {
-    /// How many apps, categories and websites are chosen, such as "4 apps, 2 websites". Nil if none are.
-    static func summary(_ selection: FamilyActivitySelection) -> String? {
+    /// How many apps, categories and websites are chosen, such as "4 apps, 2 websites", counting websites typed
+    /// in too. Nil if none are.
+    static func summary(_ selection: FamilyActivitySelection, websites: [String] = []) -> String? {
         let apps = selection.applicationTokens.count
         let categories = selection.categoryTokens.count
-        let sites = selection.webDomainTokens.count
+        let sites = selection.webDomainTokens.count + websites.count
         guard apps + categories + sites > 0 else { return nil }
         var parts: [String] = []
         if apps > 0 { parts.append(String(AttributedString(localized: "^[\(apps) app](inflect: true)").characters)) }
@@ -82,8 +83,8 @@ struct SelectionText {
     }
 
     /// "4 apps, 2 websites closed", or "Nothing closed".
-    static func closed(_ selection: FamilyActivitySelection) -> String {
-        guard let summary = summary(selection) else { return String(localized: "Nothing closed") }
+    static func closed(_ selection: FamilyActivitySelection, websites: [String] = []) -> String {
+        guard let summary = summary(selection, websites: websites) else { return String(localized: "Nothing closed") }
         return String(localized: "\(summary) closed")
     }
 }
@@ -138,7 +139,7 @@ struct ChooseAppsButton: View {
             Task { if await model.ensureScreenTimeAccess() { showPicker = true } }
         } label: {
             FieldButtonLabel(
-                value: Text(verbatim: SelectionText.summary(selection) ?? String(localized: "Apps and websites")),
+                value: Text(verbatim: SelectionText.summary(selection) ?? String(localized: "Apps")),
                 action: Text(AppModel.isEmpty(selection) ? "Choose" : "Change")
             )
         }

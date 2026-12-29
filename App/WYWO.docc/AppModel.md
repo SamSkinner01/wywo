@@ -36,7 +36,7 @@
 
 ### Setup and permissions
 
-- ``finishSetup(goals:mode:selection:draft:)``
+- ``finishSetup(goals:mode:selection:websites:draft:)``
 - ``StartMode``
 - ``ScreenTimeAccess``
 - ``access``
@@ -49,8 +49,9 @@
 
 - ``startManualTrip(until:)``
 - ``manualSelection``
+- ``manualWebsites``
 - ``manualUnlockRule``
-- ``isEmpty(_:)``
+- ``isEmpty(_:websites:)``
 - ``isOverLimit(_:)``
 - ``overLimitText``
 

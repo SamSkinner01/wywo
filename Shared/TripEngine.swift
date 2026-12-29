@@ -6,7 +6,8 @@ import ManagedSettings
 /// Applies and removes a trip's block. Each regular trip has its own named store, and trips started
 /// by hand share one, so when trips overlap, everything either one blocks stays blocked until its own trip ends.
 enum Shielding {
-    /// Apple lets a store shield at most 50 apps, and at most 50 websites.
+    /// Apple lets a store shield at most 50 apps, and at most 50 websites. Typed websites have their own limit of
+    /// 50, `Websites.maximum`.
     static let maximumTokens = 50
 
     /// A regular trip's own store, or the one that trips started by hand share.
@@ -14,15 +15,19 @@ enum Shielding {
         ManagedSettingsStore(named: ManagedSettingsStore.Name(TripKey.storeName(for: tripID, kind: kind)))
     }
 
-    /// Shields a selection's apps and websites in the trip's store. Each chosen category shields both its apps
-    /// and its websites.
-    static func apply(_ selection: FamilyActivitySelection, tripID: UUID, kind: TripKey.Kind) {
-        let store = store(for: tripID, kind: kind)
+    /// Blocks what a trip closes, in its store. Apps and websites from Apple's picker get our blocked screen, and
+    /// each chosen category shields both its apps and its websites. Typed websites go to Apple's web filter, which
+    /// shows Safari's own blocked page and turns off private browsing while it's set.
+    static func apply(_ trip: TripConfig) {
+        let store = store(for: trip.id, kind: trip.kind)
+        let selection = trip.selection
         let categories = selection.categoryTokens
         store.shield.applications = selection.applicationTokens.isEmpty ? nil : selection.applicationTokens
         store.shield.applicationCategories = categories.isEmpty ? nil : .specific(categories)
         store.shield.webDomains = selection.webDomainTokens.isEmpty ? nil : selection.webDomainTokens
         store.shield.webDomainCategories = categories.isEmpty ? nil : .specific(categories)
+        let domains = Websites.cleaned(trip.websites)
+        store.webContent.blockedByFilter = domains.isEmpty ? nil : .specific(Set(domains.map { WebDomain(domain: $0) }))
     }
 
     /// Empties the trip's store. For a trip started by hand, that's the store they all share.
@@ -84,14 +89,14 @@ struct TripEngine {
         case .ignore:
             return false
         case .reapply:
-            Shielding.apply(config.selection, tripID: tripID, kind: config.kind)
+            Shielding.apply(config)
             return false
         case .begin(let previous):
             if let previous {
                 append(.finished, tripID: tripID, occurrenceID: previous.occurrenceID, at: previous.plannedEnd, timeZone: calendar.timeZone)
                 finished?(Days.day(endingAt: previous.plannedEnd, timeZoneID: calendar.timeZone.identifier, calendar: calendar))
             }
-            Shielding.apply(config.selection, tripID: tripID, kind: config.kind)
+            Shielding.apply(config)
             let state = TripRunState(occurrenceID: occurrenceID, phase: .open, startedAt: now, plannedEnd: plannedEnd)
             save(state, tripID: tripID)
             append(.started, tripID: tripID, occurrenceID: occurrenceID, at: now, timeZone: calendar.timeZone, plannedEnd: plannedEnd)
@@ -133,7 +138,7 @@ struct TripEngine {
         guard let config = configs.trip(resume.tripID), config.kind == .regular, config.isActive,
               let current = runs.state(for: resume.tripID), current.phase == .closed,
               current.occurrenceID == resume.resumes, now < resume.end else { return false }
-        Shielding.apply(config.selection, tripID: resume.tripID, kind: .regular)
+        Shielding.apply(config)
         save(TripRunState(occurrenceID: resume.occurrenceID, phase: .open, startedAt: now, plannedEnd: resume.end), tripID: resume.tripID)
         append(.started, tripID: resume.tripID, occurrenceID: resume.occurrenceID, at: now, timeZone: timeZone, plannedEnd: resume.end)
         SharedFilesChanged.post()

@@ -58,8 +58,9 @@ struct OutScreen: View {
 
     private var line: String {
         let time = record.plannedEnd.formatted(date: .omitted, time: .shortened)
-        let selection = model.trip(record.tripID)?.selection
-        let closed = selection.flatMap(SelectionText.summary).map { String(localized: "\($0) closed until \(time).") }
+        let trip = model.trip(record.tripID)
+        let closed = trip.flatMap { SelectionText.summary($0.selection, websites: $0.websites) }
+            .map { String(localized: "\($0) closed until \(time).") }
             ?? String(localized: "Closed until \(time).")
         guard let goal = model.journey.goal(for: record.occurrenceID) else { return closed }
         return closed + " " + String(localized: "You said you wanted to \(goal).")

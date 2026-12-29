@@ -49,7 +49,7 @@ private struct TripCard: View {
                         if let schedule = trip.regularSchedule {
                             Text(verbatim: ScheduleText.summary(schedule))
                         }
-                        Text(verbatim: SelectionText.closed(trip.selection))
+                        Text(verbatim: SelectionText.closed(trip.selection, websites: trip.websites))
                         Text(verbatim: UnlockRuleText.backIn(trip.unlockRule, chosen: model.chosenKeys(for: trip)))
                         if model.isRunning(trip.id) {
                             Text("Out now").font(.textStrong(16))
@@ -124,6 +124,7 @@ struct TripEditor: View {
                 VStack(alignment: .leading, spacing: 8) {
                     FieldLabel("What closes")
                     ChooseAppsButton(selection: $draft.selection)
+                    WebsitesButton(websites: $draft.websites)
                 }
             }
             VStack(alignment: .leading, spacing: 8) {

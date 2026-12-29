@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ and %lld more" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ and %2$lld more"
+          }
+        }
+      }
+    },
     "%@ back" : {
 
     },
@@ -147,6 +157,16 @@
         }
       }
     },
+    "%lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
     "%lld of %lld passed. The others would show the written letter." : {
       "localizations" : {
         "en" : {
@@ -176,6 +196,9 @@
         }
       }
     },
+    "A trip can close up to %lld typed websites." : {
+
+    },
     "A trip can't be longer than a week." : {
 
     },
@@ -186,6 +209,9 @@
 
     },
     "A trip that uses these is running. You can pair or forget them after it ends." : {
+
+    },
+    "Add" : {
 
     },
     "Add a trip" : {
@@ -206,7 +232,7 @@
     "Any paired tag" : {
 
     },
-    "Apps and websites" : {
+    "Apps" : {
 
     },
     "At 12:01 AM, if I forget" : {
@@ -618,6 +644,9 @@
     "Regular trips" : {
 
     },
+    "Remove %@" : {
+
+    },
     "Remove this goal" : {
 
     },
@@ -745,7 +774,13 @@
     "That code doesn't end this trip." : {
 
     },
+    "That doesn't look like a website. Try one like youtube.com." : {
+
+    },
     "That makes %@." : {
+
+    },
+    "That one's on the list already." : {
 
     },
     "That tag doesn't end this trip." : {
@@ -773,6 +808,9 @@
 
     },
     "The phone can't watch any more trips. Switch one off first." : {
+
+    },
+    "These get Safari's own blocked page, not ours. Private browsing is off while you're out." : {
 
     },
     "This build can't reach its shared storage. Check the App Group setup." : {
@@ -811,6 +849,9 @@
     "Turn on Screen Time access first." : {
 
     },
+    "Type a website to close while you're out, like youtube.com." : {
+
+    },
     "Up to three, all optional. Whoever's out asks about one now and then." : {
 
     },
@@ -836,6 +877,12 @@
 
     },
     "Want %@ back early?" : {
+
+    },
+    "Website to add" : {
+
+    },
+    "Websites" : {
 
     },
     "Weekdays" : {
@@ -990,6 +1037,9 @@
 
     },
     "sleep better" : {
+
+    },
+    "youtube.com" : {
 
     }
   },

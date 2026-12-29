@@ -19,8 +19,11 @@ struct TripConfig: Codable, Identifiable, Equatable {
     var name: String
     /// Once, started by hand, or on a schedule.
     var timing: Timing
-    /// What it blocks: opaque app, website and category tokens.
+    /// What it blocks: opaque app, website and category tokens, from Apple's picker.
     var selection: FamilyActivitySelection
+    /// Websites typed in by hand, as domains. Apple's web filter blocks them, so they get Safari's own blocked page,
+    /// not ours. See `Websites`.
+    var websites: [String] = []
     /// How it can be ended early.
     var unlockRule: UnlockRule
     /// The paired tags or codes that end this trip early, by their tokens' hashes. Nil: any paired one.
@@ -29,13 +32,14 @@ struct TripConfig: Codable, Identifiable, Equatable {
     /// A regular trip that's switched off keeps its settings but isn't registered.
     var isOn = true
 
-    /// A trip with these settings. By default any paired tag or code ends it, and it's on.
-    init(id: UUID, name: String, timing: Timing, selection: FamilyActivitySelection, unlockRule: UnlockRule,
-         unlockKeys: Set<String>? = nil, isOn: Bool = true) {
+    /// A trip with these settings. By default it has no typed websites, any paired tag or code ends it, and it's on.
+    init(id: UUID, name: String, timing: Timing, selection: FamilyActivitySelection, websites: [String] = [],
+         unlockRule: UnlockRule, unlockKeys: Set<String>? = nil, isOn: Bool = true) {
         self.id = id
         self.name = name
         self.timing = timing
         self.selection = selection
+        self.websites = websites
         self.unlockRule = unlockRule
         self.unlockKeys = unlockKeys
         self.isOn = isOn
@@ -52,6 +56,8 @@ struct TripConfig: Codable, Identifiable, Equatable {
         isOn = try c.decodeIfPresent(Bool.self, forKey: .isOn) ?? true
         // Added after milestone 4.
         unlockKeys = try c.decodeIfPresent(Set<String>.self, forKey: .unlockKeys)
+        // Added in v1.
+        websites = try c.decodeIfPresent([String].self, forKey: .websites) ?? []
     }
 
     /// Registered with the system: every trip started by hand, and regular trips that are on.
