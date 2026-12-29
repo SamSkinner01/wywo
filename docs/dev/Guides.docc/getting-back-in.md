@@ -41,6 +41,11 @@ A tag or code holds a 32-byte random token from ``/Core/UnlockSecret/makeToken()
 - A QR code reads `wywo-unlock:` (``/Core/UnlockSecret/qrPrefix``) followed by the token in URL-safe base64 without padding.
 - A trip's ``/WYWO/TripConfig/unlockKeys`` lists the hashes that end it. `nil` means any paired key of its kind.
 - ``/Core/UnlockSecret/verdict(for:paired:chosen:)`` answers accepted, not for this trip, or not paired, so the app can say which. If none of a trip's chosen keys is still paired, ``/Core/UnlockSecret/accepted(paired:chosen:)`` falls back to all paired keys, so forgetting a tag never strands a trip.
+- A trip can use the tag or code rule only while one of its kind is paired (``/Core/UnlockRule/isUsable(pairedTags:pairedCodes:)``, ``/WYWO/AppModel/canUse(_:)``). Going out, saving a trip and switching one on are refused otherwise, and setup refuses those rules because nothing can be paired yet. Forgetting the last tag or code is refused while a regular trip that's on needs it (``/WYWO/AppModel/tripsNeedingLast(_:)``). A trip saved before this rule can still be in that state; its card says only an emergency exit can end it.
+
+### Writing a tag
+
+``/WYWO/NFCTagSession`` connects, checks the tag is NDEF and writable with room for the record, then writes. If the tag is lost mid-command (connection lost, retry exceeded, a bad response, or a write cut short, which Core NFC reports as a tag update failure), it asks the user to hold still and polls again, up to three times, without closing the sheet. Other failures close it with a message. The last failure's Core NFC error, with the error under it, is shown under For testing (``/WYWO/AppModel/lastNFCProblem``); it never includes the token.
 
 ## Ending the run
 
